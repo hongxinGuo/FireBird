@@ -1,6 +1,6 @@
 #pragma once
 
-#include"GridProperty.h"
+#include "GridProperty.h"
 
 enum configuration_option {
 	SYSTEM_LOG_LEVEL_ = 1,
@@ -98,12 +98,14 @@ protected:
 	CGridProperty* m_pPropEastmoneyDayLineWebStatus{ nullptr };
 
 	CGridProperty* m_pPropChinaMarketThreadStatus{ nullptr };
+	CGridProperty* m_pPropChinaMarketDownLoadNow{ nullptr };
 
 	// world market
 
 	// finnhub.io
 	CGridProperty* m_pPropFinnhubDataSourceWebStatus{ nullptr };
 	CGridProperty* m_pPropFinnhubCurrentFunction{ nullptr };
+	CGridProperty* m_pPropFinnhubDownLoadNow{ nullptr };
 
 	// Tiingo.com
 	CGridProperty* m_pPropTiingoDataSourceWebStatus{ nullptr };

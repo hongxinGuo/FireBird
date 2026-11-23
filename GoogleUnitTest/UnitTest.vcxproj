@@ -284,9 +284,6 @@
     <ProjectReference Include="..\GoogleTestLib\GoogleTestLib.vcxproj">
       <Project>{f77641f7-1df8-4461-9338-a8e502e570dc}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\IXWebSocketLib\IXWebSocketLib.vcxproj">
-      <Project>{b467f394-de2a-47f9-a2c2-4be78225b908}</Project>
-    </ProjectReference>
   </ItemGroup>
   <ItemDefinitionGroup />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
@@ -354,7 +351,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>SIMDJSON_USING_LIBRARY;GTA_USE_VS_ADAPTER;_UNICODE;UNICODE;__GOOGLEMOCK__;X64;_DEBUG;_CONSOLE;_ASAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SIMDJSON_USING_LIBRARY;GTA_USE_VS_ADAPTER;_UNICODE;UNICODE;__GOOGLEMOCK__;X64;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>

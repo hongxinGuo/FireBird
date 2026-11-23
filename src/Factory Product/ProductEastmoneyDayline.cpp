@@ -11,9 +11,9 @@
 #include "DayLineWebData.h"
 
 #include "SystemData.h"
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
-#include"simdjson.h"
+#include "simdjson.h"
 
 using namespace simdjson;
 
@@ -83,7 +83,8 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 		string inquireString = inquiry;
 		m_r = cpr::Get(cpr::Url{ inquireString }, gl_pEastmoneyDayLineDataSource->GetHeader(mean),
 		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 } // 60s
+		               cpr::ConnectTimeout{ 60000 }, // 60s
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
 		);
 
 		if (IsWebError()) {

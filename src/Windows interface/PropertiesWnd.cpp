@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
 #include "framework.h"
 
@@ -358,6 +358,9 @@ void CPropertiesWnd::InitPropList() {
 	m_pPropChinaMarketThreadStatus = new CGridProperty(_T("Thread status:"), _T(""));
 	m_pPropChinaMarketThreadStatus->Enable(false);
 	pGroup2->AddSubItem(m_pPropChinaMarketThreadStatus);
+	m_pPropChinaMarketDownLoadNow = new CGridProperty(_T("Download Now"), _T("0"));
+	m_pPropChinaMarketDownLoadNow->Enable(false);
+	pGroup2->AddSubItem(m_pPropChinaMarketDownLoadNow);
 
 	m_wndPropList.AddProperty(pGroup2);
 
@@ -370,6 +373,8 @@ void CPropertiesWnd::InitPropList() {
 	m_pPropFinnhubCurrentFunction = new CGridProperty(_T("Inquiring:"), _T(""));
 	m_pPropFinnhubCurrentFunction->Enable(FALSE);
 	pGroup3->AddSubItem(m_pPropFinnhubCurrentFunction);
+	m_pPropFinnhubDownLoadNow = new CGridProperty(_T("Download Now"), _T("0"));
+	pGroup3->AddSubItem(m_pPropFinnhubDownLoadNow);
 	m_wndPropList.AddProperty(pGroup3);
 
 	// tiingo group
@@ -498,6 +503,8 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = std::format("HTTP: {:d}", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
 	}
 	m_pPropEastmoneyDayLineWebStatus->SetValue(s);
+	// china market current download now
+	m_pPropChinaMarketDownLoadNow->SetValue(std::to_string(gl_pSinaRTDataSource->GetDownLoadNow()));
 
 	// finnhub web status
 	if (gl_pFinnhubDataSource->IsWebError()) {
@@ -512,6 +519,9 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 	// finnhub current function
 	string strMessage = gl_systemMessage.GetCurrentFinnhubFunction();
 	m_pPropFinnhubCurrentFunction->SetValue(strMessage);
+
+	// finnhub current download now
+	m_pPropFinnhubDownLoadNow->SetValue(std::to_string(gl_pFinnhubDataSource->GetDownLoadNow()));
 
 	// tiingo web status
 	if (gl_pTiingoDataSource->IsWebError()) {

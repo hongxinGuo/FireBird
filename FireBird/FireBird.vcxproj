@@ -198,7 +198,7 @@
       <WarningLevel>Level4</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>false</SDLCheck>
-      <PreprocessorDefinitions>SIMDJSON_USING_LIBRARY;_WINDOWS;_DEBUG;_OPENSSL_USE_DLL;_ASAN;%(PreprocessorDefinitions);AUTO_DOWNLOAD;HAS_REMOTE_API</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SIMDJSON_USING_LIBRARY;_WINDOWS;_DEBUG;_OPENSSL_USE_DLL;%(PreprocessorDefinitions);AUTO_DOWNLOAD;HAS_REMOTE_API</PreprocessorDefinitions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <EnablePREfast>false</EnablePREfast>
@@ -370,9 +370,6 @@
     </ProjectReference>
     <ProjectReference Include="..\GoogleTestLib\GoogleTestLib.vcxproj">
       <Project>{f77641f7-1df8-4461-9338-a8e502e570dc}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\IXWebSocketLib\IXWebSocketLib.vcxproj">
-      <Project>{b467f394-de2a-47f9-a2c2-4be78225b908}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

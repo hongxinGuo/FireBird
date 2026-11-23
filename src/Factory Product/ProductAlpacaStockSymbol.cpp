@@ -12,13 +12,13 @@
 
 #include "ProductAlpacaStockSymbol.h"
 #include "AlpacaDataSource.h"
-#include"AlpacaStock.h"
+#include "AlpacaStock.h"
 #include "SystemData.h"
 #include "SystemMessage.h"
-#include"ContainerAlpacaStockSymbol.h"
+#include "ContainerAlpacaStockSymbol.h"
 #include "log.h"
 
-#include<cpr/cpr.h>
+#include <cpr/cpr.h>
 
 using namespace std;
 
@@ -63,10 +63,10 @@ void CProductAlpacaStockSymbol::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	ABSL_DCHECK(inquireStrings->size() == 1);
 	m_r = cpr::Get(cpr::Url{ inquireStrings->at(0) }, gl_pAlpacaDataSource->GetHeader(),
-	               cpr::Timeout{ 60000 },       // 60s
-	               cpr::ConnectTimeout{ 60000 }, // 60s
-	cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-		);
+	               cpr::Timeout{ 600000 },       // 600s
+	               cpr::ConnectTimeout{ 600000 }, // 600s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+	);
 
 	if (IsWebError()) {
 		WebStatusCheck(m_r);

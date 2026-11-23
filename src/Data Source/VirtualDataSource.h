@@ -1,9 +1,9 @@
 #pragma once
 
 #include <queue>
-#include"absl/log/absl_check.h"
+#include "absl/log/absl_check.h"
 
-#include"StockExchange.h" //todo template函数需要。将该函数实现移至cpp文件中即可删除此头文件引用。
+#include "StockExchange.h" //todo template函数需要。将该函数实现移至cpp文件中即可删除此头文件引用。
 
 using std::shared_ptr;
 using std::vector;
@@ -245,6 +245,8 @@ public:
 	long GetInquiringNumber() const noexcept { return m_lInquiringNumber; }
 	void SetInquiringNumber(const long lValue) noexcept { m_lInquiringNumber = lValue; }
 
+	int GetDownLoadNow() const noexcept { return m_iDownLoadNow; }
+	void SetDownLoadNow(int downLoad) noexcept { m_iDownLoadNow = downLoad; }
 	static auto GetTotalByteRead() noexcept { return sm_lTotalByteRead.load(); }
 	static void SetTotalByteRead(const long lValue) noexcept { sm_lTotalByteRead = lValue; }
 	static void ClearTotalByteRead() noexcept { sm_lTotalByteRead = 0; }
@@ -280,6 +282,7 @@ protected:
 	int m_iMaxNormalInquireTime{ 500 }; // 最大正常查询时间（每个具体的数据源皆不同）
 	std::atomic_int64_t m_tCurrentInquiryTime{ 0 }; // 当前接收数据所需时间（以毫秒计）
 	std::atomic<double> m_dCurrentInquiryTime{ 0.0 }; // 平均接收数据所需时间（以毫秒计）
+	int m_iDownLoadNow{ 0 };
 	static std::atomic<int64_t> sm_lTotalByteRead; // 当前网络读取字节数。所有的网络读取器都修改此变量，故而声明为静态。
 	static std::atomic<int64_t> sm_lTotalByteReadPerSecond; // 
 

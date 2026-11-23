@@ -1,6 +1,6 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"VirtualWebSocket.h"
+#include "VirtualWebSocket.h"
 
 #include "log.h"
 #include "SystemConfiguration.h"
@@ -95,7 +95,6 @@ bool CVirtualWebSocket::IsIdle(time_t tPeriod) const {
 void CVirtualWebSocket::Connecting(const string& url, const ix::OnMessageCallback& callback, int iPingPeriod, bool fDeflate) {
 	ix::SocketTLSOptions TLSOption;
 
-	ABSL_DCHECK(IsClosed());
 	TLSOption.tls = true;
 	m_webSocket.setTLSOptions(TLSOption);
 

@@ -37,7 +37,10 @@ void CProductFinnhubCompanySymbolChange::InquireData(std::stop_token st) {
 		m_r = cpr::Get(cpr::Url{ inquireString },
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+		               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
+			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
+			               return !st.stop_requested();
+		               })
 		);
 		if (IsWebError()) {
 			WebStatusCheck(m_r);
