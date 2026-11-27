@@ -1,20 +1,21 @@
 #include "pch.h"
 
-#include"FinnhubInquiryType.h"
+#include "FinnhubInquiryType.h"
 
 #include "TiingoFactory.h"
 
-#include"ProductTiingoStockProfile.h"
-#include"ProductTiingoStockDayLine.h"
+#include "ProductTiingoStockProfile.h"
+#include "ProductTiingoStockDayLine.h"
 
-#include"ProductTiingoCryptoSymbol.h"
+#include "ProductTiingoCryptoSymbol.h"
 
-#include"ProductDummy.h"
+#include "ProductDummy.h"
 #include "ProductTiingoFinancialState.h"
 #include "ProductTiingoFundamentalDefinition.h"
 #include "ProductTiingoIEXTopOFBook.h"
 #include "ProductTiingoMarketNews.h"
 #include "ProductTiingoStockDailyMeta.h"
+#include "ProductTiingoSupportedTickers.h"
 #include "SystemMessage.h"
 #include "VirtualMarket.h"
 
@@ -24,6 +25,9 @@ CVirtualWebProductPtr CTiingoFactory::CreateProduct(CVirtualMarketPtr pMarket, i
 	CVirtualWebProductPtr p = nullptr;
 
 	switch (iInquireType) {
+	case SYMBOL_LOOKUP_:
+		p = make_shared<CProductTiingoSupportedTickers>();
+		break;
 	case STOCK_SYMBOLS_:
 		p = make_shared<CProductTiingoStockProfile>();
 		break;

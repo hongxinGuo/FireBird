@@ -162,8 +162,6 @@ namespace {
 // CMainFrame 构造/析构
 
 CMainFrame::CMainFrame() {
-	ix::initNetSystem();// 在Windows环境下，IXWebSocket库需要初始化一次，且只能初始化一次。
-
 	// 默认下后台工作线程数为32，使用系统配置降低至实际数量。
 	for (int i = 0; i < MAX_BACKGROUND_WORKING_THREAD_ - gl_systemConfiguration.GetBackgroundThreadPermittedNumber(); i++) {
 		gl_BackgroundWorkingThread.AcquireWithoutCount();
@@ -184,8 +182,6 @@ CMainFrame::~CMainFrame() {
 		::CloseHandle(gl_hFireBirdMutex); //Note 采用显式关闭。偶尔程序出现无法再次启动的现象（Mutex未关闭）。
 		gl_hFireBirdMutex = nullptr;
 	}
-
-	ix::uninitNetSystem();// 退出系统时，析构IXWebSocket库，且只能析构一次。
 
 	if (gl_pChinaMarket->IsUpdateOptionDB()) {
 		gl_pChinaMarket->UpdateOptionDB();

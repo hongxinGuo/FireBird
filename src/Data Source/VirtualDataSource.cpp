@@ -52,13 +52,11 @@ void CVirtualDataSource::Run(const local_seconds& lMarketTime) {
 
 		// 启动新的 jthread，支持协作式停止（std::stop_token）
 		m_runThread = std::jthread([this, lMarketTime](std::stop_token st) {
-			// 如果被立即请求停止，则直接返回
-			if (st.stop_requested()) return;
-
 			GenerateInquiryMessage(lMarketTime);
 			if (HaveInquiry()) {
 				SetInquiring(true);
 				Inquire(st);
+				m_PrevInquireTimePoint = GetTickCount(); // 有时申请数据的工作线程耗时很长，需要在工作线程结束时重新设定上次申请时间点
 			}
 		});
 	}
@@ -85,19 +83,6 @@ void CVirtualDataSource::Inquire(std::stop_token st) {
 	}
 	ABSL_DCHECK(IsInquiring());  //至此尚未重置此标识
 	SetInquiring(false); // 此标识的重置需要位于位于最后一步
-}
-
-void CVirtualDataSource::CreateCurrentInquireString() {
-	ABSL_DCHECK(m_pCurrentProduct != nullptr);
-	auto pInquiryStrings = m_pCurrentProduct->CreateMessage();
-	CreateTotalInquiringString(pInquiryStrings);
-}
-
-void CVirtualDataSource::CreateTotalInquiringString(const shared_ptr<vector<string>>& pInquiryStrings) {
-	for (auto& i : *pInquiryStrings) {
-		i += m_strParam + m_strSuffix + m_token;
-	}
-	m_pInquiryStrings = pInquiryStrings;
 }
 
 void CVirtualDataSource::ReportErrorNotHandled(const string& sError) {

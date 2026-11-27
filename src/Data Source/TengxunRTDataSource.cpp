@@ -1,7 +1,7 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TengxunRTDataSource.h"
-#include"ProductTengxunRT.h"
+#include "TengxunRTDataSource.h"
+#include "ProductTengxunRT.h"
 
 #include "ChinaMarket.h"
 #include "SystemConfiguration.h"
@@ -39,8 +39,4 @@ bool CTengxunRTDataSource::GenerateInquiryMessage(const local_seconds& currentTi
 		}
 	}
 	return false;
-}
-
-void CTengxunRTDataSource::CreateCurrentInquireString() {
-	m_pInquiryStrings = m_pCurrentProduct->CreateMessage();
 }

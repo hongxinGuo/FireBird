@@ -2,7 +2,7 @@
 
 #include <cpr/cprtypes.h>
 
-#include"VirtualDataSource.h"
+#include "VirtualDataSource.h"
 
 class CVirtualWebProduct;
 class CChinaStock;
@@ -28,8 +28,6 @@ public:
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
 	void CheckWebData(const string& text) override;
-
-	void CreateCurrentInquireString() override;
 
 	bool GenerateDayLine();
 	shared_ptr<CVirtualWebProduct> CreateProduct(const shared_ptr<CChinaStock>& pStock) const;

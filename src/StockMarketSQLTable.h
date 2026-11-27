@@ -2887,6 +2887,16 @@ namespace StockMarket {
       using data_type = ::sqlpp::integral;
       using has_default = std::true_type;
     };
+    struct Exchange {
+      SQLPP_CREATE_NAME_TAG_FOR_SQL_AND_CPP(Exchange, Exchange);
+      using data_type = std::optional<::sqlpp::text>;
+      using has_default = std::true_type;
+    };
+    struct AssetType {
+      SQLPP_CREATE_NAME_TAG_FOR_SQL_AND_CPP(AssetType, AssetType);
+      using data_type = std::optional<::sqlpp::text>;
+      using has_default = std::true_type;
+    };
     struct TiingoPermaTicker {
       SQLPP_CREATE_NAME_TAG_FOR_SQL_AND_CPP(TiingoPermaTicker, TiingoPermaTicker);
       using data_type = std::optional<::sqlpp::text>;
@@ -2966,6 +2976,8 @@ namespace StockMarket {
     template<typename T>
     using _table_columns = sqlpp::table_columns<T,
                ID,
+               Exchange,
+               AssetType,
                TiingoPermaTicker,
                Symbol,
                Name,

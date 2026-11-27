@@ -1,9 +1,9 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"SinaRTDataSource.h"
-#include"ProductSinaRT.h"
+#include "SinaRTDataSource.h"
+#include "ProductSinaRT.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "SystemConfiguration.h"
 
 using std::make_shared;
@@ -48,17 +48,6 @@ bool CSinaRTDataSource::GenerateInquiryMessage(const local_seconds& currentTime)
 		return true;
 	}
 	return false;
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-// 新浪网络实时数据提取函数。
-// 目前只提取前12000个股票的实时数据。
-//
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void CSinaRTDataSource::CreateCurrentInquireString() {
-	ABSL_DCHECK(m_pCurrentProduct != nullptr);
-	m_pInquiryStrings = m_pCurrentProduct->CreateMessage();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,17 +1,17 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 
-#include"ContainerTiingoStock.h"
+#include "ContainerTiingoStock.h"
 #include "TiingoStock.h"
 #include "jsonParse.h"
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
 #include "TimeConvert.h"
@@ -330,6 +330,8 @@ namespace FireBirdTest {
 
 		// Create and add a new stock to container, mark as new and needing DB update
 		auto pNewStock = make_shared<CTiingoStock>();
+		pNewStock->SetExchange(string_view("US"));
+		pNewStock->SetAssetType(string_view("STOCK"));
 		pNewStock->SetSymbol(newSymbol);
 		pNewStock->SetNewStock(true);
 		pNewStock->SetUpdateProfileDB(true);
@@ -371,6 +373,11 @@ namespace FireBirdTest {
 			// Verify new stock inserted
 			auto resultNew = db(select(all_of(t)).from(t).where(t.Symbol == newSymbol));
 			EXPECT_EQ(resultNew.size(), 1u);
+			auto& row = resultNew.front();
+			string sExchange = string{ row.Exchange.value() };
+			EXPECT_STREQ(sExchange.c_str(), "US");
+			string sAssetType = string{ row.AssetType.value() };
+			EXPECT_STREQ(sAssetType.c_str(), "STOCK");
 
 			// Cleanup DB: remove test insertion and restore existing stock IPO status
 			pExistStock->SetDayLineEndDate(toLocalDays(19800101));

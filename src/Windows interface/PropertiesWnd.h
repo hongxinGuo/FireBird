@@ -110,10 +110,12 @@ protected:
 	// Tiingo.com
 	CGridProperty* m_pPropTiingoDataSourceWebStatus{ nullptr };
 	CGridProperty* m_pPropTiingoCurrentFunction{ nullptr };
+	CGridProperty* m_pPropTiingoDownLoadNow{ nullptr };
 
 	// Alpaca
 	CGridProperty* m_pPropAlpacaDataSourceWebStatus{ nullptr };
 	CGridProperty* m_pPropAlpacaCurrentFunction{ nullptr };
+	CGridProperty* m_pPropAlpacaDownLoadNow{ nullptr };
 
 	// web socket group
 	CGridProperty* m_pPropFinnhubWebSocket{ nullptr };

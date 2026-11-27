@@ -8,7 +8,7 @@ using std::vector;
 using std::chrono::local_days;
 using std::literals::chrono_literals::operator ""y;
 
-#include"nlohmann/json_fwd.hpp"
+#include "nlohmann/json_fwd.hpp"
 using nlohmannJson = nlohmann::ordered_json;
 
 class CStockSplit;
@@ -37,6 +37,10 @@ public:
 	string GetExchange() const noexcept { return m_strExchange; }
 	void SetExchange(const string& strExchange) noexcept { m_strExchange = strExchange; }
 	void SetExchange(string_view svExchange) noexcept { m_strExchange = string(svExchange); }
+	string GetAssetType() const noexcept { return m_strAssetType; }
+	void SetAssetType(const string& strAssetType) noexcept { m_strAssetType = strAssetType; }
+	void SetAssetType(string_view svAssetType) noexcept { m_strAssetType = string(svAssetType); }
+
 	string GetSymbol() const noexcept { return m_strSymbol; }
 	void SetSymbol(const string& str) noexcept { m_strSymbol = str; }
 	void SetSymbol(string_view svSymbol) noexcept { m_strSymbol = string(svSymbol); }
@@ -161,6 +165,7 @@ public:
 protected:
 	string m_strDescription{ " " }; // 该证券的描述
 	string m_strExchange{ " " }; // 证券所属交易所。美国为US，上海为SS，深圳为SZ；外汇为forex等。
+	string m_strAssetType{ " " }; // 证券类型。股票为stock，基金为fund，债券为bond，期货为future，期权为option，外汇为forex等。
 	string m_strSymbol{ " " }; // 股票代码。二十位以内，后两位为市场前缀。如600601.SS，000001.SZ, AAPL（美国股票没有后缀）
 	string m_strDisplaySymbol{ " " };
 

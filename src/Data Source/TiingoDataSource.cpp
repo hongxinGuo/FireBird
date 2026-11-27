@@ -1,26 +1,26 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"dataBaseConnector.h"
+#include "dataBaseConnector.h"
 
-#include"FinnhubInquiryType.h"
+#include "FinnhubInquiryType.h"
 #include "TiingoDataSource.h"
 
 #include "AlpacaDataSource.h"
 #include "ContainerTiingoChosenStock.h"
 #include "ContainerTiingoStock.h"
 #include "ContainerTiingoSymbol.h"
-#include"VirtualWebProduct.h"
-#include"TiingoStock.h"
+#include "VirtualWebProduct.h"
+#include "TiingoStock.h"
 
 #include "InaccessibleSymbol.h"
 #include "log.h"
 #include "SystemConfiguration.h"
 #include "TiingoFactory.h"
 #include "TimeConvert.h"
-#include"JsonParse.h"
-#include"WorldMarket.h"
+#include "JsonParse.h"
+#include "WorldMarket.h"
 
 using namespace std;
 
@@ -44,8 +44,6 @@ CTiingoDataSource::CTiingoDataSource() {
 
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	m_strInquiryFunction = ""; // Tiingo有各种数据，故其前缀由数据申请函数每次设置，不同的前缀申请不同的数据。
-	m_strParam = "";
-	m_strSuffix = "&token=";
 	m_token = "859bd66ca24b2a81a2b5f4de6616e2c408b2a769"; // 默认值
 	m_lInquiringNumber = 1; // Tiingo实时数据查询数量默认值
 
@@ -283,6 +281,7 @@ bool CTiingoDataSource::GenerateInquiryMessage(const chrono::local_seconds& curr
 	ABSL_DCHECK(currentTime <= GetPrevTime(gl_systemConfiguration.GetWorldMarketResettingTime(), 0h, 10min, 0s)
 		|| currentTime >= GetNextTime(gl_systemConfiguration.GetWorldMarketResettingTime(), 0h, 5min, 0s)); // 重启市场时不允许接收网络信息。
 	if (GenerateMarketNews()) return true; // Note 此项必须位于第一位，用于判断tiingo账户的类型。
+	if (GenerateSupportedTickers()) return true; // 申请今日的有效股票代码表
 	if (GenerateFundamentalDefinition()) return true;
 	if (GenerateCompanySymbol()) return true;
 	if (GenerateCryptoSymbol()) return true;
@@ -319,6 +318,19 @@ bool CTiingoDataSource::GenerateMarketNews() {
 		isUpdateNeeded,
 		createProduct,
 		[] { gl_systemMessage.SetCurrentTiingoFunction("Market news"); }
+	);
+}
+
+bool CTiingoDataSource::GenerateSupportedTickers() {
+	auto isUpdateNeeded = [this]() { return IsUpdateSupportedTickers(); };
+	auto createProduct = [this](int inquireType) {
+		return m_pTiingoFactory->CreateProduct(gl_pWorldMarket, inquireType);
+	};
+	return GenerateSimpleInquiry(
+		SYMBOL_LOOKUP_,
+		isUpdateNeeded,
+		createProduct,
+		[] { gl_systemMessage.SetCurrentTiingoFunction("Supported tickers"); }
 	);
 }
 

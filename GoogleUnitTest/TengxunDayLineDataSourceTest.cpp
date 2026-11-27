@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"TengxunDayLineDataSource.h"
-#include"TimeConvert.h"
+#include "TengxunDayLineDataSource.h"
+#include "TimeConvert.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
 #include "ProductTengxunDayLine.h"
-#include"ChinaStock.h"
+#include "ChinaStock.h"
 
 using namespace testing;
 using namespace std;
@@ -50,7 +50,6 @@ namespace FireBirdTest {
 
 	TEST_F(CTengxunDayLineDataSourceTest, TestInitialize) {
 		EXPECT_EQ(TengxunDayLineDataSource.GetInquiryFunction(), "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=");
-		EXPECT_EQ(TengxunDayLineDataSource.GetInquirySuffix(), ",2000,,");
 		EXPECT_EQ(TengxunDayLineDataSource.GetToken(), "");
 	}
 

@@ -1,6 +1,6 @@
 // FireBird.cpp: 定义应用程序的类行为。
 //
-#include"pch.h"
+#include "pch.h"
 
 #include "FireBird.h"
 #include "MainFrm.h"
@@ -12,8 +12,9 @@
 #include "SystemPublicDeclaration.h"
 #include "SystemConfiguration.h"
 
-#include"log.h"
-#include"dataBaseConnector.h"
+#include "log.h"
+#include "dataBaseConnector.h"
+#include <ixwebsocket/IXWebSocket.h>
 
 #ifndef _UNICODE
 #error "本系统使用UNI_CODE字符集"
@@ -86,6 +87,8 @@ BOOL CFireBirdApp::InitInstance() {
 		           MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
+
+	ix::initNetSystem();// 在Windows环境下，IXWebSocket库需要初始化一次，且只能初始化一次。
 
 	// 连接数据库，生成链接池
 	InitSqlppMySQLConnectionPool("FireBird", "firebird", "stock_market");
@@ -171,6 +174,8 @@ int CFireBirdApp::ExitInstance() {
 	spdlog::drop_all();
 
 	AfxOleTerm(FALSE);
+
+	ix::uninitNetSystem();// 退出系统时，析构IXWebSocket库，且只能析构一次。
 
 	return CWinAppEx::ExitInstance();
 }

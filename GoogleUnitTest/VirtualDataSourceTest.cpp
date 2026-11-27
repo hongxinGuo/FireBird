@@ -1,12 +1,12 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"VirtualDataSource.h"
-#include"VirtualWebProduct.h"
-#include"TimeConvert.h"
+#include "VirtualDataSource.h"
+#include "VirtualWebProduct.h"
+#include "TimeConvert.h"
 
 using std::make_shared;
 using std::literals::chrono_literals::operator ""h;
@@ -114,14 +114,6 @@ namespace FireBirdTest {
 		dataSource.SetToken("cdefghigh");
 		EXPECT_EQ(dataSource.GetToken(), "cdefghigh");
 		dataSource.SetToken("");
-	}
-
-	TEST_F(CVirtualDataSourceTest, TestCreateTotalInquiringString) {
-		dataSource.SetInquirySuffix("abcdef");
-		shared_ptr<vector<string>> pInquiryStrings = make_shared<vector<string>>();
-		pInquiryStrings->push_back(dataSource.GetInquiryFunction());
-		dataSource.CreateTotalInquiringString(pInquiryStrings);
-		EXPECT_EQ(dataSource.GetInquiringString()->at(0), "abcdef");
 	}
 
 	TEST_F(CVirtualDataSourceTest, TestGetInquiringString) {

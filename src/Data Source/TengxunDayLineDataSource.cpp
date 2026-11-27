@@ -10,18 +10,18 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "pch.h"
 
-#include"ChinaStockCodeConverter.h"
+#include "ChinaStockCodeConverter.h"
 #include "TengxunDayLineDataSource.h"
-#include"VirtualWebProduct.h"
-#include"SystemMessage.h"
-#include"ProductTengxunDayLine.h"
+#include "VirtualWebProduct.h"
+#include "SystemMessage.h"
+#include "ProductTengxunDayLine.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
 #include "EastmoneyDayLineDataSource.h"
 #include "SystemConfiguration.h"
 #include "TimeConvert.h"
-#include"ChinaStock.h"
+#include "ChinaStock.h"
 
 #include <random>
 using std::uniform_int_distribution;
@@ -33,7 +33,6 @@ CTengxunDayLineDataSource::CTengxunDayLineDataSource() {
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	m_strHeaders = "Referer:https://gu.qq.com/\r\n\r\n";
 	m_strInquiryFunction = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=";
-	m_strSuffix = ",2000,,";
 	m_iMaxNormalInquireTime = 500;
 
 	CTengxunDayLineDataSource::Reset();
@@ -152,7 +151,7 @@ vector<CVirtualWebProductPtr> CTengxunDayLineDataSource::CreateProduct(const CCh
 		else {
 			sEndDate = ConvertDateToTimeStamp(toLocalDays((year + 6) * 10000 + 1231)); // 第七年的最后一天
 		}
-		const string strTotalMessage = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + strStockCode + ",day," + sStartDate + "," + sEndDate + m_strSuffix;
+		const string strTotalMessage = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + strStockCode + ",day," + sStartDate + "," + sEndDate + ",2000,,";
 		product = make_shared<CProductTengxunDayLine>();
 		product->SetInquiringSymbol(pStock->GetSymbol());
 		product->SetIndex(lStockIndex);
@@ -170,16 +169,6 @@ vector<CVirtualWebProductPtr> CTengxunDayLineDataSource::CreateProduct(const CCh
 	}
 	ABSL_DCHECK(iCounter == vProduct.size());
 	return vProduct;
-}
-
-/////////////////////////////////////////////////////////////////////////////////
-//
-// 查询字符串的格式为：
-//
-//
-////////////////////////////////////////////////////////////////////////////////
-void CTengxunDayLineDataSource::CreateCurrentInquireString() {
-	m_pInquiryStrings = m_pCurrentProduct->CreateMessage();// 腾讯日线的查询字符串，在生成product时即完成了
 }
 
 void CTengxunDayLineDataSource::CheckWebData(const string& text) {

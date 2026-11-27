@@ -1,16 +1,16 @@
 #include "pch.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
-#include"worldMarket.h"
+#include "worldMarket.h"
 #include "ContainerFinnhubStock.h"
 
 #include "ProductFinnhubCompanyProfile.h"
 
 #include "FinnhubDataSource.h"
-#include"FinnhubStock.h"
-#include"cpr/cpr.h"
+#include "FinnhubStock.h"
+#include "cpr/cpr.h"
 
 CProductFinnhubCompanyProfile::CProductFinnhubCompanyProfile() {
 	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/profile?symbol=";
@@ -22,7 +22,10 @@ void CProductFinnhubCompanyProfile::InquireData(std::stop_token st) {
 		if (st.stop_requested()) break;
 		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
 		m_r = cpr::Get(cpr::Url{ inquireString },
-												 cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
 		);
 
 		if (IsWebError()) {

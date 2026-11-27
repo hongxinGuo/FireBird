@@ -16,8 +16,6 @@ public:
 
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
-	void CreateCurrentInquireString() override;
-
 	void CheckWebData(const string& text) override;
 
 	cpr::Header GetHeader() const noexcept { return cpr::Header{ { "Referer", "https://finance.sina.com.cn" } }; }

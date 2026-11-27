@@ -1,6 +1,6 @@
 #pragma once
 
-#include"VirtualDataSource.h"
+#include "VirtualDataSource.h"
 
 class CTiingoFactory;
 
@@ -24,6 +24,7 @@ public:
 
 	// Tiingo.com可供申请的项目，目前共7项。
 	virtual bool GenerateMarketNews();
+	virtual bool GenerateSupportedTickers();
 	virtual bool GenerateFundamentalDefinition();
 	virtual bool GenerateCompanySymbol();
 	virtual bool GenerateCryptoSymbol();
@@ -37,6 +38,8 @@ public:
 
 	bool IsUpdateMarketNews() const noexcept { return m_fUpdateMarketNews; }
 	void SetUpdateMarketNews(bool fFlag) noexcept { m_fUpdateMarketNews = fFlag; }
+	bool IsUpdateSupportedTickers() const noexcept { return m_fUpdateSupportedTickers; }
+	void SetUpdateSupportedTickers(bool fFlag) noexcept { m_fUpdateSupportedTickers = fFlag; }
 	bool IsUpdateFundamentalDefinition() const noexcept { return m_fUpdateFundamentalDefinitions; }
 	void SetUpdateFundamentalDefinition(bool fFlag) noexcept { m_fUpdateFundamentalDefinitions = fFlag; }
 	bool IsUpdateStockSymbol() const noexcept { return m_fUpdateStockSymbol; }
@@ -65,6 +68,7 @@ protected:
 
 	// 每日所需更新项目。目前共七项。
 	bool m_fUpdateMarketNews{ true }; // 每日更新市场新闻
+	bool m_fUpdateSupportedTickers{ true }; // 每日更新支持的股票代码
 	bool m_fUpdateFundamentalDefinitions{ true }; // 每日更新基本数据定义库
 	bool m_fUpdateStockSymbol{ true }; // 每日更新公司代码库
 	bool m_fUpdateCryptoSymbol{ true }; // 每日更新crypto代码库
@@ -82,4 +86,4 @@ protected:
 
 using CTiingoDataSourcePtr = shared_ptr<CTiingoDataSource>;
 
-inline CTiingoDataSourcePtr gl_pTiingoDataSource =nullptr;
+inline CTiingoDataSourcePtr gl_pTiingoDataSource = nullptr;

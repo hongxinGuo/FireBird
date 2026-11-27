@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"gmock/gmock.h"
+#include "gmock/gmock.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"VirtualWebProduct.h"
-#include"TiingoDataSource.h"
-#include"WorldMarket.h"
+#include "VirtualWebProduct.h"
+#include "TiingoDataSource.h"
+#include "WorldMarket.h"
 #include "TiingoFactory.h"
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 
-#include"MockTiingoDataSource.h"
+#include "MockTiingoDataSource.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
 
@@ -64,6 +64,8 @@ namespace FireBirdTest {
 		.WillOnce(Return(timePoint + 1ms + gl_systemConfiguration.GetWorldMarketTiingoInquiryTime()));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateMarketNews()).Times(1)
 		.WillOnce(Return(false));
+		EXPECT_CALL(*s_pTiingoDataSource, GenerateSupportedTickers()).Times(1)
+		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateFundamentalDefinition()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateCompanySymbol()).Times(1)
@@ -111,6 +113,8 @@ namespace FireBirdTest {
 		.WillOnce(Return(timePoint + gl_systemConfiguration.GetWorldMarketTiingoInquiryTime()))
 		.WillOnce(Return(timePoint + 1ms + gl_systemConfiguration.GetWorldMarketTiingoInquiryTime()));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateMarketNews()).Times(1)
+		.WillOnce(Return(false));
+		EXPECT_CALL(*s_pTiingoDataSource, GenerateSupportedTickers()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateFundamentalDefinition()).Times(1)
 		.WillOnce(Return(false));

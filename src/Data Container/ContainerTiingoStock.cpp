@@ -10,13 +10,13 @@ using std::set;
 #include "Thread.h"
 #include "TimeConvert.h"
 #include "WorldMarket.h"
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 
 using std::make_shared;
 
@@ -81,6 +81,8 @@ void CContainerTiingoStock::UpdateProfileDB(std::stop_token st) {
 				if (setExistingSymbols.contains(pStock->GetSymbol())) { // 如果是原有的代码，则更新；如果是新代码，则插入。
 					pStock->UpdateJsonUpdateDate();
 					db(update(t).set(
+						t.Exchange = pStock->GetExchange(),
+						t.AssetType = pStock->GetAssetType(),
 						t.TiingoPermaTicker = pStock->GetTiingoPermaTicker(),
 						t.Name = pStock->GetName(),
 						t.IsActive = IsActive,
@@ -101,6 +103,8 @@ void CContainerTiingoStock::UpdateProfileDB(std::stop_token st) {
 					pStock->UpdateJsonUpdateDate();
 					string sUpdateDate = pStock->GetJsonUpdateDate().dump();
 					db(insert_into(t).set(
+						t.Exchange = pStock->GetExchange(),
+						t.AssetType = pStock->GetAssetType(),
 						t.Symbol = pStock->GetSymbol(),
 						t.TiingoPermaTicker = pStock->GetTiingoPermaTicker(),
 						t.Name = pStock->GetName(),
@@ -151,6 +155,8 @@ bool CContainerTiingoStock::LoadProfileDB() {
 			}
 			else {
 				const auto pTiingoStock = make_shared<CTiingoStock>();
+				pTiingoStock->SetExchange(string{ row.Exchange.value() });
+				pTiingoStock->SetAssetType(string{ row.AssetType.value() });
 				pTiingoStock->SetTiingoPermaTicker(string{ row.TiingoPermaTicker.value() });
 				pTiingoStock->SetSymbol(symbol);
 				pTiingoStock->SetName(string{ row.Name.value() });

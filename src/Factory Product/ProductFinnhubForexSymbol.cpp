@@ -1,7 +1,7 @@
 #include "pch.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
 #include "ProductFinnhubForexSymbol.h"
 
@@ -9,37 +9,38 @@
 #include "containerFinnhubForexSymbol.h"
 #include "FinnhubDataSource.h"
 #include "FinnhubForex.h"
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using std::make_shared;
 
 CProductFinnhubForexSymbol::CProductFinnhubForexSymbol() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/forex/symbol?exchange=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/forex/symbol?";
 }
 
 void CProductFinnhubForexSymbol::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 600000 },       // 600s
-		               cpr::ConnectTimeout{ 600000 }, // 600s
-		cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-			);
+	m_strInquiryFunction += "exchange=" + gl_pDataContainerFinnhubForexExchange->GetItem(m_index) + "&token=" + gl_pFinnhubDataSource->GetToken();
+	//m_strInquiryFunction += "&token=" + gl_pFinnhubDataSource->GetToken();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               //cpr::Parameters{ { "exchange", gl_pDataContainerFinnhubForexExchange->GetItem(m_index) } },
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
 
-		const auto pvForexSymbol = Parse(m_r.text);
-		if (pvForexSymbol->empty()) return;
-		for (const auto& pSymbol : *pvForexSymbol) {
-			if (!gl_pDataFinnhubForexSymbol->IsSymbol(pSymbol->GetSymbol())) {
-				pSymbol->SetExchange(gl_pDataContainerFinnhubForexExchange->GetItem(m_index));
-				gl_pDataFinnhubForexSymbol->Add(pSymbol);
-			}
+	const auto pvForexSymbol = Parse(m_r.text);
+	if (pvForexSymbol->empty()) return;
+	for (const auto& pSymbol : *pvForexSymbol) {
+		if (!gl_pDataFinnhubForexSymbol->IsSymbol(pSymbol->GetSymbol())) {
+			pSymbol->SetExchange(gl_pDataContainerFinnhubForexExchange->GetItem(m_index));
+			gl_pDataFinnhubForexSymbol->Add(pSymbol);
 		}
 	}
 }

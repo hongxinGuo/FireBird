@@ -10,17 +10,17 @@
 
 #include <random>
 
-#include"ChinaStockCodeConverter.h"
+#include "ChinaStockCodeConverter.h"
 #include "EastmoneyDayLineDataSource.h"
-#include"ProductEastmoneyDayLine.h"
-#include"SystemMessage.h"
+#include "ProductEastmoneyDayLine.h"
+#include "SystemMessage.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
 #include "SystemConfiguration.h"
-#include"VirtualWebProduct.h"
+#include "VirtualWebProduct.h"
 #include "TimeConvert.h"
-#include"ChinaStock.h"
+#include "ChinaStock.h"
 
 using std::make_shared;
 using namespace std;
@@ -29,8 +29,6 @@ CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	m_strInquiryFunction = "";
 	m_strHeaders = "Referer:https://quote.eastmoney.com/\r\n\r\n";
-	m_strParam = "";
-	m_strSuffix = "";
 	m_iMaxNormalInquireTime = 500;
 
 	CEastmoneyDayLineDataSource::Reset();
@@ -151,16 +149,6 @@ CVirtualWebProductPtr CEastmoneyDayLineDataSource::CreateProduct(const CChinaSto
 	dynamic_pointer_cast<CProductEastmoneyDayLine>(product)->SetInquiryNumber(1);
 
 	return product;
-}
-
-/////////////////////////////////////////////////////////////////////////////////
-//
-// 查询字符串的格式为：
-//
-//
-////////////////////////////////////////////////////////////////////////////////
-void CEastmoneyDayLineDataSource::CreateCurrentInquireString() {
-	m_pInquiryStrings = m_pCurrentProduct->CreateMessage();
 }
 
 void CEastmoneyDayLineDataSource::CheckWebData(const string& text) {

@@ -188,10 +188,8 @@ public:
 	void Run(const local_seconds& lMarketTime);
 	void Inquire(std::stop_token st);
 	virtual bool GenerateInquiryMessage(const local_seconds&) { return true; } // 继承类必须实现各自的查询任务. 参数为当前市场时间（hhmmss）
-	virtual void CreateCurrentInquireString();
 	virtual void CheckWebData(const string&) {} // 此WebData内容为错误信息？
 
-	void CreateTotalInquiringString(const shared_ptr<vector<string>>& pInquiryStrings);
 	shared_ptr<vector<string>> GetInquiringString() const noexcept { return m_pInquiryStrings; }
 	void SetInquiringString(const string& str) noexcept { m_pInquiryStrings = make_shared<vector<string>>(vector<string>{ str }); }
 	void AppendInquiringString(const string& str) const noexcept { m_pInquiryStrings->push_back(str); }
@@ -225,8 +223,6 @@ public:
 
 	string GetInquiryFunction() const noexcept { return m_strInquiryFunction; }
 	void SetInquiryFunction(const string& strPrefix) noexcept { m_strInquiryFunction = strPrefix; }
-	string GetInquirySuffix() const noexcept { return m_strSuffix; }
-	void SetInquirySuffix(const string& strSuffix) noexcept { m_strSuffix = strSuffix; }
 
 	string GetToken() const noexcept { return m_token; }
 	void SetToken(const string& strToken) noexcept { m_token = strToken; }
@@ -273,8 +269,6 @@ protected:
 
 	shared_ptr<vector<string>> m_pInquiryStrings{ nullptr }; // 查询所需的字符串（m_strInquiryFunction + m_strParam + m_strSuffix + m_strInquiryToken).
 	string m_strInquiryFunction{}; // 查询字符串功能部分
-	string m_strParam{}; // 查询字符串的参数
-	string m_strSuffix{}; // 查询字符串的后缀部分
 	string m_token{}; // 查询字符串令牌
 	string m_strHeaders{}; // OpenURL时的headers字符串值
 

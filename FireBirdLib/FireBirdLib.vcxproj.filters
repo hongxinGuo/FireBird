@@ -597,6 +597,9 @@
     <ClInclude Include="..\src\System\Thread.h">
       <Filter>System</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\Factory Product\ProductTiingoSupportedTickers.h">
+      <Filter>Factory-Product\Tiingo</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\accessory\ChinaStockCodeConverter.cpp">
@@ -1057,6 +1060,9 @@
     </ClCompile>
     <ClCompile Include="..\src\System\Thread.cpp">
       <Filter>System</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Factory Product\ProductTiingoSupportedTickers.cpp">
+      <Filter>Factory-Product\Tiingo</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

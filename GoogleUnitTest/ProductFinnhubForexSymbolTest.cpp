@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
 #include "ContainerFinnhubForexExchange.h"
-#include"GeneralCheck.h"
-#include"ProductFinnhubForexSymbol.h"
+#include "GeneralCheck.h"
+#include "ProductFinnhubForexSymbol.h"
 #include "SystemMessage.h"
 #include "WorldMarket.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 #include "FinnhubForex.h"
 
 using namespace testing;
@@ -42,7 +42,7 @@ namespace FireBirdTest {
 
 	TEST_F(CProductFinnhubForexSymbolTest, TestInitialize) {
 		EXPECT_EQ(productForexSymbol.GetIndex(), 0);
-		EXPECT_EQ(productForexSymbol.GetInquiryFunction(), "https://finnhub.io/api/v1/forex/symbol?exchange=");
+		EXPECT_EQ(productForexSymbol.GetInquiryFunction(), "https://finnhub.io/api/v1/forex/symbol?");
 	}
 
 	TEST_F(CProductFinnhubForexSymbolTest, TestCreatMessage) {

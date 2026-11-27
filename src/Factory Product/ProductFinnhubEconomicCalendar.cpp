@@ -8,17 +8,17 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "pch.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
-#include"SystemMessage.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
+#include "SystemMessage.h"
 
 #include "ProductFinnhubEconomicCalendar.h"
 
 #include "ContainerFinnhubEconomicCalendar.h"
 #include "FinnhubDataSource.h"
 #include "SystemConfiguration.h"
-#include"EconomicCalendar.h"
-#include"cpr/cpr.h"
+#include "EconomicCalendar.h"
+#include "cpr/cpr.h"
 
 using std::make_shared;
 
@@ -34,8 +34,11 @@ void CProductFinnhubEconomicCalendar::InquireData(std::stop_token st) {
 		m_r = cpr::Get(cpr::Url{ inquireString },
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
-		cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-			);
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
+		);
 
 		if (IsWebError()) {
 			WebStatusCheck(m_r);

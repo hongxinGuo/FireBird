@@ -386,6 +386,8 @@ void CPropertiesWnd::InitPropList() {
 	m_pPropTiingoCurrentFunction = new CGridProperty(_T("Inquiring:"), _T(""));
 	m_pPropTiingoCurrentFunction->Enable(FALSE);
 	pGroup4->AddSubItem(m_pPropTiingoCurrentFunction);
+	m_pPropTiingoDownLoadNow = new CGridProperty(_T("Download Now"), _T("0"));
+	pGroup4->AddSubItem(m_pPropTiingoDownLoadNow);
 	m_wndPropList.AddProperty(pGroup4);
 
 	// alpaca group
@@ -536,6 +538,9 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 	// tiingo current function
 	strMessage = gl_systemMessage.GetCurrentTiingoFunction();
 	m_pPropTiingoCurrentFunction->SetValue(strMessage);
+
+	// finnhub current download now
+	m_pPropTiingoDownLoadNow->SetValue(std::to_string(gl_pTiingoDataSource->GetDownLoadNow()));
 
 	string str;
 	switch (gl_pFinnhubWebSocket->GetState()) {

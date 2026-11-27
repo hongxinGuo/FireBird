@@ -55,8 +55,6 @@ CFinnhubDataSource::CFinnhubDataSource() {
 	// 无需（也无法）每日更新的变量放在这里
 
 	m_strInquiryFunction = ""; // finnhub有各种数据，故其前缀由数据申请函数每次设置，不同的前缀申请不同的数据。
-	m_strParam = "";
-	m_strSuffix = "&token=";
 	m_token = "bv985d748v6ujthqfke0"; //默认值
 	m_lInquiringNumber = 1; // Finnhub实时数据查询数量默认值
 	m_iMaxNormalInquireTime = 1000;
@@ -160,7 +158,6 @@ void CFinnhubDataSource::CheckWebData(const string& text) {
 bool CFinnhubDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
 	const auto llTickCount = GetTickCount();
 
-	if (gl_systemConfiguration.IsWebBusy()) return false; // 网络出现问题时，不申请finnhub各数据。
 	if (GetHTTPStatusCode() == 0) { // 服务器不通时，推迟60秒后再去查询。
 		if (llTickCount <= m_PrevInquireTimePoint + 60000ms + gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime()) return false;
 	}

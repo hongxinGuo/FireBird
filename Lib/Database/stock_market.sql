@@ -553,6 +553,8 @@ CREATE TABLE `tiingo_stock_new_symbol` (
 
 CREATE TABLE `tiingo_stock_profile` (
   `ID` int NOT NULL AUTO_INCREMENT,
+  `Exchange` varchar(25) DEFAULT '',
+  `AssetType` varchar(25) DEFAULT '',
   `TiingoPermaTicker` varchar(45) DEFAULT '',
   `Symbol` varchar(12) DEFAULT '',
   `Name` varchar(200) DEFAULT '',
