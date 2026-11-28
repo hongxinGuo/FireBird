@@ -16,43 +16,44 @@
 #include "cpr/cpr.h"
 
 CProductFinnhubCompanyProfileConcise::CProductFinnhubCompanyProfileConcise() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/profile2?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/profile2";
 }
+
 void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
+	string sToken = gl_pFinnhubDataSource->GetToken();
+	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol }, { "token", sToken } };
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	m_strInquiringExchange = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction }, parameters,
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		pStock->SetUpdateCompanyProfile(false);
-		const bool fSucceed = Parse(m_r.text, pStock);
-		if (fSucceed) {
-			pStock->SetShareOutstanding(pStock->GetShareOutstanding());
-			if (gl_pDataContainerTiingoStock->IsSymbol(pStock->GetSymbol())) { // 同时更新tiingo的股本数据
-				CTiingoStockPtr pTiingoStock = gl_pDataContainerTiingoStock->GetStock(pStock->GetSymbol());
-				pTiingoStock->SetShareOutstanding(pStock->GetShareOutstanding()); // finnhub的单位是百万股
-				pTiingoStock->SetMarketCapitalization(pStock->GetMarketCapitalization()); // 单位为百万元。
-				pTiingoStock->SetUpdateProfileDB(true);
-			}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+
+	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	pStock->SetUpdateCompanyProfile(false);
+	const bool fSucceed = Parse(m_r.text, pStock);
+	if (fSucceed) {
+		pStock->SetShareOutstanding(pStock->GetShareOutstanding());
+		if (gl_pDataContainerTiingoStock->IsSymbol(pStock->GetSymbol())) { // 同时更新tiingo的股本数据
+			CTiingoStockPtr pTiingoStock = gl_pDataContainerTiingoStock->GetStock(pStock->GetSymbol());
+			pTiingoStock->SetShareOutstanding(pStock->GetShareOutstanding()); // finnhub的单位是百万股
+			pTiingoStock->SetMarketCapitalization(pStock->GetMarketCapitalization()); // 单位为百万元。
+			pTiingoStock->SetUpdateProfileDB(true);
 		}
-		if (fSucceed) {
-			pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
-			pStock->SetUpdateProfileDB(true);
-		}
+	}
+	if (fSucceed) {
+		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
+		pStock->SetUpdateProfileDB(true);
 	}
 }
 void CProductFinnhubCompanyProfileConcise::WebStatusCheck(cpr::Response& r) {
@@ -69,16 +70,6 @@ void CProductFinnhubCompanyProfileConcise::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubCompanyProfileConcise::CreateMessage() {
-	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-
-	m_strInquiringExchange = pStock->GetExchange();
-	m_inquiryString = m_strInquiryFunction + pStock->GetSymbol();
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 /// <summary>

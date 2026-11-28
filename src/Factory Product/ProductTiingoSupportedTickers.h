@@ -32,7 +32,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	std::vector<TickerRecord> ParseZipFromMemory(const std::string& zip_data);
 	void DeleteDuplicatedSymbol(const shared_ptr<vector<shared_ptr<CTiingoStock>>>& pvTiingoStock);
 	void SaveNewSymbol();

@@ -21,7 +21,6 @@ CProductFinnhubCryptoSymbol::CProductFinnhubCryptoSymbol() {
 void CProductFinnhubCryptoSymbol::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
 		m_r = cpr::Get(cpr::Url{ inquireString },
 		               cpr::Timeout{ 600000 },       // 600s

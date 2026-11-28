@@ -26,7 +26,6 @@ CProductSinaRT::CProductSinaRT() {
 void CProductSinaRT::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pSinaRTDataSource->GetHeader(),
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s

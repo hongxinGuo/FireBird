@@ -57,7 +57,14 @@ std::string unquote(const std::string& str) {
 	return str;
 }
 
-// 从内存中的 ZIP 字节流解析 CSV 数据
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// 从内存中的 ZIP 字节流解析 CSV 数据
+///
+/// 日期需要是有效的日期格式，且股票代码长度不超过12个字符，首字符必须为字母或数字。
+///
+///
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(const std::string& zip_data) {
 	std::vector<TickerRecord> records;
 	records.reserve(150000); // Tiingo 支持的股票代码数量大约在 10 万左右，预留空间以减少内存重新分配次数
@@ -91,7 +98,7 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 	}
 
 	// 4. 流式 Buffer 逐块读取并解析 CSV 文本
-	const size_t BUFFER_SIZE = 65536 * 1024; // 64KB 缓冲区
+	constexpr size_t BUFFER_SIZE = 65536 * 1024; // 64MB 缓冲区
 	std::vector<char> buffer(BUFFER_SIZE);
 	std::string line_remainder;
 	zip_int64_t bytes_read = 0;
@@ -125,7 +132,9 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 
 			if (row.size() != 6) continue; // 确保每行有 6 个字段 (ticker, exchange, assetType, priceCurrency, startDate, endDate)
 			if (row[0].length() > 12) continue; // 有效代码不超过12个字符
-			// 使用最后两列的日期作为判断是否合法的依据，若 endDate 为空或大于当前日期，则认为该股票仍然有效
+			if (!std::isalnum(row[0].at(0))) continue; // 股票代码第一个字符必须为字母或者数字。
+
+			// 使用最后两列的日期作为判断是否合法的依据
 			istringstream ss1(row[4]);
 			local_days ld1 = std::chrono::local_days(std::chrono::days(0));
 			ss1 >> parse("%F", ld1);
@@ -135,6 +144,8 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 			if (ld1 == std::chrono::local_days(std::chrono::days(0))
 				|| ld2 == std::chrono::local_days(std::chrono::days(0)))
 				continue; // 皆为有效日期
+
+			// 满足条件的记录才加入结果集
 			records.push_back({
 				row[0], // ticker
 				row[1], // exchange
@@ -154,53 +165,52 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 }
 
 void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
-		string sToken = gl_pTiingoDataSource->GetToken();
-		string s = inquiry; // +"&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 600000 },       // 600s
-		               cpr::ConnectTimeout{ 600000 }, // 600s
-		               cpr::Parameters{ { "token", sToken } },
-		               cpr::Header{ { "User-Agent", "Mozilla/5.0" } },
-		               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	string sToken = gl_pTiingoDataSource->GetToken();
+	m_strInquiringSymbol = "All";
+	m_inquiryString = m_strInquiryFunction;
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               cpr::Timeout{ 600000 },       // 600s
+	               cpr::ConnectTimeout{ 600000 }, // 600s
+	               cpr::Parameters{ { "token", sToken } },
+	               cpr::Header{ { "User-Agent", "Mozilla/5.0" } },
+	               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
+
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
+
+	if (m_r.status_code != 200) {
+		gl_systemMessage.PushErrorMessage("Tiingo stock supported_tickers.zip not found");
+		return;
+	}
+
+	auto records = ParseZipFromMemory(m_r.text);
+
+	for (const auto& record : records) {
+		if (!gl_pDataContainerTiingoStock->IsSymbol(record.ticker)) {	// 处理新的股票代码
+			auto pTiingoStock = make_shared<CTiingoStock>();
+			pTiingoStock->SetSymbol(record.ticker);
+			pTiingoStock->SetExchange(record.exchange);
+			pTiingoStock->SetAssetType(record.asset_type);
+			pTiingoStock->SetUpdateProfileDB(true); // 标记为新股票，存入数据库
+			pTiingoStock->SetUpdateDayLine(true); // 更新日线数据。
+			gl_pDataContainerTiingoStock->Add(pTiingoStock);
 		}
-
-		if (m_r.status_code != 200) {
-			gl_systemMessage.PushErrorMessage("Tiingo stock supported_tickers.zip not found");
-			return;
-		}
-
-		auto records = ParseZipFromMemory(m_r.text);
-
-		for (const auto& record : records) {
-			if (!gl_pDataContainerTiingoStock->IsSymbol(record.ticker)) {	// 处理新的股票代码
-				auto pTiingoStock = make_shared<CTiingoStock>();
-				pTiingoStock->SetSymbol(record.ticker);
+		else { // update stock profile if needed
+			auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(record.ticker);
+			if (pTiingoStock->GetExchange() != record.exchange) {
 				pTiingoStock->SetExchange(record.exchange);
-				pTiingoStock->SetAssetType(record.asset_type);
-				pTiingoStock->SetUpdateProfileDB(true); // 标记为新股票，存入数据库
-				gl_pDataContainerTiingoStock->Add(pTiingoStock);
+				pTiingoStock->SetUpdateProfileDB(true);
 			}
-			else { // update stock profile if needed
-				auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(record.ticker);
-				if (pTiingoStock->GetExchange() != record.exchange) {
-					pTiingoStock->SetExchange(record.exchange);
-					pTiingoStock->SetUpdateProfileDB(true);
-				}
-				if (pTiingoStock->GetAssetType() != record.asset_type) {
-					pTiingoStock->SetAssetType(record.asset_type);
-					pTiingoStock->SetUpdateProfileDB(true);
-				}
+			if (pTiingoStock->GetAssetType() != record.asset_type) {
+				pTiingoStock->SetAssetType(record.asset_type);
+				pTiingoStock->SetUpdateProfileDB(true);
 			}
 		}
 	}
@@ -227,14 +237,6 @@ void CProductTiingoSupportedTickers::WebStatusCheck(cpr::Response& r) {
 		}
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductTiingoSupportedTickers::CreateMessage() {
-	m_strInquiringSymbol = "All";
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 void CProductTiingoSupportedTickers::UpdateSystemStatus() {

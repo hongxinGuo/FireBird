@@ -14,16 +14,23 @@
 using std::make_shared;
 
 CProductFinnhubForexSymbol::CProductFinnhubForexSymbol() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/forex/symbol?";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/forex/symbol";
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// finnhub forex exchange的名字中有些存在空格，故而需要使用parameters来传递参数，而不能直接使用url+exchange的方式。
+///
+///
+///
+////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CProductFinnhubForexSymbol::InquireData(std::stop_token st) {
-	m_strInquiryFunction += "exchange=" + gl_pDataContainerFinnhubForexExchange->GetItem(m_index) + "&token=" + gl_pFinnhubDataSource->GetToken();
-	//m_strInquiryFunction += "&token=" + gl_pFinnhubDataSource->GetToken();
-	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	string sExchange = gl_pDataContainerFinnhubForexExchange->GetItem(m_index);
+	string sToken = gl_pFinnhubDataSource->GetToken();
+	cpr::Parameters parameters = cpr::Parameters{ { "exchange", sExchange }, { "token", sToken } };
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction }, parameters,
 	               cpr::Timeout{ 60000 },       // 60s
 	               cpr::ConnectTimeout{ 60000 }, // 60s
-	               //cpr::Parameters{ { "exchange", gl_pDataContainerFinnhubForexExchange->GetItem(m_index) } },
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 		               return !st.stop_requested();
@@ -62,14 +69,6 @@ void CProductFinnhubForexSymbol::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductFinnhubForexSymbol::UpdateSystemStatus() {
-}
-
-shared_ptr<vector<string>> CProductFinnhubForexSymbol::CreateMessage() {
-	m_strInquiringExchange = gl_pDataContainerFinnhubForexExchange->GetItem(m_index);
-	m_inquiryString = m_strInquiryFunction + m_strInquiringExchange;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 CForexSymbolsPtr CProductFinnhubForexSymbol::Parse(const string& text) {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CFinnhubStock;
 
@@ -13,7 +13,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	bool Parse(const string& text, const shared_ptr<CFinnhubStock>& pStock) const;
 };
 

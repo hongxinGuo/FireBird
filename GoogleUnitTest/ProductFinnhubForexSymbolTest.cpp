@@ -2,7 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ContainerFinnhubForexExchange.h"
 #include "GeneralCheck.h"
 #include "ProductFinnhubForexSymbol.h"
 #include "SystemMessage.h"
@@ -42,12 +41,7 @@ namespace FireBirdTest {
 
 	TEST_F(CProductFinnhubForexSymbolTest, TestInitialize) {
 		EXPECT_EQ(productForexSymbol.GetIndex(), 0);
-		EXPECT_EQ(productForexSymbol.GetInquiryFunction(), "https://finnhub.io/api/v1/forex/symbol?");
-	}
-
-	TEST_F(CProductFinnhubForexSymbolTest, TestCreatMessage) {
-		productForexSymbol.SetIndex(1);
-		EXPECT_TRUE(productForexSymbol.CreateMessage()->front() == productForexSymbol.GetInquiryFunction() + gl_pDataContainerFinnhubForexExchange->GetItem(1));
+		EXPECT_EQ(productForexSymbol.GetInquiryFunction(), "https://finnhub.io/api/v1/forex/symbol");
 	}
 
 	TEST_F(CProductFinnhubForexSymbolTest, TestProcessWebData) {

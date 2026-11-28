@@ -1,7 +1,7 @@
 #pragma once
 
 #include "FinnhubForex.h"
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CFinnhubForex;
 
@@ -14,7 +14,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CForexSymbolsPtr Parse(const string& text);
 };
 

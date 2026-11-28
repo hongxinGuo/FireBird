@@ -79,7 +79,6 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		string inquireString = inquiry;
 		m_r = cpr::Get(cpr::Url{ inquireString }, gl_pEastmoneyDayLineDataSource->GetHeader(mean),
 		               cpr::Timeout{ 60000 },       // 60s

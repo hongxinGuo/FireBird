@@ -1,14 +1,14 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 
 #include "TiingoStockDailyMeta.h"
 #include "TimeConvert.h"
 #include "WorldMarket.h"
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include <algorithm>
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "SystemMessage.h"
 
 #include "TiingoCandleLine.h"
@@ -16,7 +16,7 @@
 #include "TiingoCompanyFinancialState.h"
 #include "TiingoIEXTopOFBook.h"
 
-#include"dataBaseConnector.h"
+#include "dataBaseConnector.h"
 #include "log.h"
 #include "StockSplit.h"
 #include "SystemConfiguration.h"
@@ -328,7 +328,6 @@ void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate)
 		return;
 	}
 	if (gl_pWorldMarket->GetLastTradeDate() > GetDayLineEndDate() + chrono::days(60)) {// 非活跃股票每星期一复查日线数据
-		//if (gl_pWorldMarket->GetWeekDay() != chrono::Monday && GetDayLineEndDate() != toLocalDays(1980y / 01 / 01)) {
 		if (gl_pWorldMarket->GetWeekDay() != chrono::Monday) {
 			SetUpdateDayLine(false);
 			return;

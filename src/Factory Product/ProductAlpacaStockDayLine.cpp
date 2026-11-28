@@ -89,7 +89,6 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
@@ -113,11 +112,11 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 
 	auto inquireStringsSplit = CreateMessageWithSplit();
 	for (const auto& inquiry : *inquireStringsSplit) {
-		if (st.stop_requested()) break;
 		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
 		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 } // 60s
-		);
+		               cpr::ConnectTimeout{ 60000 }, // 60s
+		cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+			);
 
 		if (IsWebError()) {
 			WebStatusCheck(m_r);

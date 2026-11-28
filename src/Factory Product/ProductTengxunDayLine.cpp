@@ -51,10 +51,17 @@ CProductTengxunDayLine::CProductTengxunDayLine() {
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 void CProductTengxunDayLine::InquireData(std::stop_token st) {
 	vector<CDayLine> vDayLine;
+	cpr::Header headers{
+		{ "User-Agent", "Mozilla/5.0" },
+		{ "Referer", "https://finance.qq.com/" },
+		{ "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8" },
+		{ "Accept-Language", "zh-CN,zh;q=0.8,en-US;q=0.5,en;q=0.3" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep-alive" }
+	};
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
-		m_r = cpr::Get(cpr::Url{ inquiry },
+		m_r = cpr::Get(cpr::Url{ inquiry }, headers,
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
 		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
@@ -124,7 +131,12 @@ shared_ptr<vector<string>> CProductTengxunDayLine::CreateMessage() {
 		else {
 			sEndDate = ConvertDateToTimeStamp(toLocalDays((year + 6) * 10000 + 1231)); // 第七年的最后一天
 		}
-		const string strTotalMessage = m_strInquiryFunction + strStockCode + ",day," + sStartDate + "," + sEndDate + ",2000,,";
+		string strTotalMessage = m_strInquiryFunction + strStockCode + ",day,";
+		strTotalMessage += sStartDate;
+		strTotalMessage += ",";
+		strTotalMessage += sEndDate;
+		strTotalMessage += ",2000,,";
+
 		pvInquireStrings->push_back(strTotalMessage);
 		l += 7;
 		lStartDate = (year + 7) * 10000 + 101;

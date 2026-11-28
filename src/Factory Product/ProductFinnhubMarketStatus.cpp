@@ -21,7 +21,6 @@ CProductFinnhubMarketStatus::CProductFinnhubMarketStatus() {
 void CProductFinnhubMarketStatus::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
 		m_r = cpr::Get(cpr::Url{ inquireString },
 		               cpr::Timeout{ 60000 },       // 60s

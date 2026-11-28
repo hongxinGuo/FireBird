@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 
-#include"ProductFinnhubCompanyProfileConcise.h"
+#include "ProductFinnhubCompanyProfileConcise.h"
 
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -44,16 +44,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCompanyProfileConciseTest, TestInitialize) {
 		EXPECT_EQ(companyProfileConcise.GetIndex(), 0);
-		EXPECT_EQ(companyProfileConcise.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/profile2?symbol=");
-	}
-
-	TEST_F(CFinnhubCompanyProfileConciseTest, TestCreatMessage) {
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateCompanyProfile(true);
-		companyProfileConcise.SetIndex(1);
-		EXPECT_EQ(companyProfileConcise.CreateMessage()->front(), (companyProfileConcise.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol()));
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdateCompanyProfile()) << "处理接收到的数据后才设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateCompanyProfile(true);
+		EXPECT_EQ(companyProfileConcise.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/profile2");
 	}
 
 	namespace {

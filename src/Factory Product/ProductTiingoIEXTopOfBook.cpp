@@ -34,7 +34,6 @@ CProductTiingoIEXTopOfBook::CProductTiingoIEXTopOfBook() {
 void CProductTiingoIEXTopOfBook::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		if (st.stop_requested()) break;
 		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
 		m_r = cpr::Get(cpr::Url{ s },
 		               cpr::Timeout{ 60000 },       // 60s
