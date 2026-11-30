@@ -175,6 +175,7 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockSymbol::CreateMessage() 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 shared_ptr<vector<CAlpacaStockPtr>> CProductAlpacaStockSymbol::Parse(const string& text) {
 	shared_ptr<vector<CAlpacaStockPtr>> pvStock = make_shared<vector<CAlpacaStockPtr>>();
+	pvStock->reserve(20000); // 目前alpaca股票代码总数为15000左右，预留空间以减少内存重新分配次数.
 	nlohmannJson j = nlohmann::json::parse(text, nullptr, false);
 	if (j.is_discarded()) {
 		gl_systemMessage.PushErrorMessage("Alpaca asset parse failed: invalid JSON");

@@ -1,8 +1,8 @@
 #pragma once
 
-#include"concurrencpp/concurrencpp.h"
+#include "concurrencpp/concurrencpp.h"
 
-#include"VirtualMarket.h"
+#include "VirtualMarket.h"
 
 class CTiingoIEXSocket;
 class CFinnhubSocket;
@@ -134,6 +134,8 @@ public:
 	void DeleteTiingoDelistedStock(std::stop_token st);
 	void DeleteTiingoDayLine(const shared_ptr<CTiingoStock>& pStock);
 	void DeleteTiingoFinancialStatement(const shared_ptr<CTiingoStock>& pStock);
+	void RemoveDelistedTiingoStock();
+	void DeleteTiingoDelistedStocksFromDB();
 
 	void SetPermitUpdateTiingoFundamentalDefinitionDB(bool fFlag) noexcept { m_fPermitUpdateTiingoFundamentalDefinitionDB = fFlag; }
 	bool IsPermitUpdateTiingoFundamentalDefinitionDB() const noexcept { return m_fPermitUpdateTiingoFundamentalDefinitionDB; }

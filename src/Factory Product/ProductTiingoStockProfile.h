@@ -1,9 +1,9 @@
 #pragma once
 
 #include "ContainerTiingoSymbol.h"
-#include"ProductTiingo.h"
+#include "ProductTiingo.h"
 
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 
 using std::shared_ptr;
 using std::vector;
@@ -27,8 +27,6 @@ public:
 	CTiingoStocksPtr Parse(const string& text);
 
 	void DeleteDuplicatedSymbol(const shared_ptr<vector<shared_ptr<CTiingoStock>>>& pvTiingoStock);
-	void SaveNewSymbol();
-	void SaveDelistedSymbol();
 
 protected:
 	CContainerTiingoSymbol m_containerCurrentTiingoSymbols;

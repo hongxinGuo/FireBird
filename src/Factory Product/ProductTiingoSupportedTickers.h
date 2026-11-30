@@ -29,6 +29,7 @@ public:
 	~CProductTiingoSupportedTickers() override = default;
 
 	void InquireData(std::stop_token st) override; // default do nothing
+	void CreateDelistedStock(const vector<TickerRecord>& records);
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 

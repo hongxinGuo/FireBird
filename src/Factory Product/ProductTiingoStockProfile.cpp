@@ -58,7 +58,6 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 			return s.compare(pData2->GetSymbol()) < 0;
 		});
 
-		gl_pDataContainerTiingoDelistedSymbol->Reset();
 		gl_pDataContainerTiingoNewSymbol->Reset();
 
 		if (pvTiingoStock->empty()) return;
@@ -69,13 +68,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 		for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
 			auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
 			auto symbol = pTiingoStock->GetSymbol();
-			if (!pTiingoStock->IsActive()) { // 退市股票？
-				if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 目前存在则准备删除，现有代码集中不存在的退市股票直接抛弃
-					gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(false);
-					gl_pDataContainerTiingoDelistedSymbol->Add(pTiingoStock); // 存入退市代码集中，准备删除其日线数据。
-				}
-			}
-			else if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
+			if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
 				gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
 				if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
 					gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
@@ -87,13 +80,6 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 				gl_pDataContainerTiingoNewSymbol->Add(pTiingoStock); // 也存入新股容器中。
 			}
 		}
-		gl_pWorldMarket->SetDeleteTiingoDelistedStock(true); // 设置删除已经退市的股票标志
-		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
-		gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
-
-		// Note 先在这里存储
-		SaveNewSymbol();
-		SaveDelistedSymbol();
 	}
 }
 
@@ -308,52 +294,5 @@ void CProductTiingoStockProfile::DeleteDuplicatedSymbol(const CTiingoStocksPtr& 
 				pStockFirst = pStockNext;
 			}
 		}
-	}
-}
-
-void CProductTiingoStockProfile::SaveNewSymbol() {
-	try {
-		using namespace StockMarket;
-		const auto& t = TiingoStockNewSymbol{};
-		auto db = gl_dbStockMarket.get();
-		auto tx = sqlpp::start_transaction(db);
-		auto multi_insert = insert_into(t).columns(t.Symbol, t.Date);
-
-		db(sqlpp::delete_from(t));
-		int nValues = 0;
-		for (size_t index = 0; index < gl_pDataContainerTiingoNewSymbol->Size(); index++) {
-			auto pStock = gl_pDataContainerTiingoNewSymbol->GetStock(index);
-			multi_insert.add_values(
-				t.Symbol = pStock->GetSymbol(),
-				t.Date = toFormattedDate(gl_pWorldMarket->GetMarketDate())
-			);
-			++nValues;
-		}
-		if (nValues > 0) db(multi_insert);
-		tx.commit();
-	} catch (sqlpp::mysql::exception& e) {
-		logErrorDatabaseException(typeid(*this).name(), "Save New Symbol", e);
-	}
-}
-
-void CProductTiingoStockProfile::SaveDelistedSymbol() {
-	try {
-		using namespace StockMarket;
-		const auto& t = TiingoStockDelistedSymbol{};
-		auto db = gl_dbStockMarket.get();
-		auto tx = sqlpp::start_transaction(db);
-		auto multi_insert = insert_into(t).columns(t.Symbol, t.Date);
-
-		db(sqlpp::delete_from(t).where(t.Date == toFormattedDate(gl_pWorldMarket->GetMarketDate())));
-		int nValues = 0;
-		for (size_t index = 0; index < gl_pDataContainerTiingoDelistedSymbol->Size(); index++) {
-			auto pStock = gl_pDataContainerTiingoDelistedSymbol->GetStock(index);
-			multi_insert.add_values(t.Symbol = pStock->GetSymbol(), t.Date = toFormattedDate(gl_pWorldMarket->GetMarketDate()));
-			++nValues;
-		}
-		if (nValues > 0) db(multi_insert);
-		tx.commit();
-	} catch (sqlpp::mysql::exception& e) {
-		logErrorDatabaseException(typeid(*this).name(), "Save Delisted Symbol", e);
 	}
 }

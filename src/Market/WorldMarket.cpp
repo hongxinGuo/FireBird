@@ -1,34 +1,34 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"systemData.h"
-#include"SystemMessage.h"
+#include "systemData.h"
+#include "SystemMessage.h"
 
 #include "WorldMarket.h"
 
-#include"thread.h"
+#include "thread.h"
 
-#include"InaccessibleSymbol.h"
+#include "InaccessibleSymbol.h"
 
-#include"FinnhubDataSource.h"
+#include "FinnhubDataSource.h"
 
-#include"FinnhubWebSocket.h"
-#include"TiingoIEXWebSocket.h"
-#include"TiingoForexWebSocket.h"
-#include"TiingoCryptoWebSocket.h"
+#include "FinnhubWebSocket.h"
+#include "TiingoIEXWebSocket.h"
+#include "TiingoForexWebSocket.h"
+#include "TiingoCryptoWebSocket.h"
 
 #include "ChinaMarket.h"
 #include "TiingoDataSource.h"
 #include "TimeConvert.h"
-#include"FinnhubForex.h"
+#include "FinnhubForex.h"
 
 #include "MarketStatus.h"
-#include"MarketHoliday.h"
+#include "MarketHoliday.h"
 #include "FinnhubCrypto.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 #include "TiingoCandleLine.h"
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "AlpacaDataSource.h"
 #include "AlpacaIEXWebSocket.h"
@@ -51,7 +51,7 @@
 #include "dataBaseConnector.h"
 #include "log.h"
 #include "MarketTask.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "SystemConfiguration.h"
 
 using namespace std;
@@ -1652,29 +1652,22 @@ void CWorldMarket::UpdateMarketHoliday(const CMarketHolidaysPtr& pv) const {
 }
 
 void CWorldMarket::DeleteTiingoDelistedStock(std::stop_token st) {
+	ABSL_DCHECK(gl_pDataContainerTiingoDelistedSymbol->Size() > 0);
+
 	auto Size = gl_pDataContainerTiingoDelistedSymbol->Size();
+	// 删除退市股票的日线和财经数据
 	for (size_t index = 0; index < Size; index++) {
 		if (st.stop_requested()) break;
 		auto pTiingoDelistedStock = gl_pDataContainerTiingoDelistedSymbol->GetStock(index);
 		ABSL_DCHECK(gl_pDataContainerTiingoStock->IsSymbol(pTiingoDelistedStock));
 		DeleteTiingoDayLine(pTiingoDelistedStock); // 删除日线
 		DeleteTiingoFinancialStatement(pTiingoDelistedStock); // 删除财经报告
-		gl_pDataContainerTiingoStock->Delete(pTiingoDelistedStock->GetSymbol()); // 删除代码
 	}
 
-	string symbol;
-	using namespace StockMarket;
-	const auto& t = TiingoStockProfile{};
-	auto db = gl_dbStockMarket.get();
-	auto tx = sqlpp::start_transaction(db);
-	auto result = db(select(all_of(t)).from(t).order_by(t.ID.asc()));
-	for (const auto& row : result) {
-		symbol = row.Symbol.value();
-		if (gl_pDataContainerTiingoDelistedSymbol->IsSymbol(symbol)) {
-			db(sqlpp::delete_from(t).where(t.ID == row.ID));
-		}
-	}
-	tx.commit();
+	RemoveDelistedTiingoStock();
+
+	// 删除数据库中Tiingo的退市代码
+	DeleteTiingoDelistedStocksFromDB();
 }
 
 void CWorldMarket::DeleteTiingoDayLine(const CTiingoStockPtr& pStock) {
@@ -1704,6 +1697,47 @@ void CWorldMarket::DeleteTiingoFinancialStatement(const CTiingoStockPtr& pStock)
 	} catch (sqlpp::mysql::exception& e) {
 		logErrorDatabaseException(typeid(*this).name(), "Delete Tiingo Financial Statement", e);
 	}
+}
+
+void CWorldMarket::RemoveDelistedTiingoStock() {
+	ABSL_DCHECK(gl_pDataContainerTiingoDelistedSymbol->Size() > 0);
+	CContainerTiingoStockPtr pSwap = gl_pDataContainerTiingoStock;
+	CContainerTiingoStockPtr pTempContainerTiingoStock = make_shared<CContainerTiingoStock>();
+
+	// 复制一份
+	for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {
+		auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(i);
+		pTempContainerTiingoStock->Add(pTiingoStock);
+	}
+	ABSL_DCHECK(pTempContainerTiingoStock->Size() == gl_pDataContainerTiingoStock->Size());
+
+	gl_pDataContainerTiingoStock = pTempContainerTiingoStock; // 暂时使用此代码集
+	pSwap->Reset(); // 清除旧代码集
+	for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {
+		auto pStock = gl_pDataContainerTiingoStock->GetStock(i);
+		if (!gl_pDataContainerTiingoDelistedSymbol->IsSymbol(pStock->GetSymbol())) {
+			pSwap->Add(pStock);
+		}
+	}
+	gl_pDataContainerTiingoStock = pSwap; // 使用清除了退市股票后的代码集
+}
+
+void CWorldMarket::DeleteTiingoDelistedStocksFromDB() {
+	ABSL_DCHECK(gl_pDataContainerTiingoDelistedSymbol->Size() > 0);
+
+	string symbol;
+	using namespace StockMarket;
+	const auto& t = TiingoStockProfile{};
+	auto db = gl_dbStockMarket.get();
+	auto tx = sqlpp::start_transaction(db);
+	auto result = db(select(all_of(t)).from(t).order_by(t.ID.asc()));
+	for (const auto& row : result) {
+		symbol = row.Symbol.value();
+		if (gl_pDataContainerTiingoDelistedSymbol->IsSymbol(symbol)) {
+			db(sqlpp::delete_from(t).where(t.ID == row.ID));
+		}
+	}
+	tx.commit();
 }
 
 bool CWorldMarket::IsTimeToResetSystem(local_seconds ls) {

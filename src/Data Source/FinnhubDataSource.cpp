@@ -309,11 +309,9 @@ bool CFinnhubDataSource::GenerateCompanyProfileConcise() {
 		bool fFound = false;
 		for (lCurrentProfilePos = 0; lCurrentProfilePos < lStockSetSize; lCurrentProfilePos++) {
 			if (const auto pStock = gl_pDataContainerFinnhubStock->GetItem(lCurrentProfilePos); pStock->IsUpdateCompanyProfile()) {
-				if (gl_pDataContainerTiingoStock->IsSymbol(pStock->GetSymbol())) { // 只更新Tiingo股票集中有的股票
-					if (!gl_finnhubInaccessibleExchange.IsInaccessible(iInquireType, pStock->GetExchange())) {
-						fFound = true;
-						break;
-					}
+				if (!gl_finnhubInaccessibleExchange.IsInaccessible(iInquireType, pStock->GetExchange())) {
+					fFound = true;
+					break;
 				}
 			}
 		}

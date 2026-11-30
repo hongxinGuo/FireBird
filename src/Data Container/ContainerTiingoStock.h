@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ContainerVirtualStock.h"
+#include "ContainerVirtualStock.h"
 
 class CTiingoStock;
 

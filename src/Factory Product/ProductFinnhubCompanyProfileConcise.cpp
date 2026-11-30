@@ -10,8 +10,8 @@
 
 #include "ContainerTiingoStock.h"
 #include "FinnhubDataSource.h"
-#include "TiingoStock.h"
 #include "FinnhubStock.h"
+#include "TiingoStock.h"
 
 #include "cpr/cpr.h"
 

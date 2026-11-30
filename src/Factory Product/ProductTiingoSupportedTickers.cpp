@@ -38,12 +38,11 @@
 using std::chrono::local_time;
 using std::istringstream;
 using std::make_shared;
-
-using namespace simdjson;
-
 using std::chrono::local_days;
 using std::chrono::parse;
 using std::literals::chrono_literals::operator ""d;
+
+using namespace simdjson;
 
 CProductTiingoSupportedTickers::CProductTiingoSupportedTickers() {
 	m_strInquiryFunction = "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip"; // supported_tickers.zip压缩文件的网址
@@ -212,6 +211,31 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 				pTiingoStock->SetAssetType(record.asset_type);
 				pTiingoStock->SetUpdateProfileDB(true);
 			}
+		}
+	}
+
+	//删除数据库中不在当日股票records中的股票及其日线数据。
+	CreateDelistedStock(records);
+
+	if (gl_pDataContainerTiingoDelistedSymbol->Size() > 0) {
+		gl_pWorldMarket->SetDeleteTiingoDelistedStock(true); // 设置删除已经退市的股票标志
+		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
+		gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
+	}
+}
+
+void CProductTiingoSupportedTickers::CreateDelistedStock(const vector<TickerRecord>& records) {
+	unordered_map<string, size_t> mapSymbol;
+	mapSymbol.reserve(150000);
+	size_t iCounter = 0;
+	for (const auto& record : records) {
+		mapSymbol[record.ticker] = mapSymbol.size();
+	}
+
+	for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {
+		auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(i);
+		if (!mapSymbol.contains(pTiingoStock->GetSymbol())) {
+			gl_pDataContainerTiingoDelistedSymbol->Add(pTiingoStock);
 		}
 	}
 }

@@ -110,3 +110,4 @@ void CContainerVirtualStock::Sort() {
 	});
 	UpdateSymbolMap();
 }
+
