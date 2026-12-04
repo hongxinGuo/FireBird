@@ -2,6 +2,7 @@
 
 #include "ContainerTiingoStock.h"
 
+#include <chrono>
 #include <set>
 
 #include "log.h"
@@ -222,7 +223,7 @@ void CContainerTiingoStock::ResetDayLineStartEndDate() {
 ///Note：只存储该日日线数据，但不更新各种标识。
 ///
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void CContainerTiingoStock::BuildDayLine(std::stop_token ststopToken, local_days date) {
+void CContainerTiingoStock::BuildDayLine(std::stop_token stStopToken, local_days date) {
 	auto lSize = Size();
 	sys_seconds st = gl_pWorldMarket->ToUTCTime(toLocalDateTime(date, local_seconds(seconds(0)))); // 使用当日数据，无论是否是闭市后的数据。
 
@@ -242,7 +243,7 @@ void CContainerTiingoStock::BuildDayLine(std::stop_token ststopToken, local_days
 
 		int nValues = 0;
 		for (size_t i = 0; i < lSize; i++) {
-			if (ststopToken.stop_requested()) return;
+			if (stStopToken.stop_requested()) return;
 			auto pTiingoStock = GetStock(i);
 			//if (pTiingoStock->GetTransactionTime() >= tMarketCloseTime) {
 			if (pTiingoStock->GetTimePoint() >= st) {
@@ -282,6 +283,7 @@ void CContainerTiingoStock::BuildDayLine(std::stop_token ststopToken, local_days
 }
 
 void CContainerTiingoStock::LoadDayLine(local_days date) {
+	const auto start = std::chrono::steady_clock::now();
 	try {
 		using namespace StockMarket;
 		const auto& t = TiingoStockDayline{};
@@ -320,6 +322,11 @@ void CContainerTiingoStock::LoadDayLine(local_days date) {
 	} catch (sqlpp::mysql::exception& e) {
 		logErrorDatabaseException(typeid(*this).name(), "Load Day Line", e);
 	}
+
+	const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::steady_clock::now() - start).count();
+	gl_systemMessage.PushInnerSystemInformationMessage(
+		std::format("Tiingo LoadDayLine execution time: {}ms", elapsed));
 }
 
 void CContainerTiingoStock::DeleteDayLine(local_days date) {

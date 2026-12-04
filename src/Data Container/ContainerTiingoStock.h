@@ -27,7 +27,7 @@ public:
 	void DeleteDuplicatedSymbolFromDB();
 
 	void ResetDayLineStartEndDate();
-	void BuildDayLine(std::stop_token st, local_days date);
+	void BuildDayLine(std::stop_token stStopToken, local_days date);
 	void LoadDayLine(local_days date);
 	void DeleteDayLine(local_days lDate);
 

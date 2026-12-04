@@ -13,7 +13,7 @@
 using std::make_shared;
 
 namespace {
-	map<string, enum_ErrorMessageData> mapTiingoErrorMap {
+	map<string, enum_ErrorMessageData> mapTiingoErrorMap{
 		{ "Full market snapshot available to Power Plan members. Please upgrade at https://api.tiingo.com/pricing", ERROR_TIINGO_FULL_MARKET_SNAPSHOT_AVAILABLE_ }, // http状态码：200
 		{ "You have run over your 500 symbol look up for this month. Please upgrade at", ERROR_TIINGO_REACH_MAX_SYMBOL_LIMIT_ }, // http状态码：200
 		{ "API limit reached.please try again later.Remaining limit:0", ERROR_TIINGO_REACH_MAX_API_LIMIT_ }, // http状态码：200
@@ -220,6 +220,8 @@ bool CProductTiingo::CheckWebData(const string& text) {
 	} catch (nlohmannJson::exception&) { // no error. do nothing
 		m_eErrorMessageData = ERROR_NO_ERROR_;
 	}
+	if (m_eErrorMessageData == ERROR_NO_ERROR_) { return true; }
+	else { return false; }
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////

@@ -22,12 +22,12 @@ CProductFinnhubEconomicCountryList::CProductFinnhubEconomicCountryList() {
 void CProductFinnhubEconomicCountryList::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		m_r = cpr::Get(cpr::Url{ inquiry },
+		string inquiryString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
+		m_r = cpr::Get(cpr::Url{ inquiryString },
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::Parameters{ gl_pFinnhubDataSource->GetTokenKey() },
 		               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
-										 gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
+			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
 			               return !st.stop_requested();
 		               })
 		);
