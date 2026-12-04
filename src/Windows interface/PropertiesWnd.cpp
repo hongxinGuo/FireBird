@@ -399,6 +399,8 @@ void CPropertiesWnd::InitPropList() {
 	m_pPropAlpacaCurrentFunction = new CGridProperty(_T("Inquiring:"), _T(""));
 	m_pPropAlpacaCurrentFunction->Enable(FALSE);
 	pGroup5->AddSubItem(m_pPropAlpacaCurrentFunction);
+	m_pPropAlpacaDownLoadNow = new CGridProperty(_T("Download Now"), _T("0"));
+	pGroup5->AddSubItem(m_pPropAlpacaDownLoadNow);
 	m_wndPropList.AddProperty(pGroup5);
 
 	// web socket group
@@ -506,7 +508,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 	}
 	m_pPropEastmoneyDayLineWebStatus->SetValue(s);
 	// china market current download now
-	m_pPropChinaMarketDownLoadNow->SetValue(std::to_string(gl_pSinaRTDataSource->GetDownLoadNow()));
+	m_pPropChinaMarketDownLoadNow->SetValue(std::to_string(gl_pChinaMarket->GetRTDataDownLoadNow()));
 
 	// finnhub web status
 	if (gl_pFinnhubDataSource->IsWebError()) {
@@ -572,6 +574,9 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 	// Alpaca current function
 	strMessage = gl_systemMessage.GetCurrentAlpacaFunction();
 	m_pPropAlpacaCurrentFunction->SetValue(strMessage);
+
+	// alpaca current download now
+	m_pPropAlpacaDownLoadNow->SetValue(std::to_string(gl_pAlpacaDataSource->GetDownLoadNow()));
 
 	str;
 	switch (gl_pFinnhubWebSocket->GetState()) {

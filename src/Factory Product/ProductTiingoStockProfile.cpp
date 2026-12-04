@@ -8,18 +8,13 @@
 #include "TiingoDataSource.h"
 
 #include "simdjsonGetValue.h"
-#include "TimeConvert.h"
 #include "WorldMarket.h"
-
-#include <sqlpp23/sqlpp23.h>
 
 #include "AlpacaDataSource.h"
 #include "ContainerTiingoStock.h"
 #include "ContainerTiingoSymbol.h"
-#include "StockMarketSQLTable.h"
 
 #include "dataBaseConnector.h"
-#include "log.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
 #include "cpr/cpr.h"
@@ -73,11 +68,6 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 				if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
 					gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
 				}
-			}
-			else { // 新股票代码
-				pTiingoStock->SetUpdateProfileDB(true);
-				gl_pDataContainerTiingoStock->Add(pTiingoStock); // 将此股票存入数据库。
-				gl_pDataContainerTiingoNewSymbol->Add(pTiingoStock); // 也存入新股容器中。
 			}
 		}
 	}

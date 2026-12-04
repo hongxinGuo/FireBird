@@ -62,10 +62,6 @@ void CVirtualDataSource::Run(const local_seconds& lMarketTime) {
 	}
 }
 
-namespace {
-	binary_semaphore s_InquiryWebData{ 1 };
-}
-
 /////////////////////////////////////////////////////////////////////////////////////////////////
 //
 // 数据的申请和处理皆位于此处。

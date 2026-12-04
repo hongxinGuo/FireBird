@@ -537,7 +537,6 @@ bool CTiingoDataSource::GenerateChosenStockDayLine() {
 		for (size_t currentUpdatePos = 0; currentUpdatePos < lStockSetSize; currentUpdatePos++) {
 			pTiingoStock = gl_pDataContainerTiingoChosenStock->GetStock(currentUpdatePos);
 			if (pTiingoStock->IsUpdateDayLine()) {
-				ABSL_DCHECK(pTiingoStock->IsActive()); // 活跃股票？
 				fFound = true;
 				break;
 			}

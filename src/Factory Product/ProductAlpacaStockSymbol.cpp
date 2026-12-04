@@ -65,7 +65,10 @@ void CProductAlpacaStockSymbol::InquireData(std::stop_token st) {
 	m_r = cpr::Get(cpr::Url{ inquireStrings->at(0) }, gl_pAlpacaDataSource->GetHeader(),
 	               cpr::Timeout{ 600000 },       // 600s
 	               cpr::ConnectTimeout{ 600000 }, // 600s
-	               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
 	);
 
 	if (IsWebError()) {

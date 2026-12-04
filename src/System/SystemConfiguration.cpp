@@ -2,13 +2,13 @@
 //
 //
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-#include"pch.h"
+#include "pch.h"
 
-#include"SystemConfiguration.h"
+#include "SystemConfiguration.h"
 
 #include "SinaRTDataSource.h"
 #include "TengxunRTDataSource.h"
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 #include "FinnhubDataSource.h"
 
 #include <fstream>
@@ -367,6 +367,11 @@ void CSystemConfiguration::Update(shared_ptr<nlohmannJson> pJsonData) {
 	} catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
+	try {
+		m_iMaxDaysPerRequest = pJsonData->at("Alpaca").at("MaxDaysPerRequest"); // 
+	} catch (nlohmannJson::out_of_range&) {
+		m_fUpdateDB = true;
+	}
 
 	// WebSocket
 	try {
@@ -515,6 +520,7 @@ void CSystemConfiguration::UpdateJsonData(shared_ptr<nlohmannJson> pJsonData) {
 	// Alpaca
 	(*pJsonData)["Alpaca"]["ApiKey"] = m_strAlpacaApiKey;
 	(*pJsonData)["Alpaca"]["SecretKey"] = m_strAlpacaSecretKey;
+	(*pJsonData)["Alpaca"]["MaxDaysPerRequest"] = m_iMaxDaysPerRequest;
 
 	// Web socket
 	(*pJsonData)["WebSocket"]["UsingFinnhubWebSocket"] = m_bUsingFinnhubWebSocket;

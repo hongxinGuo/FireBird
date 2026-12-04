@@ -2,7 +2,7 @@
 
 #include <cpr/cprtypes.h>
 
-#include"VirtualDataSource.h"
+#include "VirtualDataSource.h"
 
 class CAlpacaFactory;
 
@@ -45,6 +45,9 @@ public:
 	void SetDayLineInquired(int number) noexcept { m_iDayLineInquired = number; }
 	int GetDayLineInquired() const noexcept { return m_iDayLineInquired; }
 
+	void SetMaxDaysPerRequest(int iDays) noexcept { m_iMaxDaysPerRequest = iDays; }
+	int GetMaxDaysPerRequest() const noexcept { return m_iMaxDaysPerRequest; }
+
 protected:
 	unique_ptr<CAlpacaFactory> m_pAlpacaFactory;
 
@@ -52,6 +55,7 @@ protected:
 	bool m_fUpdateStockDayLine{ false }; //每日更新公司日线数据，但在TiingoDataSource更新完stockProfile后方允许申请。
 	int m_inquireStockNumber{ 50 }; // 申请日线的天数。默认申请10天的日线数据
 
+	int m_iMaxDaysPerRequest{ 10000 }; // 默认最大日线数据申请数量
 	// Alpaca token, 
 	string m_api_key;
 	string m_secret_key;

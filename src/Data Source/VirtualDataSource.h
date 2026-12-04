@@ -1,9 +1,12 @@
 #pragma once
 
 #include <queue>
+#include <cpr/curl_container.h>
+
 #include "absl/log/absl_check.h"
 
 #include "StockExchange.h" //todo template函数需要。将该函数实现移至cpp文件中即可删除此头文件引用。
+#include "VirtualWebProduct.h"
 
 using std::shared_ptr;
 using std::vector;
@@ -16,34 +19,6 @@ using std::chrono::steady_clock;
 
 using std::queue;
 using std::string;
-
-class CVirtualWebProduct;
-
-enum enum_ErrorMessageData {
-	ERROR_NO_ERROR_ = 0,
-	// finnhub
-	ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_,
-	ERROR_FINNHUB_MISSING_API_KEY_,
-	ERROR_FINNHUB_REACH_MAX_API_LIMIT_,
-	ERROR_FINNHUB_INQUIRE_RATE_TOO_HIGH_,
-	ERROR_FINNHUB_NOT_HANDLED_,
-
-	// tiingo
-	ERROR_TIINGO_NO_RIGHT_TO_ACCESS_,
-	ERROR_TIINGO_MISSING_API_KEY_,
-	ERROR_TIINGO_INQUIRE_RATE_TOO_HIGH_,
-	ERROR_TIINGO_ADD_ON_PERMISSION_NEEDED_,
-	ERROR_TIINGO_FREQUENCY_,
-	ERROR_TIINGO_REACH_MAX_SYMBOL_LIMIT_,
-	ERROR_TIINGO_REACH_MAX_BANDWIDTH_LIMIT_,
-	ERROR_TIINGO_REACH_MAX_API_LIMIT_,
-	ERROR_TIINGO_ENDPOINT_ONLY_FOR_US_LISTED_STOCK_,
-	ERROR_TIINGO_SYMBOL_NOT_FOUND_,
-	ERROR_TIINGO_NOT_HANDLED_,
-
-	// sina
-	ERROR_SINA_HEADER_NEEDED_, // 
-};
 
 /*
 enum e_TiingoErrorMessage {
@@ -258,6 +233,8 @@ public:
 	enum_ErrorMessageData GetErrorMessage() const noexcept { return m_eErrorMessageData; }
 
 	void StopThread();
+
+	virtual cpr::Parameter GetTokenKey() { return cpr::Parameter{ "token", m_token }; } // 继承类必须实现各自的GetKey函数，用于返回查询所需的令牌。
 
 protected:
 	queue<shared_ptr<CVirtualWebProduct>> m_qProduct; // 网络查询命令队列

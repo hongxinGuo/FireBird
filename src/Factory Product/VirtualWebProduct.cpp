@@ -1,9 +1,9 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"VirtualWebProduct.h"
-#include"DayLine.h"
+#include "VirtualWebProduct.h"
+#include "DayLine.h"
 #include "SystemMessage.h"
-#include"log.h"
+#include "log.h"
 
 [[nodiscard]] bool CompareDayLineDate(const CDayLine& p1, const CDayLine& p2) {
 	return p1.GetDate() < p2.GetDate();
@@ -89,4 +89,11 @@ void CVirtualWebProduct::ReportWebError(const string& symbol) {
 	                       typeid(*this).name(), symbol, m_r.status_code, httpCode, static_cast<int>(m_r.error.code), m_r.error.message);
 	gl_dailyLogger->info("{}", s);
 	gl_systemMessage.PushWebInformationMessage(s);
+}
+
+void CVirtualWebProduct::ReportErrorNotHandled(const string& sError) {
+	gl_dailyLogger->warn("error not processed: {}", sError);
+	string s = "error not processed:";
+	s += sError;
+	gl_systemMessage.PushInnerSystemInformationMessage(s);
 }

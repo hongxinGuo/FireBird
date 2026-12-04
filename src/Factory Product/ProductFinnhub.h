@@ -1,6 +1,6 @@
 #pragma once
 
-#include"VirtualWorldMarketWebProduct.h"
+#include "VirtualWorldMarketWebProduct.h"
 
 using std::shared_ptr;
 using std::vector;
@@ -14,6 +14,8 @@ public:
 	CProductFinnhub(const CProductFinnhub&&) noexcept = delete;
 	CProductFinnhub& operator=(const CProductFinnhub&&) noexcept = delete;
 	~CProductFinnhub() override = default;
+
+	bool CheckWebData(const string&) override;
 
 	void AddInaccessibleSymbol() override; // 检查是否允许申请此类数据（当使用免费账户时，数据源会限制使用其某些功能）
 

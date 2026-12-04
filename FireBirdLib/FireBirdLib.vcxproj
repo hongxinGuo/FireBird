@@ -79,6 +79,7 @@
     <ClInclude Include="..\src\Factory Product\ProductTiingoFundamentalDefinition.h" />
     <ClInclude Include="..\src\Factory Product\ProductTiingoIEXTopOfBook.h" />
     <ClInclude Include="..\src\Factory Product\ProductTiingoMarketNews.h" />
+    <ClInclude Include="..\src\Factory Product\ProductTiingoPriceSnapshot.h" />
     <ClInclude Include="..\src\Factory Product\ProductTiingoStockDailyMeta.h" />
     <ClInclude Include="..\src\Factory Product\ProductTiingoSupportedTickers.h" />
     <ClInclude Include="..\src\Factory Product\TestWebData.h" />
@@ -280,6 +281,7 @@
     <ClCompile Include="..\src\Factory Product\ProductTiingoFundamentalDefinition.cpp" />
     <ClCompile Include="..\src\Factory Product\ProductTiingoIEXTopOfBook.cpp" />
     <ClCompile Include="..\src\Factory Product\ProductTiingoMarketNews.cpp" />
+    <ClCompile Include="..\src\Factory Product\ProductTiingoPriceSnapshot.cpp" />
     <ClCompile Include="..\src\Factory Product\ProductTiingoStockDailyMeta.cpp" />
     <ClCompile Include="..\src\Factory Product\ProductTiingoStockDayLine.cpp" />
     <ClCompile Include="..\src\Factory Product\ProductTiingoStockProfile.cpp" />

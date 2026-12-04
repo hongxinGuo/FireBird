@@ -6,10 +6,10 @@
 #include "GeneralCheck.h"
 #include "TiingoCandleLine.h"
 #include "TiingoStock.h"
-#include"ContainerTiingoStock.h"
-#include"TimeConvert.h"
-#include"WorldMarket.h"
-#include"AlpacaDataSource.h"
+#include "ContainerTiingoStock.h"
+#include "TimeConvert.h"
+#include "WorldMarket.h"
+#include "AlpacaDataSource.h"
 
 using namespace testing;
 using namespace std;
@@ -133,7 +133,7 @@ namespace FireBirdTest {
 		EXPECT_EQ(raw.at(1).GetSplitFactor(), 2); // split factor should be 2 for the second day
 	}
 
-	TEST_F(CProductAlpacaStockDayLineTest, CreateMessageInternal2_ChunksWhenTotalDaysExceeds1000) {
+	TEST_F(CProductAlpacaStockDayLineTest, CreateMessageInternal2_ChunksWhenTotalDaysExceeds10000) {
 		// 添加一个测试股票，使其起始日期足够早，触发分段（countNumber > 0）
 		auto pStock = make_shared<CTiingoStock>();
 		pStock->SetSymbol(string{ "Test" });
@@ -152,13 +152,13 @@ namespace FireBirdTest {
 		auto urls = product.CreateMessageInternal("&adjustment=raw");
 
 		ASSERT_NE(urls, nullptr);
-		EXPECT_GT(urls->size(), 1u) << "Expected CreateMessageInternal2 to produce multiple query URLs when totalDays > 1000";
+		EXPECT_GT(urls->size(), 1u) << "Expected CreateMessageInternal2 to produce multiple query URLs when totalDays > 10000";
 
 		// 基本检查：URL 包含查询前缀、symbol 与 limit=1000
 		for (const auto& u : *urls) {
 			EXPECT_NE(u.find("https://data.alpaca.markets/v2/stocks/bars?"), string::npos);
 			EXPECT_NE(u.find("symbols=Test"), string::npos);
-			EXPECT_NE(u.find("limit=1000"), string::npos);
+			EXPECT_NE(u.find("limit=10000"), string::npos);
 		}
 
 		// 清理
@@ -182,7 +182,7 @@ namespace FireBirdTest {
 
 		ASSERT_NE(urls, nullptr);
 		EXPECT_EQ(urls->size(), 1);
-		EXPECT_EQ(urls->at(0).substr(0, 112), "https://data.alpaca.markets/v2/stocks/bars?symbols=A,AA,AACG,AAL&timeframe=1D&limit=1000&adjustment=raw&sort=asc") << "Alpaca代码集中不存在的股票AACT,AADI等没有申请";
+		EXPECT_EQ(urls->at(0).substr(0, 138), "https://data.alpaca.markets/v2/stocks/bars?symbols=A,AA,AACG,AAL,AAMCF,AAME,AAOI,AAON,AAP&timeframe=1D&limit=10000&adjustment=raw&sort=asc") << "Alpaca代码集中不存在的股票AACT,AADI等没有申请";
 
 		// 恢复原状
 		for (size_t i = 0; i < 10; i++) {

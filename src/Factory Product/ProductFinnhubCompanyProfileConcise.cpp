@@ -34,6 +34,7 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 	               })
 	);
 
+	CheckWebData(m_r.text);
 	if (IsWebError()) {
 		WebStatusCheck(m_r);
 		return;
@@ -56,6 +57,12 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 		pStock->SetUpdateProfileDB(true);
 	}
 }
+
+bool CProductFinnhubCompanyProfileConcise::CheckWebData(const string& text) {
+	bool result = CProductFinnhub::CheckWebData(text);
+	return result;
+}
+
 void CProductFinnhubCompanyProfileConcise::WebStatusCheck(cpr::Response& r) {
 	string s;
 	switch (r.status_code) {
@@ -63,6 +70,8 @@ void CProductFinnhubCompanyProfileConcise::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	case 302: //redirected, not an error
+		ReportWebError();
+		break;
 	case 403: // forbidden
 		ReportWebError();
 		break;
@@ -134,4 +143,9 @@ bool CProductFinnhubCompanyProfileConcise::Parse(const string& text, const CFinn
 }
 
 void CProductFinnhubCompanyProfileConcise::UpdateSystemStatus() {
+	if (IsNoRightToAccess()) {
+		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+		pStock->SetUpdateCompanyProfile(false);
+		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
+	}
 }

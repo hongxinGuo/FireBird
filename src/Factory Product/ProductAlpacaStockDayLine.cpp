@@ -13,16 +13,16 @@
 #include "ProductAlpacaStockDayLine.h"
 #include "AlpacaDataSource.h"
 #include "ContainerTiingoStock.h"
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 #include "SystemData.h"
 #include "SystemMessage.h"
-#include"DayLineWebData.h"
+#include "DayLineWebData.h"
 #include "ProductTiingoStockDayLine.h"
-#include"TiingoCandleLine.h"
+#include "TiingoCandleLine.h"
 #include "TimeConvert.h"
 #include "worldMarket.h"
 
-#include<cpr/cpr.h>
+#include <cpr/cpr.h>
 
 #include "ContainerAlpacaStockSymbol.h"
 #include "ContainerTiingoSymbol.h"
@@ -31,6 +31,8 @@
 using namespace std;
 
 using std::chrono::time_point_cast;
+
+constexpr int kMaxDaysPerRequest = 10000;
 
 namespace {
 	struct Bar {
@@ -90,10 +92,11 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
 		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-			);
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
+		);
 
 		if (IsWebError()) {
 			WebStatusCheck(m_r);
@@ -113,10 +116,11 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 	auto inquireStringsSplit = CreateMessageWithSplit();
 	for (const auto& inquiry : *inquireStringsSplit) {
 		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-			);
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
+		);
 
 		if (IsWebError()) {
 			WebStatusCheck(m_r);
@@ -287,7 +291,7 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::CreateMessageWi
 shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::CreateMessageInternal(const string& paramAdjust) {
 	chrono::local_days startDate = GetStartInquireDay(GetIndex());
 	int totalDays = std::chrono::duration_cast<std::chrono::days>(m_currentDayLineEndDate - startDate).count();
-	if (totalDays >= 1000) {
+	if (totalDays >= kMaxDaysPerRequest) {
 		m_bInquireSingleStock = true;
 		return InquireOneStock(paramAdjust);
 	}
@@ -303,16 +307,16 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::InquireOneStock
 	chrono::local_days startDate = GetStartInquireDay(GetIndex());
 	int totalDays = std::chrono::duration_cast<std::chrono::days>(m_currentDayLineEndDate - startDate).count();
 	m_strInquiringSymbol = pStock->GetSymbol();
-	int countNumber = totalDays / 1000;
+	int countNumber = totalDays / kMaxDaysPerRequest;
 	for (int i = 0; i < countNumber; ++i) {
-		string sParam = std::format("symbols={}&timeframe=1D&limit=1000{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
-		                            m_strInquiringSymbol, paramAdjust, startDate + chrono::days(i * 1000), startDate + chrono::days((i + 1) * 1000 - 1)); // Note: 总是多申请一天的日线数据
+		string sParam = std::format("symbols={}&timeframe=1D&limit=10000{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
+		                            m_strInquiringSymbol, paramAdjust, startDate + chrono::days(i * kMaxDaysPerRequest), startDate + chrono::days((i + 1) * kMaxDaysPerRequest - 1)); // Note: 总是多申请一天的日线数据
 
 		m_inquiryString = m_strInquiryFunction + sParam;
 		pInquiry->push_back(m_inquiryString);
 	}
-	string sParam = std::format("symbols={}&timeframe=1D&limit=1000{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
-	                            m_strInquiringSymbol, paramAdjust, startDate + chrono::days(countNumber * 1000), m_currentDayLineEndDate); // Note: 总是多申请一天的日线数据
+	string sParam = std::format("symbols={}&timeframe=1D&limit={}{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
+	                            m_strInquiringSymbol, kMaxDaysPerRequest, paramAdjust, startDate + chrono::days(countNumber * kMaxDaysPerRequest), m_currentDayLineEndDate); // Note: 总是多申请一天的日线数据
 	pInquiry->push_back(m_strInquiryFunction + sParam);
 	if (!m_mapInquiredStockSymbol.contains(m_strInquiringSymbol)) {
 		m_vInquiredStockSymbols.push_back(m_strInquiringSymbol);
@@ -325,7 +329,7 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::InquireOneStock
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///
 ///
-/// https://data.alpaca.markets/v2/stocks/bars?/symbol=rig,fsk&timeframe=1D&limits=1000&sort=asc&start=2026-01-01&end=2026-01-01:T16:00:00Z
+/// https://data.alpaca.markets/v2/stocks/bars?/symbol=rig,fsk&timeframe=1D&limits=10000&sort=asc&start=2026-01-01&end=2026-01-01:T16:00:00Z
 ///
 ///
 ///
@@ -337,7 +341,7 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::InquireMultiple
 	auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
 	chrono::local_days startDate = GetStartInquireDay(GetIndex());
 	int stepLength = std::chrono::duration_cast<std::chrono::days>(m_currentDayLineEndDate - startDate).count();
-	ABSL_DCHECK(stepLength < 1000);
+	ABSL_DCHECK(stepLength < kMaxDaysPerRequest);
 	string symbols = pStock->GetSymbol();
 	m_strInquiringSymbol = pStock->GetSymbol();
 	if (!m_mapInquiredStockSymbol.contains(m_strInquiringSymbol)) {
@@ -357,15 +361,15 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::InquireMultiple
 		int currentDays = std::chrono::duration_cast<std::chrono::days>(m_currentDayLineEndDate - currentStartDay).count();
 		ABSL_DCHECK(currentDays > 0);
 		if (currentStartDay < startDate) {
-			if (currentDays * (totalInquiryStocks + 1) >= 1000) break;
+			if (currentDays * (totalInquiryStocks + 1) >= kMaxDaysPerRequest) break;
 			stepLength = currentDays;
 			startDate = currentStartDay;
 		}
 		else {
-			if (stepLength * (totalInquiryStocks + 1) >= 1000) break;
+			if (stepLength * (totalInquiryStocks + 1) >= kMaxDaysPerRequest) break;
 		}
 
-		symbols += ",";
+		symbols += ',';
 		symbols += pStock->GetSymbol();
 		if (!m_mapInquiredStockSymbol.contains(pStock->GetSymbol())) {
 			m_vInquiredStockSymbols.push_back(pStock->GetSymbol());
@@ -374,8 +378,8 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::InquireMultiple
 		pos++;
 		totalInquiryStocks++;
 	}
-	string sParam = std::format("symbols={}&timeframe=1D&limit=1000{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
-	                            symbols, paramAdjust, startDate, m_currentDayLineEndDate); // Note:总是多申请一天的日线数据
+	string sParam = std::format("symbols={}&timeframe=1D&limit={}{}&sort=asc&start={:%F}&end={:%F}T16:00:00Z",
+	                            symbols, kMaxDaysPerRequest, paramAdjust, startDate, m_currentDayLineEndDate); // Note:总是多申请一天的日线数据
 	pInquiry->push_back(m_strInquiryFunction + sParam);
 
 	return pInquiry;

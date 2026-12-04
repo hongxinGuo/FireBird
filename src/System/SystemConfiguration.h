@@ -187,6 +187,8 @@ public:
 	void SetAlpacaApiKey(const string& key) noexcept { m_strAlpacaApiKey = key; }
 	string GetAlpacaSecretKey() const noexcept { return m_strAlpacaSecretKey; }
 	void SetAlpacaSecretKey9(const string& secretKey) { m_strAlpacaSecretKey = secretKey; }
+	int GetMaxDaysPerRequest() const noexcept { return m_iMaxDaysPerRequest; }
+	void SetMaxDaysPerRequest(int iDays) noexcept { m_iMaxDaysPerRequest = iDays; }
 
 	// WebSocket
 	[[nodiscard]] bool IsUsingFinnhubWebSocket() const noexcept { return m_bUsingFinnhubWebSocket; }
@@ -395,6 +397,7 @@ protected:
 	// Alpaca
 	string m_strAlpacaApiKey{ "PK3J5QOOORALNDMELW2XS5RDZX" };
 	string m_strAlpacaSecretKey{ "DybHyD53p5KCGLaSPd6oa6dKwA1cvtgSM5UGvC73oAfk" };
+	int m_iMaxDaysPerRequest{ 10000 }; // 日线数据单次申请最大数量
 
 	// WebSocket
 	bool m_bUsingFinnhubWebSocket{ true };

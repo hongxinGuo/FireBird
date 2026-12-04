@@ -1,11 +1,70 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
-#include"InaccessibleSymbol.h"
+#include "InaccessibleSymbol.h"
+#include "jsonParse.h"
+#include "SystemConfiguration.h"
+#include "SystemMessage.h"
 
 using std::make_shared;
 using std::exception;
+
+namespace {
+	map<string, enum_ErrorMessageData> mapFinnhubErrorMap{
+		{ "You don't have access to this resource.", ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_ }, // http status code : 403
+		{ "Please use an API key.", ERROR_FINNHUB_MISSING_API_KEY_ },
+		{ "API limit reached. Please try again later. Remaining Limit: 0", ERROR_FINNHUB_REACH_MAX_API_LIMIT_ }, // http状态码：200
+		{ "", ERROR_FINNHUB_INQUIRE_RATE_TOO_HIGH_ }
+	};
+}
+
+bool CProductFinnhub::CheckWebData(const string& text) {
+	m_eErrorMessageData = ERROR_NO_ERROR_;
+	nlohmannJson js;
+	CreateJsonWithNlohmann(js, text);
+
+	if (!js.contains("error")) {
+		m_eErrorMessageData = ERROR_NO_ERROR_;
+		return true;
+	}
+
+	string error = js.at("error");
+	try {
+		m_eErrorMessageData = mapFinnhubErrorMap.at(error);
+	} catch (exception&) {
+		m_eErrorMessageData = ERROR_FINNHUB_NOT_HANDLED_;
+	}
+
+	switch (m_eErrorMessageData) {
+	case ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_:// 无权申请
+		SetReceivedDataStatus(NO_ACCESS_RIGHT_);
+		if (CheckInaccessible()) {
+			// 如果系统报告无权查询此类数据, 目前先在软件系统消息中报告
+			string s = "No right to access: ";
+			s += GetInquiry();
+			s += ",  Exchange = ";
+			s += GetInquiringExchange();
+			gl_systemMessage.PushInnerSystemInformationMessage(s);
+		}
+		break;
+	case ERROR_FINNHUB_MISSING_API_KEY_: // 缺少API key
+		gl_systemMessage.PushErrorMessage("finnhub missing API key");
+		break;
+	case ERROR_FINNHUB_REACH_MAX_API_LIMIT_: // 
+	case ERROR_FINNHUB_INQUIRE_RATE_TOO_HIGH_:// 申请频率超高
+		// 降低查询频率200ms。
+		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count() + 200);
+		break;
+	case ERROR_FINNHUB_NOT_HANDLED_: // error not handled
+		ReportErrorNotHandled(error);
+		break;
+	default: // 缺省分支不应该出现
+		ABSL_DCHECK(false);
+		break;
+	}
+	return false;
+}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 //

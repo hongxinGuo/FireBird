@@ -95,7 +95,6 @@ void CProductTiingoStockDayLine::UpdateSystemStatus() {
 ///////////////////////////////////////////////////////////////////////////////////////////
 shared_ptr<vector<string>> CProductTiingoStockDayLine::CreateMessage() {
 	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
-	ABSL_DCHECK(pStock->IsActive()); // 活跃股票
 	chrono::local_days lStartDate{ 1980y / 01 / 01 };
 	if (pStock->GetDayLineEndDate() > toLocalDays(19800101)) lStartDate = pStock->GetDayLineEndDate() - chrono::days(needMoreDayLineData_);
 	string strParam = GetDayLineInquiryParam(pStock->GetSymbol(), lStartDate, gl_pWorldMarket->GetMarketDate()); // 如果日线从未申请过时，申请完整日线。

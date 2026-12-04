@@ -1,13 +1,14 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"FinnhubInquiryType.h"
+#include "FinnhubInquiryType.h"
 
-#include"ProductFinnhub.h"
-#include"InaccessibleSymbol.h"
+#include "ProductFinnhub.h"
+#include "InaccessibleSymbol.h"
+#include "SystemMessage.h"
 
 using std::make_shared;
 
@@ -33,6 +34,7 @@ namespace FireBirdTest {
 
 		void TearDown() override {
 			// clearUp
+			gl_finnhubInaccessibleExchange.SetUpdateDB(false);
 			SCOPED_TRACE("");
 			GeneralCheck();
 		}
@@ -92,5 +94,53 @@ namespace FireBirdTest {
 		pExchange->DeleteSymbol("AB");
 
 		gl_finnhubInaccessibleExchange.SetUpdateDB(false);
+	}
+
+	TEST_F(CFinnhubProductTest, TestCheckWebData1) {
+		string s = R"({"error":"You don't have access to this resource."})";
+		finnhubProduct.SetInquireType(STOCK_SYMBOLS_);
+
+		finnhubProduct.CheckWebData(s);
+		EXPECT_EQ(ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_, finnhubProduct.GetErrorMessage());
+		EXPECT_EQ(finnhubProduct.GetReceivedDataStatus(), NO_ACCESS_RIGHT_);
+		EXPECT_TRUE(finnhubProduct.IsNoRightToAccess());
+		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
+
+		// 恢复原状
+		gl_systemMessage.PopInnerSystemInformationMessage();
+	}
+
+	TEST_F(CFinnhubProductTest, TestCheckWebData2) {
+		string s = R"({"error":"Please use an API key."})";
+
+		finnhubProduct.CheckWebData(s);
+		EXPECT_EQ(ERROR_FINNHUB_MISSING_API_KEY_, finnhubProduct.GetErrorMessage());
+		EXPECT_EQ(gl_systemMessage.PopErrorMessage(), "finnhub missing API key");
+	}
+
+	TEST_F(CFinnhubProductTest, TestCheckWebData3) {
+		string s = R"({"error":"Not Handled"})";
+		finnhubProduct.SetInquireType(STOCK_SYMBOLS_);
+
+		finnhubProduct.CheckWebData(s);
+		EXPECT_EQ(ERROR_FINNHUB_NOT_HANDLED_, finnhubProduct.GetErrorMessage());
+		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
+		EXPECT_EQ(gl_systemMessage.PopInnerSystemInformationMessage(), "error not processed:Not Handled");
+
+		// 恢复原状
+	}
+
+	TEST_F(CFinnhubProductTest, TestCheckWebData4) {
+		string s = R"({"no error":"Please use an API key."})";
+
+		finnhubProduct.CheckWebData(s);
+		EXPECT_EQ(ERROR_NO_ERROR_, finnhubProduct.GetErrorMessage()) << "非错误信息，正常返回";
+	}
+
+	TEST_F(CFinnhubProductTest, TestCheckWebData6) {
+		string s = R"({"no error":"Please use an API key."})";
+
+		finnhubProduct.CheckWebData(s);
+		EXPECT_EQ(ERROR_NO_ERROR_, finnhubProduct.GetErrorMessage()) << "HTTPStatusCode == 200，正常返回";
 	}
 }

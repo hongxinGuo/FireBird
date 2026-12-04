@@ -1,6 +1,6 @@
 #pragma once
 
-#include"VirtualMarket.h"
+#include "VirtualMarket.h"
 
 #include <set>
 using std::set;
@@ -206,6 +206,9 @@ public:
 	bool IsProcessTodayStock() const noexcept { return m_bProcessTodayStock; }
 	void SetProcessTodayStock(bool fFlag) noexcept { m_bProcessTodayStock = fFlag; }
 
+	int GetRTDataDownLoadNow() const noexcept { return m_iRTDataDownLoadNow; }
+	void SetRTDataDownLoadNow(int downLoad) noexcept { m_iRTDataDownLoadNow = downLoad; }
+
 public:
 	atomic_int64_t m_ttDistributeAndCalculateTime; // 实时数据分配及处理时间
 
@@ -248,6 +251,8 @@ protected:
 	// 更新股票代码数据库标识
 	atomic_bool m_fUpdateOptionDB;
 	bool m_fUpdateChosenStockDB;
+
+	int m_iRTDataDownLoadNow{ 0 };
 
 private:
 	long m_lRTDataReceivedInCurrentMinute; // 每分钟接收到的实时数据数量

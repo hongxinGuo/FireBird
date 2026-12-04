@@ -600,6 +600,9 @@
     <ClInclude Include="..\src\Factory Product\ProductTiingoSupportedTickers.h">
       <Filter>Factory-Product\Tiingo</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\Factory Product\ProductTiingoPriceSnapshot.h">
+      <Filter>Factory-Product\Tiingo</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\accessory\ChinaStockCodeConverter.cpp">
@@ -1062,6 +1065,9 @@
       <Filter>System</Filter>
     </ClCompile>
     <ClCompile Include="..\src\Factory Product\ProductTiingoSupportedTickers.cpp">
+      <Filter>Factory-Product\Tiingo</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Factory Product\ProductTiingoPriceSnapshot.cpp">
       <Filter>Factory-Product\Tiingo</Filter>
     </ClCompile>
   </ItemGroup>

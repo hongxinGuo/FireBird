@@ -19,6 +19,33 @@ enum {
 	NO_ACCESS_RIGHT_,
 };
 
+enum enum_ErrorMessageData {
+	ERROR_NO_ERROR_ = 0,
+	// finnhub
+	ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_,
+	ERROR_FINNHUB_MISSING_API_KEY_,
+	ERROR_FINNHUB_REACH_MAX_API_LIMIT_,
+	ERROR_FINNHUB_INQUIRE_RATE_TOO_HIGH_,
+	ERROR_FINNHUB_NOT_HANDLED_,
+
+	// tiingo
+	ERROR_TIINGO_FULL_MARKET_SNAPSHOT_AVAILABLE_,
+	ERROR_TIINGO_NO_RIGHT_TO_ACCESS_,
+	ERROR_TIINGO_MISSING_API_KEY_,
+	ERROR_TIINGO_INQUIRE_RATE_TOO_HIGH_,
+	ERROR_TIINGO_ADD_ON_PERMISSION_NEEDED_,
+	ERROR_TIINGO_FREQUENCY_,
+	ERROR_TIINGO_REACH_MAX_SYMBOL_LIMIT_,
+	ERROR_TIINGO_REACH_MAX_BANDWIDTH_LIMIT_,
+	ERROR_TIINGO_REACH_MAX_API_LIMIT_,
+	ERROR_TIINGO_ENDPOINT_ONLY_FOR_US_LISTED_STOCK_,
+	ERROR_TIINGO_SYMBOL_NOT_FOUND_,
+	ERROR_TIINGO_NOT_HANDLED_,
+
+	// sina
+	ERROR_SINA_HEADER_NEEDED_, // 
+};
+
 [[nodiscard]] bool CompareDayLineDate(const CDayLine& p1, const CDayLine& p2);
 
 class CVirtualWebProduct {
@@ -32,6 +59,7 @@ public:
 	virtual ~CVirtualWebProduct() = default;
 
 	virtual void InquireData(std::stop_token) { ABSL_DCHECK(false); } // default do nothing
+	virtual bool CheckWebData(const string&) { return true; } // 检查接收到的cpr::Response
 	virtual void WebStatusCheck(cpr::Response& r); // cpr新接口的网络状态检查
 	virtual void UpdateSystemStatus() {} // default do nothing
 
@@ -74,6 +102,10 @@ public:
 	void ReportWebError(const string& symbol); // 
 
 	bool IsWebError() const noexcept { return m_r.status_code != 200 || m_r.error.code != cpr::ErrorCode::OK; }
+	void SetErrorMessage(enum_ErrorMessageData error) { m_eErrorMessageData = error; }
+	enum_ErrorMessageData GetErrorMessage() const noexcept { return m_eErrorMessageData; }
+
+	virtual void ReportErrorNotHandled(const string& sError);
 
 	// 测试用
 	virtual bool Test_checkAccessRight_(const string&) { return true; }  // todo 不再使用，准备删除之
@@ -89,6 +121,8 @@ protected:
 	size_t m_index{ 0 }; // 当虚处理的product为一聚合时，这个是索引。 预先设置为越界
 	int m_iInquireType{ -1 }; // product索引，Finnhub申请的索引，如SYMBOL_LOOKUP_等。 预先设置为越界
 	int m_iReceivedDataStatus{ GOOD_DATA_ }; // 1:有效数据；2:void data(只有{}或[]两个数据); 3:没有权利申请
+	enum_ErrorMessageData m_eErrorMessageData{ ERROR_NO_ERROR_ };
+
 	bool m_bSucceedProcessed{ false };
 };
 

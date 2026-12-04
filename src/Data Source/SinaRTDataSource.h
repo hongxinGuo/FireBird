@@ -18,7 +18,7 @@ public:
 
 	void CheckWebData(const string& text) override;
 
-	cpr::Header GetHeader() const noexcept { return cpr::Header{ { "Referer", "https://finance.sina.com.cn" } }; }
+	cpr::Header GetHeader() const noexcept { return cpr::Header{ { "Host", "hq.sina.com.cn" }, { "Referer", "https://finance.sina.com.cn" }, { "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" } }; }
 };
 
 using CSinaRTDataSourcePtr = shared_ptr<CSinaRTDataSource>;

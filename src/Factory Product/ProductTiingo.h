@@ -1,6 +1,6 @@
 #pragma once
 
-#include"VirtualWorldMarketWebProduct.h"
+#include "VirtualWorldMarketWebProduct.h"
 
 class CProductTiingo : public CVirtualWorldMarketWebProduct {
 public:
@@ -12,6 +12,7 @@ public:
 	CProductTiingo& operator=(const CProductTiingo&&) noexcept = delete;
 	~CProductTiingo() override = default;
 
+	bool CheckWebData(const string& text) override;
 	void AddInaccessibleSymbol() override; // 检查是否允许申请此类数据（当使用免费账户时，数据源会限制使用其某些功能）
 
 	// 测试用函数
