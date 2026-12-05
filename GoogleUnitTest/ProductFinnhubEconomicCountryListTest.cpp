@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"GeneralCheck.h"
-#include"Country.h"
+#include "GeneralCheck.h"
+#include "Country.h"
 #include "FinnhubDataSource.h"
-#include"WorldMarket.h"
-#include"ProductFinnhubEconomicCountryList.h"
-#include"TestWebData.h"
+#include "WorldMarket.h"
+#include "ProductFinnhubEconomicCountryList.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -43,11 +43,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubEconomicCountryListTest, TestInitialize) {
 		EXPECT_EQ(countryList.GetIndex(), 0);
-		EXPECT_EQ(countryList.GetInquiryFunction(), "https://finnhub.io/api/v1/country?");
-	}
-
-	TEST_F(CFinnhubEconomicCountryListTest, TestCreatMessage) {
-		EXPECT_EQ(countryList.CreateMessage()->front(), "https://finnhub.io/api/v1/country?");
+		EXPECT_EQ(countryList.GetInquiryFunction(), "https://finnhub.io/api/v1/country");
 	}
 
 	TEST_F(CFinnhubEconomicCountryListTest, TestUpdateDataSourceStatus) {

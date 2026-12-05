@@ -9,15 +9,15 @@
 #include <cpr/response.h>
 
 #include "AlpacaStock.h"
+#include "ProductAlpaca.h"
 #include "TiingoCandleLine.h"
-#include"VirtualChinaMarketWebProduct.h"
 
 class CDayLine;
 
 using std::vector;
 using std::unordered_map;
 
-class CProductAlpacaStockSymbol final : public CVirtualChinaMarketWebProduct {
+class CProductAlpacaStockSymbol final : public CProductAlpaca {
 	struct StockSymbol {
 		string symbol;
 		shared_ptr<vector<CTiingoCandleLine>> pvDayLine;
@@ -33,9 +33,9 @@ public:
 	~CProductAlpacaStockSymbol() override = default;
 
 	void InquireData(std::stop_token st) override;
+	cpr::Parameters CreateParameters() override { return cpr::Parameters{ { "status", "active" } }; }
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
-	shared_ptr<vector<string>> CreateMessage() override;
 
 	static shared_ptr<vector<CAlpacaStockPtr>> Parse(const string& text);
 };

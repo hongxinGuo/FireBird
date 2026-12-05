@@ -7,7 +7,7 @@
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
 
-#include"VirtualChinaMarketWebProduct.h"
+#include "VirtualChinaMarketWebProduct.h"
 
 class CDayLine;
 
@@ -27,6 +27,15 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
+	cpr::Header CreateHeader() override {
+		return cpr::Header{
+			{ "Referer", "https://gu.qq.com" },
+			{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
+			{ "Accept", "*.*" },
+			{ "Accept-Encoding", "gzip, deflate" },
+			{ "Accept-Language", "zh-CN,zh;q=0.9" }
+		};
+	}
 	shared_ptr<vector<string>> CreateMessage() override;
 
 	void SetStockIndex(long index) noexcept { m_lCurrentStockPosition = index; }

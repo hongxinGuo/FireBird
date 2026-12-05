@@ -8,10 +8,8 @@
 
 #include <cpr/response.h>
 
-#include<set>
-
+#include "ProductAlpaca.h"
 #include "TiingoCandleLine.h"
-#include"VirtualChinaMarketWebProduct.h"
 
 struct TiingoDayLine {
 	string m_symbol;
@@ -21,7 +19,7 @@ struct TiingoDayLine {
 using std::vector;
 using std::unordered_map;
 
-class CProductAlpacaStockDayLine final : public CVirtualChinaMarketWebProduct {
+class CProductAlpacaStockDayLine final : public CProductAlpaca {
 	struct StockDayLine {
 		string symbol;
 		shared_ptr<vector<CTiingoCandleLine>> pvDayLine;

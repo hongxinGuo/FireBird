@@ -43,7 +43,7 @@ namespace {
 }
 
 CProductAlpacaStockSymbol::CProductAlpacaStockSymbol() {
-	m_strInquiryFunction = "https://paper-api.alpaca.markets/v2/assets?";
+	m_strInquiryFunction = "https://paper-api.alpaca.markets/v2/assets";
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -57,14 +57,13 @@ CProductAlpacaStockSymbol::CProductAlpacaStockSymbol() {
 /// 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CProductAlpacaStockSymbol::InquireData(std::stop_token st) {
-	shared_ptr<vector<CAlpacaStockPtr>> pvStock = make_shared<vector<CAlpacaStockPtr>>();
-	shared_ptr<vector<string>> pInquiry = CreateMessage();
+	shared_ptr<vector<CAlpacaStockPtr>> pvStock = nullptr;
 
-	auto inquireStrings = CreateMessage();
-	ABSL_DCHECK(inquireStrings->size() == 1);
-	m_r = cpr::Get(cpr::Url{ inquireStrings->at(0) }, gl_pAlpacaDataSource->GetHeader(),
-	               cpr::Timeout{ 600000 },       // 600s
-	               cpr::ConnectTimeout{ 600000 }, // 600s
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 600s
+	               cpr::ConnectTimeout{ 60000 }, // 600s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 		               return !st.stop_requested();
@@ -119,18 +118,6 @@ void CProductAlpacaStockSymbol::UpdateSystemStatus() {
 		gl_systemMessage.PushInformationMessage("Alpaca Trading asset updated");
 		gl_pAlpacaDataSource->SetUpdateTradingAsset(false);
 	}
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-///
-/// 
-///
-///////////////////////////////////////////////////////////////////////////////////////////
-shared_ptr<std::vector<std::string>> CProductAlpacaStockSymbol::CreateMessage() {
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	string sParam = "status=active";
-	pInquiry->push_back(m_strInquiryFunction + sParam);
-	return pInquiry;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

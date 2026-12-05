@@ -169,10 +169,9 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 	m_inquiryString = m_strInquiryFunction;
 
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
-	               cpr::Timeout{ 600000 },       // 600s
-	               cpr::ConnectTimeout{ 600000 }, // 600s
-	               cpr::Parameters{ { "token", sToken } },
-	               cpr::Header{ { "User-Agent", "Mozilla/5.0" } },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
 	               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));

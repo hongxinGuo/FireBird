@@ -26,48 +26,47 @@ using std::make_shared;
 using namespace simdjson;
 
 CProductTiingoStockProfile::CProductTiingoStockProfile() {
-	m_strInquiryFunction = "https://api.tiingo.com/tiingo/fundamentals/meta?";
+	m_strInquiryFunction = "https://api.tiingo.com/tiingo/fundamentals/meta";
 }
 
 void CProductTiingoStockProfile::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_strInquiringSymbol = "All";
+	m_inquiryString = m_strInquiryFunction;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
 
-		const auto pvTiingoStock = Parse(m_r.text);
+	const auto pvTiingoStock = Parse(m_r.text);
 
-		std::ranges::sort(*pvTiingoStock, [](const CTiingoStockPtr& pData1, const CTiingoStockPtr& pData2) {
-			auto s = pData1->GetSymbol();
-			return s.compare(pData2->GetSymbol()) < 0;
-		});
+	std::ranges::sort(*pvTiingoStock, [](const CTiingoStockPtr& pData1, const CTiingoStockPtr& pData2) {
+		auto s = pData1->GetSymbol();
+		return s.compare(pData2->GetSymbol()) < 0;
+	});
 
-		gl_pDataContainerTiingoNewSymbol->Reset();
+	gl_pDataContainerTiingoNewSymbol->Reset();
 
-		if (pvTiingoStock->empty()) return;
+	if (pvTiingoStock->empty()) return;
 
-		// 删除代码集中重复的代码，相同代码的多个活跃股票则保留DailyUpdate最新的那个，其他也都删除。
-		DeleteDuplicatedSymbol(pvTiingoStock);
+	// 删除代码集中重复的代码，相同代码的多个活跃股票则保留DailyUpdate最新的那个，其他也都删除。
+	DeleteDuplicatedSymbol(pvTiingoStock);
 
-		for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
-			auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
-			auto symbol = pTiingoStock->GetSymbol();
-			if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
-				gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
-				if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
-					gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
-				}
+	for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
+		auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
+		auto symbol = pTiingoStock->GetSymbol();
+		if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
+			gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
+			if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
+				gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
 			}
 		}
 	}
@@ -94,14 +93,6 @@ void CProductTiingoStockProfile::WebStatusCheck(cpr::Response& r) {
 		}
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductTiingoStockProfile::CreateMessage() {
-	m_strInquiringSymbol = "All";
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

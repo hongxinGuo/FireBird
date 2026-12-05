@@ -21,13 +21,14 @@ CProductFinnhubCompanyProfileConcise::CProductFinnhubCompanyProfileConcise() {
 
 void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
-	string sToken = gl_pFinnhubDataSource->GetToken();
-	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol }, { "token", sToken } };
+	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol } };
 
 	m_strInquiringExchange = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetExchange();
-	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction }, parameters,
-	               cpr::Timeout{ 60000 },       // 60s
-	               cpr::ConnectTimeout{ 60000 }, // 60s
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               parameters,
+	               cpr::Timeout{ 600000 },       // 60s
+	               cpr::ConnectTimeout{ 600000 }, // 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 		               return !st.stop_requested();

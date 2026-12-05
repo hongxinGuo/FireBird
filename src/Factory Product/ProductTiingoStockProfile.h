@@ -23,7 +23,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CTiingoStocksPtr Parse(const string& text);
 
 	void DeleteDuplicatedSymbol(const shared_ptr<vector<shared_ptr<CTiingoStock>>>& pvTiingoStock);

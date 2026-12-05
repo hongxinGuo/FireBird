@@ -24,7 +24,6 @@ CContainerTiingoStockDayLine::CContainerTiingoStockDayLine() {
 void CContainerTiingoStockDayLine::SaveDB(const string& strSymbol) {
 	ABSL_DCHECK(!IsSplitAdjusted()); // 拆分调整后的数据不允许更新到数据库中，因为拆分调整后的数据可能会改变原始数据的价格和成交量，导致数据库中的数据不一致。
 	auto ratio = GetRatio();
-	const auto start = std::chrono::steady_clock::now();
 
 	try {
 		using namespace StockMarket;
@@ -68,14 +67,9 @@ void CContainerTiingoStockDayLine::SaveDB(const string& strSymbol) {
 	} catch (sqlpp::mysql::exception& e) {
 		logErrorDatabaseException(typeid(*this).name(), "Save Day Line DB", e);
 	}
-	const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - start).count();
-	gl_systemMessage.PushInnerSystemInformationMessage(
-		std::format("Tiingo SaveDayLine execution time: {}ms", elapsed));
 }
 
 void CContainerTiingoStockDayLine::LoadDB(const string& strStockSymbol) {
-	const auto start = std::chrono::steady_clock::now();
 	Unload(); // 卸载之前的日线
 
 	try {
@@ -113,10 +107,6 @@ void CContainerTiingoStockDayLine::LoadDB(const string& strStockSymbol) {
 		logErrorDatabaseException(typeid(*this).name(), "Load Day Line DB", e);
 	}
 	m_fDataLoaded = true;
-	const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - start).count();
-	gl_systemMessage.PushInnerSystemInformationMessage(
-		std::format("ContainerTiingo LoadDB execution time: {}ms", elapsed));
 }
 
 void CContainerTiingoStockDayLine::DeleteDuplicatedDayLine(const string& strStockSymbol) const noexcept {
@@ -138,7 +128,6 @@ void CContainerTiingoStockDayLine::DeleteDuplicatedDayLine(const string& strStoc
 void CContainerTiingoStockDayLine::UpdateDB(const string& strStockSymbol) {
 	//	ABSL_DCHECK(!IsSplitAdjusted()); // 拆分调整后的数据不允许更新到数据库中，因为拆分调整后的数据可能会改变原始数据的价格和成交量，导致数据库中的数据不一致。
 	auto ratio = GetRatio();
-	const auto start = std::chrono::steady_clock::now();
 
 	try {
 		using namespace StockMarket;
@@ -187,10 +176,6 @@ void CContainerTiingoStockDayLine::UpdateDB(const string& strStockSymbol) {
 		string msg = "Update Day Line DB for " + strStockSymbol + " failed: ";
 		logErrorDatabaseException(typeid(*this).name(), msg, e);
 	}
-	const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - start).count();
-	gl_systemMessage.PushInnerSystemInformationMessage(
-		std::format("ContainerTiingoDayLine UpdateDB execution time: {}ms", elapsed));
 }
 
 void CContainerTiingoStockDayLine::UpdateData(const CTiingoCandleLinesPtr& pvTempDayLine) {

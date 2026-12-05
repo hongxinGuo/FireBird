@@ -40,7 +40,15 @@ public:
 
 	std::pair<string, string> GetApiKeyPair() const noexcept { return std::pair{ "APCA-API-KEY-ID", m_api_key }; }
 	std::pair<string, string> GetSecretKeyPair() const noexcept { return std::pair{ "APCA-API-SECRET-KEY", m_secret_key }; }
-	cpr::Header GetHeader() const noexcept { return cpr::Header{ GetApiKeyPair(), GetSecretKeyPair(), { "accept", "application/json" } }; }
+	cpr::Header GetHeader() const noexcept {
+		return cpr::Header{
+			GetApiKeyPair(),
+			GetSecretKeyPair(),
+			{ "accept", "application/json" },
+			{ "Accept-Encoding", "gzip, deflate" },
+			{ "User-Agent", "FireBird 0.32" }
+		};
+	}
 
 	void SetDayLineInquired(int number) noexcept { m_iDayLineInquired = number; }
 	int GetDayLineInquired() const noexcept { return m_iDayLineInquired; }

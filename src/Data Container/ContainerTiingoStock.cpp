@@ -283,7 +283,6 @@ void CContainerTiingoStock::BuildDayLine(std::stop_token stStopToken, local_days
 }
 
 void CContainerTiingoStock::LoadDayLine(local_days date) {
-	const auto start = std::chrono::steady_clock::now();
 	try {
 		using namespace StockMarket;
 		const auto& t = TiingoStockDayline{};
@@ -322,11 +321,6 @@ void CContainerTiingoStock::LoadDayLine(local_days date) {
 	} catch (sqlpp::mysql::exception& e) {
 		logErrorDatabaseException(typeid(*this).name(), "Load Day Line", e);
 	}
-
-	const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-		std::chrono::steady_clock::now() - start).count();
-	gl_systemMessage.PushInnerSystemInformationMessage(
-		std::format("Tiingo LoadDayLine execution time: {}ms", elapsed));
 }
 
 void CContainerTiingoStock::DeleteDayLine(local_days date) {

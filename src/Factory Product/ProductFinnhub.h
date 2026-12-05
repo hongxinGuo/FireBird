@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FinnhubDataSource.h"
 #include "VirtualWorldMarketWebProduct.h"
 
 using std::shared_ptr;
@@ -16,6 +17,14 @@ public:
 	~CProductFinnhub() override = default;
 
 	bool CheckWebData(const string&) override;
+	cpr::Header CreateHeader() override {
+		return cpr::Header{
+			{ "X-Finnhub-Token", gl_pFinnhubDataSource->GetToken() },
+			{ "Accept", "application/json" },
+			{ "Accept-Encoding", "gzip, deflate" },
+			{ "User-Agent", "FireBird 0.32" }
+		};
+	} // finnhub使用header传递令牌
 
 	void AddInaccessibleSymbol() override; // 检查是否允许申请此类数据（当使用免费账户时，数据源会限制使用其某些功能）
 

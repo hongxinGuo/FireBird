@@ -1,49 +1,48 @@
 #include "pch.h"
 
-#include"jsonParse.h"
+#include "jsonParse.h"
 
-#include"TiingoFundamentalDefinition.h"
+#include "TiingoFundamentalDefinition.h"
 #include "ProductTiingoFundamentalDefinition.h"
 
 #include "ContainerTiingoFundamentalDefinition.h"
 #include "TiingoDataSource.h"
 
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 #include "SystemMessage.h"
 
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using namespace simdjson;
 
 using std::make_shared;
 
 CProductTiingoFundamentalDefinition::CProductTiingoFundamentalDefinition() {
-	m_strInquiryFunction = "https://api.tiingo.com/tiingo/fundamentals/definitions?";
+	m_strInquiryFunction = "https://api.tiingo.com/tiingo/fundamentals/definitions";
 }
 
 void CProductTiingoFundamentalDefinition::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
-		);
+	m_strInquiringSymbol = "All";
+	m_inquiryString = m_strInquiryFunction;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
-		const auto pvFundamentalDefinition = Parse(m_r.text);
-		if (!pvFundamentalDefinition->empty()) {
-			for (auto& definition : *pvFundamentalDefinition) {
-				if (!gl_pDataContainerTiingoFundamentalDefinition->HaveDefinition(definition.m_strDataCode)) {
-					gl_pDataContainerTiingoFundamentalDefinition->Add(definition);
-					gl_pDataContainerTiingoFundamentalDefinition->SetUpdateDB(true);
-				}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
+	const auto pvFundamentalDefinition = Parse(m_r.text);
+	if (!pvFundamentalDefinition->empty()) {
+		for (auto& definition : *pvFundamentalDefinition) {
+			if (!gl_pDataContainerTiingoFundamentalDefinition->HaveDefinition(definition.m_strDataCode)) {
+				gl_pDataContainerTiingoFundamentalDefinition->Add(definition);
+				gl_pDataContainerTiingoFundamentalDefinition->SetUpdateDB(true);
 			}
 		}
 	}
@@ -61,14 +60,6 @@ void CProductTiingoFundamentalDefinition::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductTiingoFundamentalDefinition::CreateMessage() {
-	m_strInquiringSymbol = "All";
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

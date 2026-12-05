@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
-#include"TiingoDataSource.h"
-#include"TiingoStock.h"
-#include"ProductTiingoStockProfile.h"
+#include "WorldMarket.h"
+#include "TiingoDataSource.h"
+#include "TiingoStock.h"
+#include "ProductTiingoStockProfile.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 #include "TimeConvert.h"
 
 using namespace testing;
@@ -44,11 +44,7 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTiingoStockProfileTest, TestInitialize) {
 		EXPECT_EQ(stockSymbol.GetIndex(), 0);
-		EXPECT_EQ(stockSymbol.GetInquiryFunction(), "https://api.tiingo.com/tiingo/fundamentals/meta?");
-	}
-
-	TEST_F(CProductTiingoStockProfileTest, TestCreatMessage) {
-		EXPECT_TRUE(stockSymbol.CreateMessage()->front() == stockSymbol.GetInquiryFunction());
+		EXPECT_EQ(stockSymbol.GetInquiryFunction(), "https://api.tiingo.com/tiingo/fundamentals/meta");
 	}
 
 	TEST_F(CProductTiingoStockProfileTest, TestProcessWebData) {

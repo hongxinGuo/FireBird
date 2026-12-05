@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"TiingoDataSource.h"
-#include"ProductTiingoFundamentalDefinition.h"
-#include"TestWebData.h"
+#include "TiingoDataSource.h"
+#include "ProductTiingoFundamentalDefinition.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -41,11 +41,7 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTiingoFundamentalDefinitionTest, TestInitialize) {
 		EXPECT_EQ(marketFundamentalDefinition.GetIndex(), 0);
-		EXPECT_EQ(marketFundamentalDefinition.GetInquiryFunction(), "https://api.tiingo.com/tiingo/fundamentals/definitions?");
-	}
-
-	TEST_F(CProductTiingoFundamentalDefinitionTest, TestCreatMessage) {
-		EXPECT_EQ(marketFundamentalDefinition.CreateMessage()->front(), marketFundamentalDefinition.GetInquiryFunction());
+		EXPECT_EQ(marketFundamentalDefinition.GetInquiryFunction(), "https://api.tiingo.com/tiingo/fundamentals/definitions");
 	}
 
 	TEST_F(CProductTiingoFundamentalDefinitionTest, TestProcessWebData) {

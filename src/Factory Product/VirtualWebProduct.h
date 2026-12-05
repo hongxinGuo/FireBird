@@ -5,6 +5,7 @@
 ///
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
+#include <cpr/parameters.h>
 #include <cpr/response.h>
 
 using std::shared_ptr;
@@ -63,6 +64,8 @@ public:
 	virtual void WebStatusCheck(cpr::Response& r); // cpr新接口的网络状态检查
 	virtual void UpdateSystemStatus() {} // default do nothing
 
+	virtual cpr::Header CreateHeader() { return cpr::Header{}; }
+	virtual cpr::Parameters CreateParameters() { return cpr::Parameters{}; }
 	virtual shared_ptr<vector<string>> CreateMessage() { return make_shared<vector<string>>(vector<string>{ "" }); }
 
 	virtual void AddInaccessibleSymbol() {} // 检查是否允许申请此类数据（当使用免费账户时，数据源会限制使用其某些功能）

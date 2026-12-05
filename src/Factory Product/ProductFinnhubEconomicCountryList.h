@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CCountry;
 
@@ -13,7 +13,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	shared_ptr<vector<CCountry>> Parse(const std::string& text);
 };
 

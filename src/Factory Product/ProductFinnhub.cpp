@@ -2,6 +2,7 @@
 
 #include "ProductFinnhub.h"
 
+#include "FinnhubDataSource.h"
 #include "InaccessibleSymbol.h"
 #include "jsonParse.h"
 #include "SystemConfiguration.h"

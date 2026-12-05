@@ -26,29 +26,40 @@
 using std::make_shared;
 
 CProductFinnhubCompanySymbolChange::CProductFinnhubCompanySymbolChange() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/ca/symbol-change?";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/ca/symbol-change";
 }
 
 void CProductFinnhubCompanySymbolChange::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	cpr::Parameters parameters = cpr::Parameters{ gl_pFinnhubDataSource->GetTokenKey() };
-	for (const auto& inquiry : *inquireStrings) {
-		string inquiryString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquiryString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
-			               return !st.stop_requested();
-		               })
-		);
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		auto pv = Parse(m_r.text);
-		//gl_dataContainerFinnhubCompanySymbolChange.Update(*pv);
+	m_inquiryString = m_strInquiryFunction;
+	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
+
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
+		               return !st.stop_requested();
+	               })
+	);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+	auto pv = Parse(m_r.text);
+	//gl_dataContainerFinnhubCompanySymbolChange.Update(*pv);
+}
+
+cpr::Parameters CProductFinnhubCompanySymbolChange::CreateParameters() {
+	string sPrevDate = std::format("{:%F}", GetPrevDay(gl_pWorldMarket->GetMarketDate(), 100));
+	string sMarketDate = std::format("{:%F}", gl_pWorldMarket->GetMarketDate());
+
+	cpr::Parameters parameters = cpr::Parameters{
+		{ "from", sPrevDate },
+		{ "to", sMarketDate },
+		{ "token", gl_pFinnhubDataSource->GetToken() }
+	};
+	return parameters;
 }
 
 void CProductFinnhubCompanySymbolChange::WebStatusCheck(cpr::Response& r) {
@@ -66,16 +77,6 @@ void CProductFinnhubCompanySymbolChange::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubCompanySymbolChange::CreateMessage() {
-	string date = std::format("from={:%F}&to={:%F}", GetPrevDay(gl_pWorldMarket->GetMarketDate(), 100), gl_pWorldMarket->GetMarketDate());
-	m_inquiryString = m_strInquiryFunction + date;
-	ABSL_DCHECK(m_strInquiringExchange == "ALL");
-	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 CCompanySymbolChangesPtr CProductFinnhubCompanySymbolChange::Parse(const string& text) {
@@ -107,7 +108,7 @@ CCompanySymbolChangesPtr CProductFinnhubCompanySymbolChange::Parse(const string&
 
 void CProductFinnhubCompanySymbolChange::UpdateSystemStatus() {
 	//Note: 这里时判断账户类型的地方，WebError()为真时表明时免费账户。
-	if (m_r.status_code != 403 && m_r.status_code != 200) return;
+	if (m_r.status_code != 403 && m_r.status_code != 200) return; // 没有数据时再次请求，避免误判账户类型
 
 	gl_pFinnhubDataSource->SetUpdateCompanySymbolChange(false);
 	gl_systemMessage.PushInformationMessage("Finnhub company symbol change updated");

@@ -72,17 +72,13 @@ CProductEastmoneyDayLine::CProductEastmoneyDayLine() {
 }
 
 void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
-	std::random_device random;
-	std::default_random_engine e1(random());
-	std::uniform_int_distribution<int> uniform_dist(0, 3);
-	int mean = uniform_dist(e1);
-
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
 		string inquireString = inquiry;
-		m_r = cpr::Get(cpr::Url{ inquireString }, gl_pEastmoneyDayLineDataSource->GetHeader(mean),
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
+		m_r = cpr::Get(cpr::Url{ inquireString },
+		               CreateHeader(),
+		               cpr::Timeout{ 3000 },       // 3s
+		               cpr::ConnectTimeout{ 3000 }, // 3s
 		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
 		);
 

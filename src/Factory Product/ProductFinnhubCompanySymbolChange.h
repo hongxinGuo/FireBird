@@ -2,7 +2,7 @@
 #pragma once
 
 #include "FinnhubCompanySymbolChange.h"
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CCompanySymbolChange;
 
@@ -12,9 +12,9 @@ public:
 	~CProductFinnhubCompanySymbolChange() override = default;
 
 	void InquireData(std::stop_token st) override; // default do nothing
+	cpr::Parameters CreateParameters() override;
 	void WebStatusCheck(cpr::Response& r) override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CCompanySymbolChangesPtr Parse(const string& text);
 
 	void UpdateSystemStatus() override;

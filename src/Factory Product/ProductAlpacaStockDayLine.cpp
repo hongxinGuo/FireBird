@@ -91,7 +91,8 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 
 	auto inquireStrings = CreateMessage();
 	for (const auto& inquiry : *inquireStrings) {
-		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
+		m_r = cpr::Get(cpr::Url{ inquiry },
+		               CreateHeader(),
 		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 			               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 			               return !st.stop_requested();
@@ -115,7 +116,8 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 
 	auto inquireStringsSplit = CreateMessageWithSplit();
 	for (const auto& inquiry : *inquireStringsSplit) {
-		m_r = cpr::Get(cpr::Url{ inquiry }, gl_pAlpacaDataSource->GetHeader(),
+		m_r = cpr::Get(cpr::Url{ inquiry },
+		               CreateHeader(),
 		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 			               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 			               return !st.stop_requested();

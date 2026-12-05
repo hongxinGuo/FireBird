@@ -16,32 +16,30 @@
 using std::make_shared;
 
 CProductFinnhubEconomicCountryList::CProductFinnhubEconomicCountryList() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/country?";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/country";
 }
 
 void CProductFinnhubEconomicCountryList::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquiryString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquiryString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_inquiryString = m_strInquiryFunction;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downLoadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
 
-		auto pvCountry = Parse(m_r.text);
-		for (const auto& pCountry : *pvCountry) {
-			if (!gl_pDataContainerFinnhubCountry->IsCountry(pCountry)) {
-				gl_pDataContainerFinnhubCountry->Add(pCountry);
-			}
+	auto pvCountry = Parse(m_r.text);
+	for (const auto& pCountry : *pvCountry) {
+		if (!gl_pDataContainerFinnhubCountry->IsCountry(pCountry)) {
+			gl_pDataContainerFinnhubCountry->Add(pCountry);
 		}
 	}
 }
@@ -61,13 +59,6 @@ void CProductFinnhubEconomicCountryList::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubEconomicCountryList::CreateMessage() {
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 CCountriesPtr CProductFinnhubEconomicCountryList::Parse(const std::string& text) {

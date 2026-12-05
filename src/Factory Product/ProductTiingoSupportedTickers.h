@@ -29,6 +29,14 @@ public:
 	~CProductTiingoSupportedTickers() override = default;
 
 	void InquireData(std::stop_token st) override; // default do nothing
+	cpr::Header CreateHeader() override {
+		return cpr::Header{
+			{ "Authorization", "Token " + gl_pTiingoDataSource->GetToken() },
+			{ "Content-Type", "application/json" },
+			{ "Accept-Encoding", "gzip, deflate" },
+			{ "User-Agent", "FireBird 0.32" }
+		};
+	} // Tiingo使用header传递令牌
 	void CreateDelistedStock(const vector<TickerRecord>& records);
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
