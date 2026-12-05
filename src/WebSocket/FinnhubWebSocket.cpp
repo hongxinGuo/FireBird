@@ -1,18 +1,18 @@
 #include "pch.h"
 
-#include"SystemData.h"
+#include "SystemData.h"
 #include "SystemConfiguration.h"
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"JsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "JsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
 #include "FinnhubWebSocket.h"
 
 #include "FinnhubDataSource.h"
 #include "log.h"
 
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 #include "TimeConvert.h"
 #include "WorldMarket.h"
 

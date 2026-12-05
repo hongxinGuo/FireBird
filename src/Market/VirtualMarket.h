@@ -88,6 +88,7 @@ public:
 	local_seconds GetMarketTime() const noexcept { return local_seconds(m_marketClock - floor<days>(m_marketClock)); } // 市场时间的当天秒数
 	weekday GetWeekDay() const noexcept { return weekday{ GetMarketDate() }; }
 	year_month_day GetMarketYMD() const noexcept { return year_month_day{ GetMarketDate() }; }
+	std::chrono::day GetMonthDay() const noexcept { return GetMarketYMD().day(); }
 	hh_mm_ss<seconds> GetMarketTimeHMS() const noexcept { return hh_mm_ss{ m_marketClock - floor<days>(m_marketClock) }; }
 
 	bool IsWorkingDay() const noexcept;

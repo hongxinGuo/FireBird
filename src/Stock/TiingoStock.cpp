@@ -328,13 +328,16 @@ void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate)
 		return;
 	}
 	if (gl_pWorldMarket->GetLastTradeDate() > GetDayLineEndDate() + chrono::days(60)) {// 非活跃股票每星期一复查日线数据
-		if (gl_pWorldMarket->GetWeekDay() != chrono::Thursday && gl_pWorldMarket->GetWeekDay() != chrono::Saturday) { //todo: 改为每周一检查日线数据
+		if (GetDayLineEndDate() == toLocalDays(19800101)) { // 还没有日线数据，必须更新
+			if (gl_pWorldMarket->GetMonthDay() != std::chrono::day(1)) { // 尚未下载过日线的退市股票每月第一天复查
+				SetUpdateDayLine(false);
+			}
+		}
+		else if (gl_pWorldMarket->GetWeekDay() != chrono::Monday) { // 已下载过日线的退市股票每星期一复查日线
 			SetUpdateDayLine(false);
 			return;
 		}
 	}
-	ABSL_DCHECK(GetDayLineEndDate() < currentTradeDate);
-	ABSL_DCHECK(IsUpdateDayLine());
 }
 
 void CTiingoStock::CheckStockDailyMetaStatus(chrono::local_days currentTradeDate) {

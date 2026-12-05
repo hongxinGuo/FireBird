@@ -1,20 +1,20 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 #include "TiingoCompanyFinancialState.h"
 #include "TiingoIEXTopOFBook.h"
 #include "SystemMessage.h"
 
 #include "ChinaStock.h"
-#include"StockSplit.h"
+#include "StockSplit.h"
 
-#include<sqlpp23/sqlpp23.h>
-#include"dataBaseConnector.h"
-#include"StockMarketSQLTable.h"
+#include <sqlpp23/sqlpp23.h>
+#include "dataBaseConnector.h"
+#include "StockMarketSQLTable.h"
 
 #include "FinnhubStock.h"
 #include "TiingoCandleLine.h"
@@ -317,6 +317,20 @@ namespace FireBirdTest {
 		stock.SetDayLineEndDate(toLocalDays(20260601));
 		stock.SetUpdateDayLine(true);
 		stock.CheckDayLineUpdateStatus(toLocalDays(20261102));
+		EXPECT_TRUE(stock.IsUpdateDayLine());
+
+		// 非活跃股票，日线为初始值19800101：每月的第一日允许复查日线数据。
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261102)); // 非月初
+		stock.SetDayLineEndDate(toLocalDays(19800101));
+		stock.SetUpdateDayLine(true);
+		stock.CheckDayLineUpdateStatus(toLocalDays(20261102));
+		EXPECT_FALSE(stock.IsUpdateDayLine());
+
+		// 非活跃股票，日线为初始值19800101：每月的第一日允许复查日线数据。
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261101)); // 月初
+		stock.SetDayLineEndDate(toLocalDays(19800101));
+		stock.SetUpdateDayLine(true);
+		stock.CheckDayLineUpdateStatus(toLocalDays(20261101));
 		EXPECT_TRUE(stock.IsUpdateDayLine());
 
 		// 恢复市场时间
