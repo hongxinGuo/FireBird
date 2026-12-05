@@ -15,33 +15,31 @@
 using std::make_shared;
 
 CProductFinnhubMarketStatus::CProductFinnhubMarketStatus() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/market-status?exchange=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/market-status";
 }
 
 void CProductFinnhubMarketStatus::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		const auto pvMarketStatus = Parse(m_r.text);
-		const auto pExchange = gl_pDataContainerStockExchange->GetItem(m_index);
-		pExchange->SetUpdateMarketStatus(false);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+	const auto pvMarketStatus = Parse(m_r.text);
+	const auto pExchange = gl_pDataContainerStockExchange->GetItem(m_index);
+	pExchange->SetUpdateMarketStatus(false);
 
-		if (!pvMarketStatus->empty()) {
-			gl_pWorldMarket->UpdateMarketStatus(pvMarketStatus);
-		}
+	if (!pvMarketStatus->empty()) {
+		gl_pWorldMarket->UpdateMarketStatus(pvMarketStatus);
 	}
 }
 
@@ -64,13 +62,9 @@ void CProductFinnhubMarketStatus::WebStatusCheck(cpr::Response& r) {
 void CProductFinnhubMarketStatus::UpdateSystemStatus() {
 }
 
-shared_ptr<vector<string>> CProductFinnhubMarketStatus::CreateMessage() {
+cpr::Parameters CProductFinnhubMarketStatus::CreateParameters() {
 	m_strInquiringExchange = gl_pDataContainerStockExchange->GetItemExchangeCode(m_index);
-	m_inquiryString = m_strInquiryFunction + m_strInquiringExchange;
-
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{ { "exchange", m_strInquiringExchange } };
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////

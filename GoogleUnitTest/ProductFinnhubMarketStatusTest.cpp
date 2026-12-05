@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
 #include "ContainerStockExchange.h"
 
-#include"ProductFinnhubMarketStatus.h"
+#include "ProductFinnhubMarketStatus.h"
 #include "SystemMessage.h"
 #include "WorldMarket.h"
 #include "MarketStatus.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -43,12 +43,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubMarketStatusProductTest, TestInitialize) {
 		EXPECT_EQ(MarketStatusProduct.GetIndex(), 0);
-		EXPECT_EQ(MarketStatusProduct.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/market-status?exchange=");
-	}
-
-	TEST_F(CFinnhubMarketStatusProductTest, TestCreatMessage) {
-		MarketStatusProduct.SetIndex(1);
-		EXPECT_EQ(MarketStatusProduct.CreateMessage()->front(), (MarketStatusProduct.GetInquiryFunction() + gl_pDataContainerStockExchange->GetItemExchangeCode(1)));
+		EXPECT_EQ(MarketStatusProduct.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/market-status");
 	}
 
 	namespace {

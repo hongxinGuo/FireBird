@@ -16,50 +16,48 @@
 using std::make_shared;
 
 CProductFinnhubStockSymbol::CProductFinnhubStockSymbol() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/symbol?exchange=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/symbol";
 }
 
 void CProductFinnhubStockSymbol::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Ssl(cpr::ssl::TLSv1_2{}),
-		               cpr::Timeout{ 600000 },       // 600s
-		               cpr::ConnectTimeout{ 600000 }, // 600s
-		               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Ssl(cpr::ssl::TLSv1_2{}),
+	               cpr::Timeout{ 600000 },       // 600s
+	               cpr::ConnectTimeout{ 600000 }, // 600s
+	               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+
+	const auto pvStock = Parse(m_r.text);
+	const auto pExchange = gl_pDataContainerStockExchange->GetItem(m_index);
+	pExchange->SetUpdateStockSymbol(false);
+
+	//检查合法性：只有美国股票代码无须加上交易所后缀。
+	if (!pvStock->empty()) {
+		const auto pStock = pvStock->at(0);
+		if (IsBadStockSymbol(pStock->GetSymbol(), m_strInquiringExchange)) {
+			string s = "股票代码格式不符：";
+			s += pStock->GetSymbol();
+			s += "  ";
+			s += m_strInquiringExchange;
+			gl_systemMessage.PushErrorMessage(s);
 		}
-
-		const auto pvStock = Parse(m_r.text);
-		const auto pExchange = gl_pDataContainerStockExchange->GetItem(m_index);
-		pExchange->SetUpdateStockSymbol(false);
-
-		//检查合法性：只有美国股票代码无须加上交易所后缀。
-		if (!pvStock->empty()) {
-			const auto pStock = pvStock->at(0);
-			if (IsBadStockSymbol(pStock->GetSymbol(), m_strInquiringExchange)) {
-				string s = "股票代码格式不符：";
-				s += pStock->GetSymbol();
-				s += "  ";
-				s += m_strInquiringExchange;
-				gl_systemMessage.PushErrorMessage(s);
-			}
-		}
-		for (const auto& pStock : *pvStock) {
-			if (!gl_pDataContainerFinnhubStock->IsSymbol(pStock)) {
-				pStock->SetNewStock(true);
-				pStock->SetUpdateProfileDB(true); // 此股票需要加入数据库中。
-				gl_pDataContainerFinnhubStock->Add(pStock);
-			}
+	}
+	for (const auto& pStock : *pvStock) {
+		if (!gl_pDataContainerFinnhubStock->IsSymbol(pStock)) {
+			pStock->SetNewStock(true);
+			pStock->SetUpdateProfileDB(true); // 此股票需要加入数据库中。
+			gl_pDataContainerFinnhubStock->Add(pStock);
 		}
 	}
 }
@@ -83,13 +81,9 @@ void CProductFinnhubStockSymbol::WebStatusCheck(cpr::Response& r) {
 	}
 }
 
-shared_ptr<vector<string>> CProductFinnhubStockSymbol::CreateMessage() {
+cpr::Parameters CProductFinnhubStockSymbol::CreateParameters() {
 	m_strInquiringExchange = gl_pDataContainerStockExchange->GetItemExchangeCode(m_index);
-
-	m_inquiryString = m_strInquiryFunction + m_strInquiringExchange;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{ { "exchange", m_strInquiringExchange } };
 }
 
 bool CProductFinnhubStockSymbol::IsBadStockSymbol(const string& strStockSymbol, const string& strExchangeCode) {

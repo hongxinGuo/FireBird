@@ -1,18 +1,18 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
-#include"TiingoDataSource.h"
-#include"TiingoCrypto.h"
-#include"TimeConvert.h"
+#include "WorldMarket.h"
+#include "TiingoDataSource.h"
+#include "TiingoCrypto.h"
+#include "TimeConvert.h"
 
-#include"ProductTiingoCryptoSymbol.h"
+#include "ProductTiingoCryptoSymbol.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -46,11 +46,7 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTiingoCryptoTest, TestInitialize) {
 		EXPECT_EQ(stockSymbol.GetIndex(), 0);
-		EXPECT_EQ(stockSymbol.GetInquiryFunction(), "https://api.tiingo.com/tiingo/crypto?");
-	}
-
-	TEST_F(CProductTiingoCryptoTest, TestCreatMessage) {
-		EXPECT_EQ(stockSymbol.CreateMessage()->front(), stockSymbol.GetInquiryFunction());
+		EXPECT_EQ(stockSymbol.GetInquiryFunction(), "https://api.tiingo.com/tiingo/crypto");
 	}
 
 	TEST_F(CProductTiingoCryptoTest, TestUpdateDataSourceStatus) {
@@ -177,6 +173,4 @@ namespace FireBirdTest {
 			break;
 		}
 	}
-
-	
 }

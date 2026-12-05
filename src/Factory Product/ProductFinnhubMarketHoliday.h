@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MarketHoliday.h"
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CProductFinnhubMarketHoliday final : public CProductFinnhub {
 public:
@@ -12,7 +12,7 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	CMarketHolidaysPtr Parse(const string& text);
 };
 

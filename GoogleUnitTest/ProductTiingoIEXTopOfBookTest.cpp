@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"TiingoDataSource.h"
+#include "TiingoDataSource.h"
 #include "TiingoIEXTopOFBook.h"
 
-#include"ProductTiingoIEXTopOfBook.h"
-#include"TestWebData.h"
+#include "ProductTiingoIEXTopOfBook.h"
+#include "TestWebData.h"
 #include "WorldMarket.h"
 
 using namespace testing;
@@ -46,13 +46,7 @@ namespace FireBirdTest {
 	TEST_F(CProductTiingoIEXTopOfBookTest, TestInitialize) {
 		EXPECT_EQ(IEXTopOfBook.GetIndex(), 0);
 		EXPECT_EQ(IEXTopOfBook.GetInquiringSymbol(), "");
-		EXPECT_EQ(IEXTopOfBook.GetInquiryFunction(), "https://api.tiingo.com/iex?");
-	}
-
-	TEST_F(CProductTiingoIEXTopOfBookTest, TestCreatMessage) {
-		EXPECT_EQ(IEXTopOfBook.CreateMessage()->front(), IEXTopOfBook.GetInquiryFunction());
-		EXPECT_EQ(IEXTopOfBook.CreateMessage()->front(), "https://api.tiingo.com/iex?");
-		EXPECT_EQ(IEXTopOfBook.GetInquiringSymbol(), "All") << "此时已被CreateMessage赋值";
+		EXPECT_EQ(IEXTopOfBook.GetInquiryFunction(), "https://api.tiingo.com/iex");
 	}
 
 	TEST_F(CProductTiingoIEXTopOfBookTest, TestUpdateDataSourceStatus1) {

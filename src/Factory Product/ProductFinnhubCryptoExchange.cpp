@@ -13,31 +13,31 @@
 using std::make_shared;
 
 CProductFinnhubCryptoExchange::CProductFinnhubCryptoExchange() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/crypto/exchange?";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/crypto/exchange";
 }
 
 void CProductFinnhubCryptoExchange::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 },// 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
+	m_inquiryString = m_strInquiryFunction;
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		const auto pvCryptoExchange = Parse(m_r.text);
-		for (const auto& str : *pvCryptoExchange) {
-			if (!gl_pDataContainerFinnhubCryptoExchange->IsExchange(str)) {
-				gl_pDataContainerFinnhubCryptoExchange->Add(str);
-			}
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 },// 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
+
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+	const auto pvCryptoExchange = Parse(m_r.text);
+	for (const auto& str : *pvCryptoExchange) {
+		if (!gl_pDataContainerFinnhubCryptoExchange->IsExchange(str)) {
+			gl_pDataContainerFinnhubCryptoExchange->Add(str);
 		}
 	}
 }
@@ -56,15 +56,6 @@ void CProductFinnhubCryptoExchange::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubCryptoExchange::CreateMessage() {
-	ABSL_DCHECK(m_strInquiringExchange == "ALL");
-	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 //

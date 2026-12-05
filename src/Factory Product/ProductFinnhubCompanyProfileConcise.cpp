@@ -20,13 +20,10 @@ CProductFinnhubCompanyProfileConcise::CProductFinnhubCompanyProfileConcise() {
 }
 
 void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
-	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
-	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol } };
-
 	m_strInquiringExchange = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetExchange();
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
-	               parameters,
+	               CreateParameters(),
 	               cpr::Timeout{ 600000 },       // 60s
 	               cpr::ConnectTimeout{ 600000 }, // 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
@@ -57,6 +54,12 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
 		pStock->SetUpdateProfileDB(true);
 	}
+}
+
+cpr::Parameters CProductFinnhubCompanyProfileConcise::CreateParameters() {
+	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
+	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol } };
+	return parameters;
 }
 
 bool CProductFinnhubCompanyProfileConcise::CheckWebData(const string& text) {

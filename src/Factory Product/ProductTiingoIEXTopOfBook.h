@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductTiingo.h"
+#include "ProductTiingo.h"
 #include "TiingoIEXTopOFBook.h"
 
 class CTiingoIEXTopOfBook;
@@ -18,7 +18,6 @@ public:
 	void InquireData(std::stop_token st) override; // default do nothing
 	void WebStatusCheck(cpr::Response& r) override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CTiingoIEXTopOfBooksPtr Parse(const string& text);
 
 	void UpdateSystemStatus() override;

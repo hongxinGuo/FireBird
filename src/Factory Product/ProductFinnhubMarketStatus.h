@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CMarketStatus;
 
@@ -13,7 +13,7 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	shared_ptr<vector<CMarketStatus>> Parse(const string& text);
 };
 

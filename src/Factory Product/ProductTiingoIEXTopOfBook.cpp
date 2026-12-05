@@ -9,60 +9,59 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "pch.h"
 
-#include"jsonParse.h"
+#include "jsonParse.h"
 
 #include "ProductTiingoIEXTopOFBook.h"
 #include "TiingoIEXTopOFBook.h"
 
 #include "TiingoDataSource.h"
 
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 #include "WorldMarket.h"
 #include "ContainerTiingoStock.h"
 #include "SystemMessage.h"
 #include "TiingoStock.h"
 #include "TimeConvert.h"
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using namespace std;
 using namespace simdjson;
 
 CProductTiingoIEXTopOfBook::CProductTiingoIEXTopOfBook() {
-	m_strInquiryFunction = "https://api.tiingo.com/iex?";
+	m_strInquiryFunction = "https://api.tiingo.com/iex";
 }
 
-void CProductTiingoIEXTopOfBook::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
-		);
+void CProductTiingoIEXTopOfBook::InquireData(std::stop_token stopToken) {
+	m_strInquiringSymbol = "All";
+	m_inquiryString = m_strInquiryFunction;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([stopToken](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !stopToken.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
 
-		int i = 0;
-		const auto pvTiingoIEXTopOFBook = Parse(m_r.text);
-		auto lNewestTradeDay = gl_pWorldMarket->GetCurrentTradeDate();
-		auto st = gl_pWorldMarket->ToUTCTime(toLocalDateTime(lNewestTradeDay, chrono::local_seconds(chrono::seconds(0)))); // 使用当日数据，无论是否是闭市后的数据。
-		if (pvTiingoIEXTopOFBook->empty()) return;
-		for (auto& pIEXTopOFBook : *pvTiingoIEXTopOFBook) {
-			if (pIEXTopOFBook->m_timeStamp < st) continue; // 只使用不早于一天的实时数据
-			if (!gl_pDataContainerTiingoStock->IsSymbol(pIEXTopOFBook->m_strTicker)) continue; // 只更新已有代码
-			auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(pIEXTopOFBook->m_strTicker);
-			pTiingoStock->UpdateRTData(pIEXTopOFBook);
-			i++;
-		}
-		if (gl_pWorldMarket->GetMarketTime() < local_seconds{ 18h + 5min + 0s }) { // 18点5分前存储此数据，之后无需存储
-			//gl_pWorldMarket->SetBuildTodayTiingoDayLine(true);
-		}
+	int i = 0;
+	const auto pvTiingoIEXTopOFBook = Parse(m_r.text);
+	auto lNewestTradeDay = gl_pWorldMarket->GetCurrentTradeDate();
+	auto ss = gl_pWorldMarket->ToUTCTime(toLocalDateTime(lNewestTradeDay, chrono::local_seconds(chrono::seconds(0)))); // 使用当日数据，无论是否是闭市后的数据。
+	if (pvTiingoIEXTopOFBook->empty()) return;
+	for (auto& pIEXTopOFBook : *pvTiingoIEXTopOFBook) {
+		if (pIEXTopOFBook->m_timeStamp < ss) continue; // 只使用不早于一天的实时数据
+		if (!gl_pDataContainerTiingoStock->IsSymbol(pIEXTopOFBook->m_strTicker)) continue; // 只更新已有代码
+		auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(pIEXTopOFBook->m_strTicker);
+		pTiingoStock->UpdateRTData(pIEXTopOFBook);
+		i++;
+	}
+	if (gl_pWorldMarket->GetMarketTime() < local_seconds{ 18h + 5min + 0s }) { // 18点5分前存储此数据，之后无需存储
+		//gl_pWorldMarket->SetBuildTodayTiingoDayLine(true);
 	}
 }
 
@@ -78,14 +77,6 @@ void CProductTiingoIEXTopOfBook::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductTiingoIEXTopOfBook::CreateMessage() {
-	m_strInquiringSymbol = "All";
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

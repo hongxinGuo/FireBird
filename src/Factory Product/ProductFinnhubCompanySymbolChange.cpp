@@ -35,6 +35,7 @@ void CProductFinnhubCompanySymbolChange::InquireData(std::stop_token st) {
 
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
+								 CreateParameters(),
 	               cpr::Timeout{ 60000 },       // 60s
 	               cpr::ConnectTimeout{ 60000 }, // 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {

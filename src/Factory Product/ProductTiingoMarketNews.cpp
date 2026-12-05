@@ -25,31 +25,29 @@ using namespace simdjson;
 using std::make_shared;
 
 CProductTiingoMarketNews::CProductTiingoMarketNews() {
-	m_strInquiryFunction = "https://api.tiingo.com/tiingo/news?";
+	m_strInquiryFunction = "https://api.tiingo.com/tiingo/news";
 }
 
 void CProductTiingoMarketNews::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 },// 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_strInquiringSymbol = "All";
+	m_inquiryString = m_strInquiryFunction;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 },// 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
 
-		const auto pvTiingoMarketNews = Parse(m_r.text);
-		if (!pvTiingoMarketNews->empty()) {
-			for (const auto& pMarketNews : *pvTiingoMarketNews) {
-				// do nothing
-			}
+	const auto pvTiingoMarketNews = Parse(m_r.text);
+	if (!pvTiingoMarketNews->empty()) {
+		for (const auto& pMarketNews : *pvTiingoMarketNews) {
+			// do nothing
 		}
 	}
 }
@@ -66,14 +64,6 @@ void CProductTiingoMarketNews::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductTiingoMarketNews::CreateMessage() {
-	m_strInquiringSymbol = "All";
-	m_inquiryString = m_strInquiryFunction;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
