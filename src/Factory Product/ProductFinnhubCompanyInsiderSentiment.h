@@ -1,8 +1,8 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
-#include"InsiderSentiment.h"
+#include "InsiderSentiment.h"
 
 using std::shared_ptr;
 using std::vector;
@@ -17,7 +17,7 @@ public:
 	void UpdateSystemStatus() override;
 	CInsiderSentimentsPtr Parse(const string& text);
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 };
 
 using CProductFinnhubCompanyInsiderSentimentPtr = shared_ptr<CProductFinnhubCompanyInsiderSentiment>;

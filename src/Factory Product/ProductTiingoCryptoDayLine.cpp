@@ -1,7 +1,7 @@
 #include "pch.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
 #include "ProductTiingoCryptoDayLine.h"
 
 #include "ContainerFinnhubCrypto.h"
@@ -9,38 +9,36 @@
 #include "SystemMessage.h"
 #include "FinnhubCrypto.h"
 #include "TiingoCrypto.h"
-#include"DayLine.h"
+#include "DayLine.h"
 #include "TiingoDataSource.h"
+#include "TimeConvert.h"
 
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using namespace std;
 
 CProductTiingoCryptoDayLine::CProductTiingoCryptoDayLine() {
-	m_strInquiryFunction = "https://api.tiingo.com/tiingo/crypto/price?";
+	m_strInquiryFunction = "https://api.tiingo.com/tiingo/crypto/price";
 }
 
 void CProductTiingoCryptoDayLine::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
-		);
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		const auto pCrypto = gl_pDataFinnhubCryptoSymbol->GetItem(m_index);
-		const CDayLinesPtr pvDayLine = Parse(m_r.text);
-		pCrypto->SetUpdateDayLine(false);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+	const auto pCrypto = gl_pDataFinnhubCryptoSymbol->GetItem(m_index);
+	const CDayLinesPtr pvDayLine = Parse(m_r.text);
 }
 
 void CProductTiingoCryptoDayLine::WebStatusCheck(cpr::Response& r) {
@@ -62,25 +60,23 @@ void CProductTiingoCryptoDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductTiingoCryptoDayLine::UpdateSystemStatus() {
+	const auto pCrypto = gl_pDataFinnhubCryptoSymbol->GetItem(m_index);
+	pCrypto->SetUpdateDayLine(false);
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 ///
 /// 即使是免费账户，tiingo日线也能够提供30年以上的数据，故而至少申请一次全部数据（自19800101开始）。
 ///	此后为了减少数据流量，可以只申请未下载的数据。
-///	Finnhub的免费日线只提供一年的。本系统最初的执行时间为2019年，即finnhub没有2018年以前的日线。
 ///
 ///////////////////////////////////////////////////////////////////////////////////////////
-shared_ptr<vector<string>> CProductTiingoCryptoDayLine::CreateMessage() {
+cpr::Parameters CProductTiingoCryptoDayLine::CreateParameters() {
 	const auto pCrypto = gl_pDataContainerTiingoCryptoSymbol->GetCrypto(GetIndex());
-	string strParam = pCrypto->m_strName + "&startDate=2010-01-02&resampleFreq=1day"; // 永远申请完整日线
-	pCrypto->SetUpdateDayLine(false);
-	m_strInquiringSymbol = pCrypto->GetSymbol();
-
-	m_inquiryString = m_strInquiryFunction + strParam;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{
+		{ "tickers", pCrypto->GetSymbol() },
+		{ "startDate", std::format("{:%F}", GetPrevDay(pCrypto->GetDayLineEndDate())) },
+		{ "resampleFreq", "1day" }
+	};
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ProductEastmoneyDayLine.h"
-#include"DayLine.h"
-#include"TimeConvert.h"
+#include "DayLine.h"
+#include "TimeConvert.h"
 
 using namespace testing;
 
@@ -27,7 +27,6 @@ namespace FireBirdTest {
 		void SetUp() override {
 			SCOPED_TRACE("");
 			GeneralCheck();
-			eastmoneyDayLine.SetInquiryNumber(1);
 		}
 
 		void TearDown() override {
@@ -41,7 +40,7 @@ namespace FireBirdTest {
 	};
 
 	TEST_F(CProductEastDayLineTest, TestInitialize) {
-		EXPECT_EQ(eastmoneyDayLine.GetInquiryFunction(), "");
+		EXPECT_STREQ(eastmoneyDayLine.GetInquiryFunction().c_str(), "https://push2his.eastmoney.com/api/qt/stock/kline/get");
 	}
 
 	TEST_F(CProductEastDayLineTest, TestParseEastmoneyDayLine) {

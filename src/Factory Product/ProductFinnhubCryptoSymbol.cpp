@@ -9,6 +9,7 @@
 
 #include "ContainerFinnhubCrypto.h"
 #include "ContainerFinnhubCryptoExchange.h"
+#include "ContainerStockExchange.h"
 #include "FinnhubCrypto.h"
 #include "FinnhubDataSource.h"
 #include "cpr/cpr.h"
@@ -16,35 +17,39 @@
 using std::make_shared;
 
 CProductFinnhubCryptoSymbol::CProductFinnhubCryptoSymbol() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/crypto/symbol?exchange=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/crypto/symbol";
 }
 void CProductFinnhubCryptoSymbol::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 600000 },       // 600s
-		               cpr::ConnectTimeout{ 600000 }, // 600s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 600000 },       // 600s
+	               cpr::ConnectTimeout{ 600000 }, // 600s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
 
-		const auto pvCryptoSymbol = Parse(m_r.text);
-		for (const auto& pSymbol : *pvCryptoSymbol) {
-			if (!gl_pDataFinnhubCryptoSymbol->IsSymbol(pSymbol->GetSymbol())) {
-				pSymbol->SetExchange(gl_pDataContainerFinnhubCryptoExchange->GetItem(m_index));
-				gl_pDataFinnhubCryptoSymbol->Add(pSymbol);
-			}
+	const auto pvCryptoSymbol = Parse(m_r.text);
+	for (const auto& pSymbol : *pvCryptoSymbol) {
+		if (!gl_pDataFinnhubCryptoSymbol->IsSymbol(pSymbol->GetSymbol())) {
+			pSymbol->SetExchange(gl_pDataContainerFinnhubCryptoExchange->GetItem(m_index));
+			gl_pDataFinnhubCryptoSymbol->Add(pSymbol);
 		}
 	}
 }
+
+cpr::Parameters CProductFinnhubCryptoSymbol::CreateParameters() {
+	m_strInquiringExchange = gl_pDataContainerFinnhubCryptoExchange->GetItem(m_index);
+	return cpr::Parameters{ { "exchange", m_strInquiringExchange } };
+}
+
 void CProductFinnhubCryptoSymbol::WebStatusCheck(cpr::Response& r) {
 	switch (r.status_code) {
 	case 0:
@@ -64,17 +69,6 @@ void CProductFinnhubCryptoSymbol::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductFinnhubCryptoSymbol::UpdateSystemStatus() {
-}
-
-shared_ptr<vector<string>> CProductFinnhubCryptoSymbol::CreateMessage() {
-	const string strParam = gl_pDataContainerFinnhubCryptoExchange->GetItem(m_index);
-
-	m_strInquiringExchange = strParam;
-	m_inquiryString = m_strInquiryFunction + strParam;
-
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 //

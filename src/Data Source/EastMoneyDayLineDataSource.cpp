@@ -10,7 +10,6 @@
 
 #include <random>
 
-#include "ChinaStockCodeConverter.h"
 #include "EastmoneyDayLineDataSource.h"
 #include "ProductEastmoneyDayLine.h"
 #include "SystemMessage.h"
@@ -19,7 +18,6 @@
 #include "ContainerChinaStock.h"
 #include "SystemConfiguration.h"
 #include "VirtualWebProduct.h"
-#include "TimeConvert.h"
 #include "ChinaStock.h"
 
 using std::make_shared;
@@ -83,11 +81,11 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 
 bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 	const auto lStockSetSize = gl_pDataContainerChinaStock->Size();
-
 	if (!IsInquiring() && IsUpdateDayLine()) {
+		size_t lCurrentUpdateDayLinePos;
 		CChinaStockPtr pStock;
 		bool fFound = false;
-		for (size_t lCurrentUpdateDayLinePos = lStockSetSize - 1; lCurrentUpdateDayLinePos > 0; lCurrentUpdateDayLinePos--) { // 倒查，
+		for (lCurrentUpdateDayLinePos = lStockSetSize - 1; lCurrentUpdateDayLinePos > 0; lCurrentUpdateDayLinePos--) { // 倒查，
 			pStock = gl_pDataContainerChinaStock->GetStock(lCurrentUpdateDayLinePos);
 			if (!pStock->IsUpdateDayLine()) { // 需要更新？
 				continue;
@@ -100,11 +98,12 @@ bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 			break;
 		}
 		if (fFound) {
-			const CVirtualWebProductPtr product = CreateProduct(pStock);
+			const auto product = make_shared<CProductEastmoneyDayLine>();
+			product->SetIndex(lCurrentUpdateDayLinePos);
+			product->SetInquiringSymbol(pStock->GetSymbol());
 			StoreInquiry(product);
 			SetDownLoadingStockCode(pStock->GetSymbol());
 			gl_systemMessage.SetStockCodeForInquiryDayLine(pStock->GetSymbol());
-			pStock->SetUpdateDayLine(false);
 			return true;
 		}
 		else {
@@ -114,41 +113,6 @@ bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 		}
 	}
 	return false;
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-/// 东方财富日线服务器申请信息的处理只能放在DataSource中处理，
-/// product中存储的是处理后的完整申请字符串。
-/// 东方财富日线的申请格式为：https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=market.stockCode&fields1=f1,f2,f3,f4,f5,f6
-///     &fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&end=20250101&lmt=number
-/// 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-CVirtualWebProductPtr CEastmoneyDayLineDataSource::CreateProduct(const CChinaStockPtr& pStock) const {
-	local_days lStartDate = GetPrevDay(pStock->GetDayLineEndDate()); // 东方财富日线没有提供昨收盘信息，故而多申请一天数据来更新昨收盘。
-	const local_days lCurrentDate = gl_pChinaMarket->GetMarketDate();
-	int differDays = (lCurrentDate - lStartDate).count();
-	const auto lStockIndex = gl_pDataContainerChinaStock->GetOffset(pStock);
-	const string strStockCode = XferStandardToEastmoney(pStock->GetSymbol());
-	shared_ptr<CProductEastmoneyDayLine> product = nullptr;
-	string sLength;
-	if (differDays < 400) {
-		sLength = std::format("{:d}", differDays);
-	}
-	else {
-		sLength = "20000";
-	}
-	string sEndDate = toFormattedDateString(lCurrentDate);
-	const string strTotalMessage = "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + strStockCode
-	+ "&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&end=" + sEndDate + "&lmt=" + sLength;
-	product = make_shared<CProductEastmoneyDayLine>();
-	product->SetInquiringSymbol(pStock->GetSymbol());
-	product->SetIndex(lStockIndex);
-	product->SetInquiryFunction(strTotalMessage);
-
-	dynamic_pointer_cast<CProductEastmoneyDayLine>(product)->SetInquiryNumber(1);
-
-	return product;
 }
 
 void CEastmoneyDayLineDataSource::CheckWebData(const string& text) {

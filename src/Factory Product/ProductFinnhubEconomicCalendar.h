@@ -1,7 +1,7 @@
 #pragma once
 
 #include "EconomicCalendar.h"
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CEconomicCalendar;
 
@@ -14,7 +14,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CEconomicCalendarsPtr Parse(const string& text);
 };
 

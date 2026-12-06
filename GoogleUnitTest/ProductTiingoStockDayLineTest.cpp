@@ -1,17 +1,17 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
 #include "ContainerTiingoStock.h"
-#include"GeneralCheck.h"
-#include"WorldMarket.h"
-#include"ProductTiingoStockDayLine.h"
+#include "GeneralCheck.h"
+#include "WorldMarket.h"
+#include "ProductTiingoStockDayLine.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 #include "TiingoStock.h"
-#include"TiingoCandleLine.h"
-#include"DayLine.h"
+#include "TiingoCandleLine.h"
+#include "DayLine.h"
 #include "TimeConvert.h"
 
 using namespace testing;
@@ -48,43 +48,6 @@ namespace FireBirdTest {
 	TEST_F(CProductTiingoStockDayLineTest, TestInitialize) {
 		EXPECT_EQ(stockPriceCandle.GetIndex(), 0);
 		EXPECT_EQ(stockPriceCandle.GetInquiryFunction(), "https://api.tiingo.com/tiingo/daily/");
-	}
-
-	TEST_F(CProductTiingoStockDayLineTest, TestGetTiingoDayLineInquiryParam) {
-		constexpr string_view strParam = "600601.SS/prices?&startDate=2018-01-01&endDate=2020-01-01";
-
-		EXPECT_TRUE(stockPriceCandle.GetDayLineInquiryParam("600601.SS", toLocalDays(20180101), toLocalDays(20200101)) == strParam);
-	}
-
-	TEST_F(CProductTiingoStockDayLineTest, TestGetTiingoDayLineInquiryParam2) {
-		constexpr string_view strParam = "600601.SS/prices?&startDate=1980-01-01&endDate=2020-01-01";
-
-		EXPECT_TRUE(stockPriceCandle.GetDayLineInquiryParam("600601.SS", toLocalDays(19800101), toLocalDays(20200101)) == strParam);
-	}
-
-	TEST_F(CProductTiingoStockDayLineTest, TestCreatMessage1) {
-		stockPriceCandle.SetIndex(0); // 测试数据库中，此股票代码为A
-		const auto pStock = gl_pDataContainerTiingoStock->GetStock(gl_pDataContainerTiingoStock->GetStock(0)->GetSymbol());
-		pStock->SetDayLineEndDate(chrono::local_days(chrono::days(0))); // 早于20180101
-		const string strMessage = stockPriceCandle.CreateMessage()->front();
-		const chrono::local_days lMarketDate = gl_pWorldMarket->GetMarketDate();
-		string sEndDate = std::format("{:%F}", lMarketDate);
-		const string sTest = "https://api.tiingo.com/tiingo/daily/A/prices?&startDate=1980-01-01&endDate=" + sEndDate;
-
-		EXPECT_TRUE(strMessage == sTest) << "使用之前的结束日期为申请数据的起始日期";
-	}
-
-	TEST_F(CProductTiingoStockDayLineTest, TestCreatMessage2) {
-		stockPriceCandle.SetIndex(0); // 测试数据库中，此股票代码为A
-		const auto pStock = gl_pDataContainerTiingoStock->GetStock(gl_pDataContainerTiingoStock->GetStock(0)->GetSymbol());
-		pStock->SetDayLineEndDate(gl_pWorldMarket->GetMarketDate() - chrono::days(5));
-		const string strMessage = stockPriceCandle.CreateMessage()->front();
-		const chrono::local_days lStartMarketDate = gl_pWorldMarket->GetMarketDate() - chrono::days(5 + needMoreDayLineData_); // 再减去10天
-		const chrono::local_days lMarketDate = gl_pWorldMarket->GetMarketDate();
-		string sStartDate = std::format("{:%F}", lStartMarketDate);
-		string sEndDate = std::format("{:%F}", lMarketDate);
-		string strTest = "https://api.tiingo.com/tiingo/daily/A/prices?&startDate=" + sStartDate + "&endDate=" + sEndDate;
-		EXPECT_TRUE(strMessage == strTest);
 	}
 
 	TEST_F(CProductTiingoStockDayLineTest, TestProcessWebData) {

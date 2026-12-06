@@ -2,6 +2,9 @@
 
 #include <random>
 
+#include "ChinaMarket.h"
+#include "ChinaStock.h"
+#include "ChinaStockCodeConverter.h"
 #include "ProductEastmoneyDayLine.h"
 #include "ContainerChinaStock.h"
 #include "DayLine.h"
@@ -14,6 +17,7 @@
 #include "cpr/cpr.h"
 
 #include "simdjson.h"
+#include "TimeConvert.h"
 
 using namespace simdjson;
 
@@ -67,40 +71,36 @@ static bool ParseEastmoneyKlineLine(const std::string& line, CDayLine& outDayLin
 }
 
 CProductEastmoneyDayLine::CProductEastmoneyDayLine() {
-	m_lCurrentStockPosition = 0;
-	m_iInquiryNumber = 0;
+	m_strInquiryFunction = "https://push2his.eastmoney.com/api/qt/stock/kline/get";
 }
 
 void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry;
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               CreateHeader(),
-		               cpr::Timeout{ 3000 },       // 3s
-		               cpr::ConnectTimeout{ 3000 }, // 3s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
-		);
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 3000 },       // 3s
+	               cpr::ConnectTimeout{ 3000 }, // 3s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-
-		auto pDayLineData = make_shared<CDayLineWebData>();
-		const string strSymbol = GetInquiringSymbol();
-		ABSL_DCHECK(gl_pDataContainerChinaStock->IsSymbol(strSymbol));
-
-		const shared_ptr<vector<CDayLine>> pvDayLine = Parse(m_r.text, strSymbol);
-		if (pvDayLine->empty()) return; // 如果没有日线，则不处理
-		std::ranges::sort(*pvDayLine, [](const CDayLine& pData1, const CDayLine& pData2) { return pData1.GetDate() < pData2.GetDate(); });
-		for (auto& dayLine : *pvDayLine) {
-			dayLine.SetStockSymbol(strSymbol);
-			pDayLineData->AppendDayLine(dayLine);
-		}
-		pDayLineData->SetStockCode(strSymbol);
-		gl_qDayLine.enqueue(pDayLineData);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+
+	auto pDayLineData = make_shared<CDayLineWebData>();
+	const string strSymbol = gl_pDataContainerChinaStock->GetStock(m_index)->GetSymbol();
+	ABSL_DCHECK(gl_pDataContainerChinaStock->IsSymbol(strSymbol));
+
+	const shared_ptr<vector<CDayLine>> pvDayLine = Parse(m_r.text, strSymbol);
+	if (pvDayLine->empty()) return; // 如果没有日线，则不处理
+	std::ranges::sort(*pvDayLine, [](const CDayLine& pData1, const CDayLine& pData2) { return pData1.GetDate() < pData2.GetDate(); });
+	for (auto& dayLine : *pvDayLine) {
+		dayLine.SetStockSymbol(strSymbol);
+		pDayLineData->AppendDayLine(dayLine);
+	}
+	pDayLineData->SetStockCode(strSymbol);
+	gl_qDayLine.enqueue(pDayLineData);
 }
 
 void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
@@ -118,6 +118,43 @@ void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductEastmoneyDayLine::UpdateSystemStatus() {
+	CChinaStockPtr pStock = gl_pDataContainerChinaStock->GetStock(GetIndex());
+	pStock->SetUpdateDayLine(false);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// 
+/// 东方财富日线的申请格式为：https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=market.stockCode&fields1=f1,f2,f3,f4,f5,f6
+///     &fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&&fqt=1&&lmt=number
+/// https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.688688&fields1=f1,f2,f3,f4,f5,f6
+/// &fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&end=20261206&lmt=20000
+/// 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// 
+cpr::Parameters CProductEastmoneyDayLine::CreateParameters() {
+	CChinaStockPtr pStock = gl_pDataContainerChinaStock->GetStock(GetIndex());
+	local_days lStartDate = GetPrevDay(pStock->GetDayLineEndDate()); // 东方财富日线没有提供昨收盘信息，故而多申请一天数据来更新昨收盘。
+	const local_days lCurrentDate = gl_pChinaMarket->GetMarketDate();
+	int differDays = (lCurrentDate - lStartDate).count();
+	const string strStockCode = XferStandardToEastmoney(pStock->GetSymbol());
+	string sLength;
+	if (differDays < 400) {
+		sLength = std::format("{:d}", differDays);
+	}
+	else {
+		sLength = "20000";
+	}
+	string sEndDate = toFormattedDateString(lCurrentDate);
+
+	return cpr::Parameters{
+		{ "secid", strStockCode },
+		{ "fields1", "f1,f2,f3,f4,f5,f6" },
+		{ "fields2", "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61" },
+		{ "klt", "101" },
+		{ "lqt", "1" },
+		{ "end", sEndDate },
+		{ "lmt", sLength }
+	};
 }
 
 shared_ptr<vector<string>> CProductEastmoneyDayLine::CreateMessage() {

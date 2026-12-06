@@ -9,6 +9,10 @@
 
 using namespace std;
 
+// 防止同时调用ConnectAndSendMessage()函数.ixWebSocket在调用start()函数时，会初始化MBedTLS库，而MBedTLS库在多线程环境下初始化时会出现问题，
+// 导致程序崩溃。故此处使用信号量来防止同时调用ConnectAndSendMessage()函数。
+static std::binary_semaphore s_semaphore{ 1 };
+
 CVirtualWebSocket::CVirtualWebSocket() {
 	m_iSubscriptionId = 0;
 	m_HeartbeatTime = 0;
@@ -47,10 +51,13 @@ void CVirtualWebSocket::TaskConnectAndSendMessage(const vector<string>& vSymbol)
 //
 // 联接并发送命令
 //
-// 
+// 防止同时调用ConnectAndSendMessage()函数.
+// ixWebSocket在调用start()函数时，会初始化MBedTLS库，而MBedTLS库在多线程环境下初始化时会出现问题，
+// 导致程序崩溃。故此处使用信号量来防止同时调用ConnectAndSendMessage()函数。
 // 
 /////////////////////////////////////////////////////////////////////////////////////////////
 void CVirtualWebSocket::ConnectAndSendMessage(const vector<string>& vSymbol) {
+	s_semaphore.acquire();
 	AppendSymbol(vSymbol);
 	Connect();
 	//ABSL_DCHECK(!IsOpen()); // Connect调用Connecting,是异步的。
@@ -58,6 +65,7 @@ void CVirtualWebSocket::ConnectAndSendMessage(const vector<string>& vSymbol) {
 		Sleep(1);
 	}
 	Send(m_vSymbol);
+	s_semaphore.release();
 }
 
 void CVirtualWebSocket::AppendSymbol(const vector<string>& vSymbol) {

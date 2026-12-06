@@ -18,32 +18,32 @@
 using std::make_shared;
 
 CProductFinnhubCompanyInsiderSentiment::CProductFinnhubCompanyInsiderSentiment() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/insider-sentiment?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/insider-sentiment";
 }
 void CProductFinnhubCompanyInsiderSentiment::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		CInsiderSentimentsPtr pvInsiderSentiment = Parse(m_r.text);
-		if (!pvInsiderSentiment->empty()) {
-			const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-			pStock->UpdateInsiderSentiment(pvInsiderSentiment);
-			pStock->SetUpdateInsiderSentimentDB(true);
-			pvInsiderSentiment = nullptr;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+	CInsiderSentimentsPtr pvInsiderSentiment = Parse(m_r.text);
+	if (!pvInsiderSentiment->empty()) {
+		const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+		pStock->UpdateInsiderSentiment(pvInsiderSentiment);
+		pStock->SetUpdateInsiderSentimentDB(true);
+		pvInsiderSentiment = nullptr;
 	}
 }
 
@@ -65,16 +65,15 @@ void CProductFinnhubCompanyInsiderSentiment::WebStatusCheck(cpr::Response& r) {
 	}
 }
 
-shared_ptr<vector<string>> CProductFinnhubCompanyInsiderSentiment::CreateMessage() {
+cpr::Parameters CProductFinnhubCompanyInsiderSentiment::CreateParameters() {
 	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-
 	const string sCurrentDate = ConvertDateToTimeStamp(gl_pWorldMarket->GetMarketDate());
-	m_inquiryString = m_strInquiryFunction + pStock->GetSymbol() + "&from=1980-01-01&to=" + sCurrentDate;
-	m_strInquiringExchange = pStock->GetExchange();
 
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{
+		{ "symbol", pStock->GetSymbol() },
+		{ "from", "1980-01-01" },
+		{ "to", sCurrentDate }
+	};
 }
 
 void CProductFinnhubCompanyInsiderSentiment::UpdateSystemStatus() {

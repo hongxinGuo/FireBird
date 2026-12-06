@@ -13,33 +13,39 @@
 #include "cpr/cpr.h"
 
 CProductFinnhubCompanyProfile::CProductFinnhubCompanyProfile() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/profile?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/profile";
 }
 
 void CProductFinnhubCompanyProfile::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		pStock->SetUpdateCompanyProfile(false);
-		const bool fSucceed = Parse(m_r.text, pStock);
-		if (fSucceed || IsVoidJson(m_r.text) || IsNoRightToAccess()) {
-			pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
-			pStock->SetUpdateProfileDB(true);
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+
+	pStock->SetUpdateCompanyProfile(false);
+	const bool fSucceed = Parse(m_r.text, pStock);
+	if (fSucceed || IsVoidJson(m_r.text) || IsNoRightToAccess()) {
+		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
+		pStock->SetUpdateProfileDB(true);
+	}
+}
+
+cpr::Parameters CProductFinnhubCompanyProfile::CreateParameters() {
+	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	return cpr::Parameters{
+		{ "symbol", pStock->GetSymbol() }
+	};
 }
 
 void CProductFinnhubCompanyProfile::WebStatusCheck(cpr::Response& r) {
@@ -59,16 +65,6 @@ void CProductFinnhubCompanyProfile::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductFinnhubCompanyProfile::UpdateSystemStatus() {
-}
-
-shared_ptr<vector<string>> CProductFinnhubCompanyProfile::CreateMessage() {
-	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-
-	m_strInquiringExchange = pStock->GetExchange();
-	m_inquiryString = m_strInquiryFunction + pStock->GetSymbol();
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 /// <summary>

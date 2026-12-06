@@ -17,37 +17,36 @@
 using namespace std;
 
 CProductFinnhubCompanyInsiderTransaction::CProductFinnhubCompanyInsiderTransaction() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/insider-transactions?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/insider-transactions";
 }
 
 void CProductFinnhubCompanyInsiderTransaction::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
 
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		CInsiderTransactionsPtr pvInsiderTransaction = Parse(m_r.text);
-		pStock->SetInsiderTransactionUpdateDate(gl_pWorldMarket->GetMarketDate());
-		pStock->SetUpdateInsiderTransaction(false);
-		pStock->SetUpdateProfileDB(true);
-		if (!pvInsiderTransaction->empty()) {
-			pStock->UpdateInsiderTransaction(pvInsiderTransaction);
-			pStock->SetUpdateInsiderTransactionDB(true);
-			pvInsiderTransaction = nullptr;
-		}
+	CInsiderTransactionsPtr pvInsiderTransaction = Parse(m_r.text);
+	pStock->SetInsiderTransactionUpdateDate(gl_pWorldMarket->GetMarketDate());
+	pStock->SetUpdateInsiderTransaction(false);
+	pStock->SetUpdateProfileDB(true);
+	if (!pvInsiderTransaction->empty()) {
+		pStock->UpdateInsiderTransaction(pvInsiderTransaction);
+		pStock->SetUpdateInsiderTransactionDB(true);
+		pvInsiderTransaction = nullptr;
 	}
 }
 
@@ -69,14 +68,15 @@ void CProductFinnhubCompanyInsiderTransaction::WebStatusCheck(cpr::Response& r) 
 	}
 }
 
-shared_ptr<vector<string>> CProductFinnhubCompanyInsiderTransaction::CreateMessage() {
-	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+cpr::Parameters CProductFinnhubCompanyInsiderTransaction::CreateParameters() {
+	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	const string sCurrentDate = ConvertDateToTimeStamp(gl_pWorldMarket->GetMarketDate());
 
-	m_strInquiringExchange = pStock->GetExchange();
-	m_inquiryString = m_strInquiryFunction + pStock->GetFinnhubInsiderTransactionInquiryParam(GetUTCTime());
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{
+		{ "symbol", pStock->GetSymbol() },
+		{ "from", "1980-01-01" },
+		{ "to", sCurrentDate }
+	};
 }
 
 void CProductFinnhubCompanyInsiderTransaction::UpdateSystemStatus() {

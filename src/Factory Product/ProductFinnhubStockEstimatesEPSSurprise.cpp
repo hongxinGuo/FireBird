@@ -1,51 +1,53 @@
 #include "pch.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 #include "ProductFinnhubStockEstimatesEPSSurprise.h"
-#include"EPSSurprise.h"
+#include "EPSSurprise.h"
 
 #include "ContainerFinnhubStock.h"
 #include "FinnhubDataSource.h"
 #include "SystemMessage.h"
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using std::make_shared;
 using std::istringstream;
 
 CProductFinnhubStockEstimatesEPSSurprise::CProductFinnhubStockEstimatesEPSSurprise() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/earnings?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/earnings";
 }
 
 void CProductFinnhubStockEstimatesEPSSurprise::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
-		);
+	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		const auto pvEPSSurprise = Parse(m_r.text);
-		if (!pvEPSSurprise->empty()) { pStock->UpdateEPSSurprise(pvEPSSurprise); }
-		else {
-			pStock->SetLastEPSSurpriseUpdateDate(local_days(days(0))); // 将日期设置为更早。
-			pStock->SetUpdateProfileDB(true);
-		}
-		pStock->SetUpdateEPSSurprise(false);
-		pStock->m_fUpdateEPSSurpriseDB = true;
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
+
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+	const auto pvEPSSurprise = Parse(m_r.text);
+	if (!pvEPSSurprise->empty()) {
+		pStock->UpdateEPSSurprise(pvEPSSurprise);
+	}
+	else {
+		pStock->SetLastEPSSurpriseUpdateDate(local_days(days(0))); // 将日期设置为更早。
+		pStock->SetUpdateProfileDB(true);
+	}
+	pStock->SetUpdateEPSSurprise(false);
+	pStock->m_fUpdateEPSSurpriseDB = true;
 }
 
 void CProductFinnhubStockEstimatesEPSSurprise::WebStatusCheck(cpr::Response& r) {
@@ -67,15 +69,9 @@ void CProductFinnhubStockEstimatesEPSSurprise::WebStatusCheck(cpr::Response& r) 
 void CProductFinnhubStockEstimatesEPSSurprise::UpdateSystemStatus() {
 }
 
-shared_ptr<vector<string>> CProductFinnhubStockEstimatesEPSSurprise::CreateMessage() {
+cpr::Parameters CProductFinnhubStockEstimatesEPSSurprise::CreateParameters() {
 	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-	const auto strParam = pStock->GetSymbol();
-
-	m_strInquiringExchange = pStock->GetExchange();
-	m_inquiryString = m_strInquiryFunction + strParam;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{ { "symbol", pStock->GetSymbol() } };
 }
 
 CEPSSurprisesPtr CProductFinnhubStockEstimatesEPSSurprise::Parse(const string& text) {

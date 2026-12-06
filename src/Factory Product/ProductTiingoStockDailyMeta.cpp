@@ -1,7 +1,6 @@
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///
 /// Tiingo市场新闻。
-///	Note 此信息为premium，使用此信息来判断Tiingo账户类型（免费还是付费）
 ///
 ///
 ///
@@ -30,44 +29,43 @@ CProductTiingoStockDailyMeta::CProductTiingoStockDailyMeta() {
 }
 
 void CProductTiingoStockDailyMeta::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
+	m_strInquiringSymbol = pStock->GetSymbol();
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
+	m_inquiryString = m_strInquiryFunction + m_strInquiringSymbol;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		const auto pTiingoStockDailyMeta = Parse(m_r.text);
-		if (pTiingoStockDailyMeta == nullptr) {
-			auto pStock = gl_pDataContainerTiingoStock->GetStock(m_index);
-			pStock->SetUpdateStockDailyMeta(false);
-			return;
-		}
-		auto pStock = gl_pDataContainerTiingoStock->GetStock(m_index);
-		if (gl_pDataContainerTiingoStock->IsSymbol(pTiingoStockDailyMeta->m_strCode)) {
-			auto pStock2 = gl_pDataContainerTiingoStock->GetStock(pTiingoStockDailyMeta->m_strCode);
-			auto str = pStock->GetSymbol();
-			if (str == pStock2->GetSymbol()) {
-				pStock->UpdateDailyMeta(pTiingoStockDailyMeta); // 目前只更新HistoryDayLineBeginDate和HistoryDayLineEndDate。
-				pStock->SetUpdateStockDailyMetaDate(gl_pWorldMarket->GetCurrentTradeDate());
-				pStock->SetUpdateProfileDB(true);
-			}
-			else {
-				string str2 = "Tiingo stock daily meta not match: ";
-				str2 += pStock->GetSymbol() + "  " + pStock2->GetSymbol();
-				gl_systemMessage.PushInnerSystemInformationMessage(str2);
-				gl_errorLogger->warn("{}", str2);
-			}
-		}
-		pStock->SetUpdateStockDailyMeta(false);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
 	}
+
+	const auto pTiingoStockDailyMeta = Parse(m_r.text);
+	if (pTiingoStockDailyMeta == nullptr) {
+		pStock->SetUpdateStockDailyMeta(false);
+		return;
+	}
+	if (gl_pDataContainerTiingoStock->IsSymbol(pTiingoStockDailyMeta->m_strCode)) {
+		auto pStock2 = gl_pDataContainerTiingoStock->GetStock(pTiingoStockDailyMeta->m_strCode);
+		auto str = pStock->GetSymbol();
+		if (str == pStock2->GetSymbol()) {
+			pStock->UpdateDailyMeta(pTiingoStockDailyMeta); // 目前只更新HistoryDayLineBeginDate和HistoryDayLineEndDate。
+			pStock->SetUpdateStockDailyMetaDate(gl_pWorldMarket->GetCurrentTradeDate());
+			pStock->SetUpdateProfileDB(true);
+		}
+		else {
+			string str2 = "Tiingo stock daily meta not match: ";
+			str2 += pStock->GetSymbol() + "  " + pStock2->GetSymbol();
+			gl_systemMessage.PushInnerSystemInformationMessage(str2);
+			gl_errorLogger->warn("{}", str2);
+		}
+	}
+	pStock->SetUpdateStockDailyMeta(false);
 }
 
 void CProductTiingoStockDailyMeta::WebStatusCheck(cpr::Response& r) {
@@ -85,16 +83,6 @@ void CProductTiingoStockDailyMeta::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductTiingoStockDailyMeta::UpdateSystemStatus() {
-}
-
-shared_ptr<vector<string>> CProductTiingoStockDailyMeta::CreateMessage() {
-	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
-	m_strInquiringSymbol = pStock->GetSymbol();
-
-	m_inquiryString = m_strInquiryFunction + m_strInquiringSymbol + "?";
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

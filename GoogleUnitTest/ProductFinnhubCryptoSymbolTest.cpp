@@ -1,14 +1,14 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
 #include "ContainerFinnhubCryptoExchange.h"
-#include"GeneralCheck.h"
-#include"ProductFinnhubCryptoSymbol.h"
+#include "GeneralCheck.h"
+#include "ProductFinnhubCryptoSymbol.h"
 #include "SystemMessage.h"
 #include "WorldMarket.h"
 #include "FinnhubCrypto.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -42,12 +42,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCryptoSymbolProductTest, TestInitialize) {
 		EXPECT_EQ(cryptoSymbolProduct.GetIndex(), 0);
-		EXPECT_EQ(cryptoSymbolProduct.GetInquiryFunction(), "https://finnhub.io/api/v1/crypto/symbol?exchange=");
-	}
-
-	TEST_F(CFinnhubCryptoSymbolProductTest, TestCreatMessage) {
-		cryptoSymbolProduct.SetIndex(1);
-		EXPECT_EQ(cryptoSymbolProduct.CreateMessage()->front(), (cryptoSymbolProduct.GetInquiryFunction() + gl_pDataContainerFinnhubCryptoExchange->GetItem(1)));
+		EXPECT_EQ(cryptoSymbolProduct.GetInquiryFunction(), "https://finnhub.io/api/v1/crypto/symbol");
 	}
 
 	TEST_F(CFinnhubCryptoSymbolProductTest, TestProcessWebData) {

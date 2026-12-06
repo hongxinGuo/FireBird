@@ -4,9 +4,6 @@
 
 #include "VirtualDataSource.h"
 
-class CVirtualWebProduct;
-class CChinaStock;
-
 class CEastmoneyDayLineDataSource : public CVirtualDataSource {
 public:
 	CEastmoneyDayLineDataSource();
@@ -23,7 +20,6 @@ public:
 	void CheckWebData(const string& text) override;
 
 	bool GenerateDayLine();
-	shared_ptr<CVirtualWebProduct> CreateProduct(const shared_ptr<CChinaStock>& pStock) const;
 
 	bool IsUpdateDayLine() const noexcept { return m_fUpdateDayLine; }
 	void SetUpdateDayLine(bool fFlag) noexcept { m_fUpdateDayLine = fFlag; }

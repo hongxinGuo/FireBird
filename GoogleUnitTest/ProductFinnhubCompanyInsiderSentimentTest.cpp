@@ -1,17 +1,17 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
-#include"WorldMarket.h"
+#include "GeneralCheck.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
-#include"FinnhubStock.h"
-#include"InsiderSentiment.h"
-#include"TimeConvert.h"
+#include "FinnhubStock.h"
+#include "InsiderSentiment.h"
+#include "TimeConvert.h"
 
-#include"ProductFinnhubCompanyInsiderSentiment.h"
+#include "ProductFinnhubCompanyInsiderSentiment.h"
 #include "SystemMessage.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -45,20 +45,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCompanyInsiderSentimentTest, TestInitialize) {
 		EXPECT_EQ(companyInsiderSentiment.GetIndex(), 0);
-		EXPECT_EQ(companyInsiderSentiment.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/insider-sentiment?symbol=");
-	}
-
-	TEST_F(CFinnhubCompanyInsiderSentimentTest, TestCreatMessage) {
-		const local_days lCurrentDate = gl_pWorldMarket->GetMarketDate();
-		string sCurrentDate = std::format("{:%F}", lCurrentDate);
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderSentiment(true);
-		companyInsiderSentiment.SetIndex(1);
-		EXPECT_EQ(companyInsiderSentiment.CreateMessage()->front(),
-		          (companyInsiderSentiment.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol() + "&from=1980-01-01&to=" + sCurrentDate));
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdateInsiderSentiment()) << "接收到的数处理后方设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderSentiment(true);
+		EXPECT_EQ(companyInsiderSentiment.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/insider-sentiment");
 	}
 
 	namespace {

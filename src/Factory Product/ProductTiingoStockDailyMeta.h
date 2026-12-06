@@ -19,7 +19,6 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CTiingoStockDailyMetaPtr Parse(const string& text);
 };
 

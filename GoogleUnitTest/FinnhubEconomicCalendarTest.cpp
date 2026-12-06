@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"GeneralCheck.h"
-#include"FinnhubDataSource.h"
+#include "GeneralCheck.h"
+#include "FinnhubDataSource.h"
 
-#include"ProductFinnhubEconomicCalendar.h"
+#include "ProductFinnhubEconomicCalendar.h"
 #include "SystemConfiguration.h"
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -43,12 +43,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubEconomicCalendarTest, TestInitialize) {
 		EXPECT_EQ(economicCalendar.GetIndex(), 0);
-		EXPECT_TRUE(economicCalendar.GetInquiryFunction()== "https://finnhub.io/api/v1/calendar/economic?");
-	}
-
-	TEST_F(CFinnhubEconomicCalendarTest, TestCreatMessage) {
-		economicCalendar.SetIndex(1);
-		EXPECT_TRUE(economicCalendar.CreateMessage()->front() == economicCalendar.GetInquiryFunction());
+		EXPECT_TRUE(economicCalendar.GetInquiryFunction()== "https://finnhub.io/api/v1/calendar/economic");
 	}
 
 	TEST_F(CFinnhubEconomicCalendarTest, TestProcessWebData) {

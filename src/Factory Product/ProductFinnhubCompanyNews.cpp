@@ -17,41 +17,40 @@
 using std::make_shared;
 
 CProductFinnhubCompanyNews::CProductFinnhubCompanyNews() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/company-news?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/company-news";
 }
 
 void CProductFinnhubCompanyNews::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Ssl(cpr::ssl::TLSv1_2{}),
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Ssl(cpr::ssl::TLSv1_2{}),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+
+	auto pvFinnhubCompanyNews = Parse(m_r.text);
+
+	if (!pvFinnhubCompanyNews->empty()) {
+		// 因为接收到的股票代码是本土代码，可能与pStock中的不同（外国的ADR)，所以需要更新股票代码.
+		// 例如申请BVDRF的金融数据，回复的股票代码为MBWS.PA
+		for (auto& finnhubCompanyNews : *pvFinnhubCompanyNews) {
+			finnhubCompanyNews.m_strCompanySymbol = pStock->GetSymbol();
 		}
-
-		auto pvFinnhubCompanyNews = Parse(m_r.text);
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-
-		if (!pvFinnhubCompanyNews->empty()) {
-			// 因为接收到的股票代码是本土代码，可能与pStock中的不同（外国的ADR)，所以需要更新股票代码.
-			// 例如申请BVDRF的金融数据，回复的股票代码为MBWS.PA
-			for (auto& finnhubCompanyNews : *pvFinnhubCompanyNews) {
-				finnhubCompanyNews.m_strCompanySymbol = pStock->GetSymbol();
-			}
-			pStock->UpdateCompanyNews(pvFinnhubCompanyNews);
-			pStock->SetUpdateCompanyNewsDB(true);
-			pvFinnhubCompanyNews = nullptr;
-		}
+		pStock->UpdateCompanyNews(pvFinnhubCompanyNews);
+		pStock->SetUpdateCompanyNewsDB(true);
+		pvFinnhubCompanyNews = nullptr;
 	}
 }
 
@@ -88,23 +87,20 @@ void CProductFinnhubCompanyNews::UpdateSystemStatus() {
 //
 //
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-shared_ptr<vector<string>> CProductFinnhubCompanyNews::CreateMessage() {
-	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-	string strMessage = m_strInquiryFunction + pStock->GetSymbol();
+cpr::Parameters CProductFinnhubCompanyNews::CreateParameters() {
+	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	const string sCurrentDate = ConvertDateToTimeStamp(gl_pWorldMarket->GetMarketDate());
+
 	auto limitTime = GetPrevDay(gl_pWorldMarket->GetMarketDate(), 360); // 最近一年内
 	auto limitTime2 = limitTime > pStock->GetCompanyNewsUpdateDate() ? limitTime : pStock->GetCompanyNewsUpdateDate();
-	string sTemp = ConvertDateToTimeStamp(limitTime2);
-	strMessage += "&from=";
-	strMessage += sTemp;
-	sTemp = ConvertDateToTimeStamp(gl_pWorldMarket->GetMarketDate());
-	strMessage += "&to=";
-	strMessage += sTemp;
+	string sFrom = ConvertDateToTimeStamp(limitTime2);
+	string sTo = ConvertDateToTimeStamp(gl_pWorldMarket->GetMarketDate());
 
-	m_inquiryString = strMessage;
-	m_strInquiringExchange = pStock->GetExchange();
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{
+		{ "symbol", pStock->GetSymbol() },
+		{ "from", sFrom },
+		{ "to", sTo }
+	};
 }
 
 /// <summary>

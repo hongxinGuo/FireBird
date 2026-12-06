@@ -64,9 +64,18 @@ public:
 	virtual void WebStatusCheck(cpr::Response& r); // cpr新接口的网络状态检查
 	virtual void UpdateSystemStatus() {} // default do nothing
 
-	virtual cpr::Header CreateHeader() { return cpr::Header{}; }
-	virtual cpr::Parameters CreateParameters() { return cpr::Parameters{}; }
-	virtual shared_ptr<vector<string>> CreateMessage() { return make_shared<vector<string>>(vector<string>{ "" }); }
+	virtual cpr::Header CreateHeader() {
+		ABSL_DCHECK(false); // 不允许使用默认的CreateHeader()函数，必须在派生类中实现之。
+		return cpr::Header{};
+	}
+	virtual cpr::Parameters CreateParameters() {
+		ABSL_DCHECK(false); // 不允许使用默认的CreateParameters()函数，必须在派生类中实现之。
+		return cpr::Parameters{};
+	}
+	virtual shared_ptr<vector<string>> CreateMessage() {
+		ABSL_DCHECK(false); // 不允许使用默认的CreateMessage()函数，必须在派生类中实现之。
+		return make_shared<vector<string>>(vector<string>{ "" });
+	}
 
 	virtual void AddInaccessibleSymbol() {} // 检查是否允许申请此类数据（当使用免费账户时，数据源会限制使用其某些功能）
 

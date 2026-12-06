@@ -17,55 +17,50 @@
 
 using namespace std;
 
-string CProductTiingoStockDayLine::GetDayLineInquiryParam(const string& strSymbol, chrono::local_days lStartDate, chrono::local_days lCurrentDate) {
-	string sParam = std::format("{}/prices?&startDate={:%F}&endDate={:%F}", strSymbol, lStartDate, lCurrentDate); // Note: 总是多申请一天的日线数据
-	return sParam;
-}
-
 CProductTiingoStockDayLine::CProductTiingoStockDayLine() {
 	m_strInquiryFunction = "https://api.tiingo.com/tiingo/daily/";
 }
 
 void CProductTiingoStockDayLine::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
+	m_strInquiringSymbol = std::format("{}", pStock->GetSymbol());
+	m_inquiryString = m_strInquiryFunction + m_strInquiringSymbol + "/prices";
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
 
-		const auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(m_index);
-		auto pvDayLine = Parse(m_r.text);
-		if (!pvDayLine->empty()) {
-			long lastClose = 0;
-			for (auto& dayLine : *pvDayLine) {// 使用前日收盘数据作为昨收
-				dayLine.SetExchange(pTiingoStock->GetExchange());
-				dayLine.SetStockSymbol(pTiingoStock->GetSymbol());
-				dayLine.SetLastClose(lastClose);
-				lastClose = dayLine.GetClose();
-			}
-			if ((pvDayLine->size() > 1) && pTiingoStock->GetDayLineEndDate() != chrono::local_days{ 1980y / 01 / 01 }) {
-				pvDayLine->erase(pvDayLine->begin()); // 删除重复日线数据
-			}
-			pTiingoStock->UpdateDayLine(pvDayLine);
-			pTiingoStock->SetUpdateDayLineDB(true);
-			pvDayLine = nullptr;
+	auto pvDayLine = Parse(m_r.text);
+	if (!pvDayLine->empty()) {
+		long lastClose = 0;
+		for (auto& dayLine : *pvDayLine) {// 使用前日收盘数据作为昨收
+			dayLine.SetExchange(pStock->GetExchange());
+			dayLine.SetStockSymbol(pStock->GetSymbol());
+			dayLine.SetLastClose(lastClose);
+			lastClose = dayLine.GetClose();
 		}
-		// 清除tiingo stock的日线更新标识
-		pTiingoStock->SetUpdateDayLine(false);
-		pTiingoStock->SetUpdateProfileDB(true);
-		if (gl_pDataContainerTiingoNewSymbol->IsSymbol(pTiingoStock->GetSymbol())) { // 新股票？
-			gl_pDataContainerTiingoNewSymbol->Delete(pTiingoStock); // 下载完日线数据后，就从Tiingo新代码容器中删除之。
+		if ((pvDayLine->size() > 1) && pStock->GetDayLineEndDate() != chrono::local_days{ 1980y / 01 / 01 }) {
+			pvDayLine->erase(pvDayLine->begin()); // 删除重复日线数据
 		}
+		pStock->UpdateDayLine(pvDayLine);
+		pStock->SetUpdateDayLineDB(true);
+		pvDayLine = nullptr;
+	}
+	// 清除tiingo stock的日线更新标识
+	pStock->SetUpdateDayLine(false);
+	pStock->SetUpdateProfileDB(true);
+	if (gl_pDataContainerTiingoNewSymbol->IsSymbol(pStock->GetSymbol())) { // 新股票？
+		gl_pDataContainerTiingoNewSymbol->Delete(pStock); // 下载完日线数据后，就从Tiingo新代码容器中删除之。
 	}
 }
 
@@ -88,22 +83,15 @@ void CProductTiingoStockDayLine::WebStatusCheck(cpr::Response& r) {
 void CProductTiingoStockDayLine::UpdateSystemStatus() {
 }
 
-///////////////////////////////////////////////////////////////////////////////////////////
-///
-/// 即使是免费账户，tiingo日线也能够提供30年以上的数据，故而申请全部数据。
-///
-///////////////////////////////////////////////////////////////////////////////////////////
-shared_ptr<vector<string>> CProductTiingoStockDayLine::CreateMessage() {
+cpr::Parameters CProductTiingoStockDayLine::CreateParameters() {
 	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
 	chrono::local_days lStartDate{ 1980y / 01 / 01 };
 	if (pStock->GetDayLineEndDate() > toLocalDays(19800101)) lStartDate = pStock->GetDayLineEndDate() - chrono::days(needMoreDayLineData_);
-	string strParam = GetDayLineInquiryParam(pStock->GetSymbol(), lStartDate, gl_pWorldMarket->GetMarketDate()); // 如果日线从未申请过时，申请完整日线。
-	m_strInquiringSymbol = pStock->GetSymbol();
 
-	m_inquiryString = m_strInquiryFunction + strParam;
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+	return cpr::Parameters{
+		{ "startDate", std::format("{:%F}", lStartDate) },
+		{ "endDate", std::format("{:%F}", gl_pWorldMarket->GetMarketDate()) }
+	};
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
-#include"TimeConvert.h"
+#include "WorldMarket.h"
+#include "TimeConvert.h"
 #include "ContainerFinnhubStock.h"
-#include"ProductFinnhubCompanyInsiderTransaction.h"
+#include "ProductFinnhubCompanyInsiderTransaction.h"
 #include "SystemMessage.h"
-#include"TestWebData.h"
-#include"FinnhubStock.h"
-#include"InsiderTransaction.h"
+#include "TestWebData.h"
+#include "FinnhubStock.h"
+#include "InsiderTransaction.h"
 
 using namespace testing;
 using namespace std;
@@ -45,27 +45,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCompanyInsiderTransactionTest, TestInitialize) {
 		EXPECT_EQ(companyInsiderTransaction.GetIndex(), 0);
-		EXPECT_EQ(companyInsiderTransaction.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/insider-transactions?symbol=");
-	}
-
-	TEST_F(CFinnhubCompanyInsiderTransactionTest, TestCreatMessage1) {
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderTransaction(true);
-		companyInsiderTransaction.SetIndex(1);
-		EXPECT_EQ(companyInsiderTransaction.CreateMessage()->front(), (companyInsiderTransaction.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol() + "&from=19800101")) << "默认情况下日期为19800101";
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdateInsiderTransaction()) << "接收到的数据处理后方设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderTransaction(true);
-	}
-
-	TEST_F(CFinnhubCompanyInsiderTransactionTest, TestCreatMessage2) {
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderTransaction(true);
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetInsiderTransactionUpdateDate(toLocalDays(20200101));
-		companyInsiderTransaction.SetIndex(1);
-		EXPECT_TRUE(companyInsiderTransaction.CreateMessage()->front() == companyInsiderTransaction.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol() + "&from=20200101");
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdateInsiderTransaction()) << "接收到的数据处理后方设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateInsiderTransaction(true);
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetInsiderTransactionUpdateDate(toLocalDays(19800101));
+		EXPECT_EQ(companyInsiderTransaction.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/insider-transactions");
 	}
 
 	TEST_F(CFinnhubCompanyInsiderTransactionTest, TestUpdateSystemStatus) {

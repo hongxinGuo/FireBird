@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
-#include"TimeConvert.h"
+#include "WorldMarket.h"
+#include "TimeConvert.h"
 #include "ContainerFinnhubStock.h"
-#include"FinnhubStock.h"
-#include"ProductFinnhubStockEstimatesEPSSurprise.h"
+#include "FinnhubStock.h"
+#include "ProductFinnhubStockEstimatesEPSSurprise.h"
 #include "SystemMessage.h"
-#include"EPSSurprise.h"
-#include"TestWebData.h"
+#include "EPSSurprise.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -46,12 +46,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubStockEstimatesEPSSurpriseTest, TestInitialize) {
 		EXPECT_EQ(stockEstimatesEPSSurprise.GetIndex(), 0);
-		EXPECT_EQ(stockEstimatesEPSSurprise.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/earnings?symbol=");
-	}
-
-	TEST_F(CFinnhubStockEstimatesEPSSurpriseTest, TestCreatMessage) {
-		stockEstimatesEPSSurprise.SetIndex(1);
-		EXPECT_TRUE(stockEstimatesEPSSurprise.CreateMessage()->front() == stockEstimatesEPSSurprise.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol());
+		EXPECT_EQ(stockEstimatesEPSSurprise.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/earnings");
 	}
 
 	TEST_F(CFinnhubStockEstimatesEPSSurpriseTest, TestProcessWebData) {

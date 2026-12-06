@@ -32,6 +32,7 @@ void CProductTiingoMarketNews::InquireData(std::stop_token st) {
 	m_strInquiringSymbol = "All";
 	m_inquiryString = m_strInquiryFunction;
 	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+		CreateHeader(),
 	               cpr::Timeout{ 60000 },       // 60s
 	               cpr::ConnectTimeout{ 60000 },// 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {

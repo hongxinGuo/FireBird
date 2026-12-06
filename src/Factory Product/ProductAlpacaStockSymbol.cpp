@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////
 ///
-/// Alpaca股票日线申请接受处理
+/// Alpaca股票代码申请接受处理
 ///
 /// 当网络
 ///
@@ -62,8 +62,8 @@ void CProductAlpacaStockSymbol::InquireData(std::stop_token st) {
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
 	               CreateParameters(),
-	               cpr::Timeout{ 60000 },       // 600s
-	               cpr::ConnectTimeout{ 60000 }, // 600s
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pAlpacaDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 		               return !st.stop_requested();

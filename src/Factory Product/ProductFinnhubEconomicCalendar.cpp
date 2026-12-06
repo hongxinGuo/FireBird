@@ -23,34 +23,32 @@
 using std::make_shared;
 
 CProductFinnhubEconomicCalendar::CProductFinnhubEconomicCalendar() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/calendar/economic?";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/calendar/economic";
 }
 
 void CProductFinnhubEconomicCalendar::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
 
-		const auto pvEconomicCalendar = Parse(m_r.text);
-		if (pvEconomicCalendar->empty()) {
-			m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
-		}
-		else {
-			gl_pDataContainerFinnhubEconomicCalendar->Update(*pvEconomicCalendar);
-		}
+	const auto pvEconomicCalendar = Parse(m_r.text);
+	if (pvEconomicCalendar->empty()) {
+		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
+	}
+	else {
+		gl_pDataContainerFinnhubEconomicCalendar->Update(*pvEconomicCalendar);
 	}
 }
 
@@ -68,15 +66,6 @@ void CProductFinnhubEconomicCalendar::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubEconomicCalendar::CreateMessage() {
-	m_inquiryString = m_strInquiryFunction;
-	ABSL_DCHECK(m_strInquiringExchange == "ALL");
-	m_strInquiringExchange = "ALL"; // 申请无需交易所代码的数据时，将交易所代码设置为虚拟的ALL。
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 CEconomicCalendarsPtr CProductFinnhubEconomicCalendar::Parse(const string& text) {

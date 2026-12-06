@@ -1,18 +1,18 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"TimeConvert.h"
-#include"WorldMarket.h"
+#include "TimeConvert.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 
-#include"ProductFinnhubCompanyNews.h"
+#include "ProductFinnhubCompanyNews.h"
 #include "SystemMessage.h"
 
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 using namespace std;
@@ -47,28 +47,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCompanyNewsTest, TestInitialize) {
 		EXPECT_EQ(companyNews.GetIndex(), 0);
-		EXPECT_EQ(companyNews.GetInquiryFunction(), "https://finnhub.io/api/v1/company-news?symbol=");
-	}
-
-	TEST_F(CFinnhubCompanyNewsTest, TestCreatMessage) {
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateCompanyNews(true);
-		companyNews.SetIndex(1);
-		const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(1);
-		string strMessage = companyNews.GetInquiryFunction() + pStock->GetSymbol();
-		chrono::local_days iMarketData360 = GetPrevDay(gl_pWorldMarket->GetMarketDate(), 360);
-		const chrono::local_days iUpdateDate = pStock->GetCompanyNewsUpdateDate() > iMarketData360 ? pStock->GetCompanyNewsUpdateDate() : iMarketData360;
-		string sTemp = std::format("{:%F}", iUpdateDate);
-		strMessage += "&from=";
-		strMessage += sTemp;
-		const chrono::local_days iMarketDate = gl_pWorldMarket->GetMarketDate();
-		sTemp = std::format("{:%F}", iMarketDate);
-		strMessage += "&to=";
-		strMessage += sTemp;
-
-		EXPECT_EQ(companyNews.CreateMessage()->front(), strMessage);
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdateCompanyNews()) << "处理接收到的数据后才设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdateCompanyNews(true);
+		EXPECT_EQ(companyNews.GetInquiryFunction(), "https://finnhub.io/api/v1/company-news");
 	}
 
 	namespace {

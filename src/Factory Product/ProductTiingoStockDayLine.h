@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductTiingo.h"
+#include "ProductTiingo.h"
 #include "TiingoCandleLine.h"
 
 class CTiingoCandleLine;
@@ -26,10 +26,8 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	CTiingoCandleLinesPtr Parse(const string& text);
-
-	string GetDayLineInquiryParam(const string& strSymbol, local_days lStartDate, local_days lCurrentDate);
 
 private:
 };

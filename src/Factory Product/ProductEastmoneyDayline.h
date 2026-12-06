@@ -40,14 +40,8 @@ public:
 			{ "Accept-Encoding", "gzip, deflate" }
 		};
 	}
+	cpr::Parameters CreateParameters() override;
 
 	shared_ptr<vector<string>> CreateMessage() override;
 	CDayLinesPtr Parse(const string& svData, const string& strStockCode);
-
-	void SetInquiryNumber(const int iNumber) { m_iInquiryNumber = iNumber; }
-	int GetInquiryNumber() const { return m_iInquiryNumber; }
-
-protected:
-	long m_lCurrentStockPosition; // 股票当前查询位置
-	int m_iInquiryNumber; // 本轮查询次数
 };

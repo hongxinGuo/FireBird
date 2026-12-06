@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DayLine.h"
-#include"ProductTiingo.h"
+#include "ProductTiingo.h"
 
 class CDayLine;
 
@@ -19,7 +19,7 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	CDayLinesPtr Parse(const string& text);
 };
 

@@ -25,10 +25,9 @@ CProductFinnhubForexSymbol::CProductFinnhubForexSymbol() {
 ///
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CProductFinnhubForexSymbol::InquireData(std::stop_token st) {
-	string sExchange = gl_pDataContainerFinnhubForexExchange->GetItem(m_index);
-	string sToken = gl_pFinnhubDataSource->GetToken();
-	cpr::Parameters parameters = cpr::Parameters{ { "exchange", sExchange }, { "token", sToken } };
-	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction }, parameters,
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
 	               cpr::Timeout{ 60000 },       // 60s
 	               cpr::ConnectTimeout{ 60000 }, // 60s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
@@ -50,6 +49,11 @@ void CProductFinnhubForexSymbol::InquireData(std::stop_token st) {
 			gl_pDataFinnhubForexSymbol->Add(pSymbol);
 		}
 	}
+}
+
+cpr::Parameters CProductFinnhubForexSymbol::CreateParameters() {
+	m_strInquiringExchange = gl_pDataContainerFinnhubForexExchange->GetItem(m_index);
+	return cpr::Parameters{ { "exchange", m_strInquiringExchange } };
 }
 
 void CProductFinnhubForexSymbol::WebStatusCheck(cpr::Response& r) {

@@ -1,19 +1,27 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// todo: 尚缺CContainerTiingoForexSymbol类等，待完善。
+///
+///
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #include "pch.h"
 #include "ProductTiingoForexDayLine.h"
 
-#include"jsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "jsonParse.h"
+#include "nlohmannJsonGetValue.h"
 #include "SystemMessage.h"
 
-#include"WorldMarket.h"
-#include"DayLine.h"
+#include "WorldMarket.h"
+#include "DayLine.h"
+#include "TiingoCrypto.h"
 #include "TiingoDataSource.h"
-#include"cpr/cpr.h"
+#include "TimeConvert.h"
+#include "cpr/cpr.h"
 
 using namespace std;
 
 CProductTiingoForexDayLine::CProductTiingoForexDayLine() {
-	m_strInquiryFunction = "https://api.tiingo.com/tiingo/daily/";
+	m_strInquiryFunction = "https://api.tiingo.com/tiingo/fx/";
 }
 
 void CProductTiingoForexDayLine::InquireData(std::stop_token st) {
@@ -23,10 +31,10 @@ void CProductTiingoForexDayLine::InquireData(std::stop_token st) {
 		m_r = cpr::Get(cpr::Url{ s },
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
 		);
 
 		if (IsWebError()) {
@@ -63,22 +71,14 @@ void CProductTiingoForexDayLine::UpdateSystemStatus() {
 ///	Finnhub的免费日线只提供一年的。本系统最初的执行时间为2019年，即finnhub没有2018年以前的日线。
 ///
 ///////////////////////////////////////////////////////////////////////////////////////////
-shared_ptr<vector<string>> CProductTiingoForexDayLine::CreateMessage() {
-	/*
-	const auto pForex = gl_dataContainerFinnhubForex.GetStock(GetIndex());
-	string strParam;
-	if (pStock->GetDayLineStartDate() > 20180101) {
-		strParam = pStock->GetTiingoDayLineInquiryParam(19800101, gl_pWorldMarket->GetMarketDate()); // 如果日线未完全申请过时，申请完整日线。
-	}
-	else {
-		strParam = pStock->GetTiingoDayLineInquiryParam(pStock->GetDayLineEndDate(), gl_pWorldMarket->GetMarketDate());
-	}
-	pStock->SetUpdateDayLine(false);
-	m_strInquiry = m_strInquiryFunction + strParam;
-		*/
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
+cpr::Parameters CProductTiingoForexDayLine::CreateParameters() {
+	//const auto pForex = gl_pDataContainerTiingoForexSymbol->GetForex(GetIndex());
+	CTiingoCryptoPtr pForex = nullptr;
+	return cpr::Parameters{
+		{ "tickers", pForex->GetSymbol() },
+		{ "startDate", std::format("{:%F}", GetPrevDay(pForex->GetDayLineEndDate())) },
+		{ "resampleFreq", "1day" }
+	};
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

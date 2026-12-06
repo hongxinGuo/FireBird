@@ -6,9 +6,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
-#include"FinnhubCompanyNews.h"
+#include "FinnhubCompanyNews.h"
 
 class CProductFinnhubCompanyNews final : public CProductFinnhub {
 public:
@@ -19,7 +19,7 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	CCompanyNewssPtr Parse(const string& text);
 };
 

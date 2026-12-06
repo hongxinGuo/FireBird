@@ -11,30 +11,29 @@
 #include "cpr/cpr.h"
 
 CProductFinnhubCompanyPeer::CProductFinnhubCompanyPeer() {
-	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/peers?symbol=";
+	m_strInquiryFunction = "https://finnhub.io/api/v1/stock/peers";
 }
 
 void CProductFinnhubCompanyPeer::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string inquireString = inquiry + "&token=" + gl_pFinnhubDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ inquireString },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
+	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	m_strInquiringExchange = pStock->GetExchange();
+	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
 
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-			return;
-		}
-		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		const nlohmannJson jsonPeer = Parse(m_r.text);
-		pStock->SetPeer(jsonPeer);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
 	}
+	const nlohmannJson jsonPeer = Parse(m_r.text);
+	pStock->SetPeer(jsonPeer);
 }
 
 void CProductFinnhubCompanyPeer::WebStatusCheck(cpr::Response& r) {
@@ -55,6 +54,13 @@ void CProductFinnhubCompanyPeer::WebStatusCheck(cpr::Response& r) {
 	}
 }
 
+cpr::Parameters CProductFinnhubCompanyPeer::CreateParameters() {
+	const CFinnhubStockPtr pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
+	return cpr::Parameters{
+		{ "symbol", pStock->GetSymbol() }
+	};
+}
+
 void CProductFinnhubCompanyPeer::UpdateSystemStatus() {
 	if (!IsWebError()) {
 		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
@@ -62,16 +68,6 @@ void CProductFinnhubCompanyPeer::UpdateSystemStatus() {
 		pStock->SetUpdatePeer(false);
 		pStock->SetUpdateProfileDB(true);
 	}
-}
-
-shared_ptr<vector<string>> CProductFinnhubCompanyPeer::CreateMessage() {
-	const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-
-	m_strInquiringExchange = pStock->GetExchange();
-	m_inquiryString = m_strInquiryFunction + pStock->GetSymbol();
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_inquiryString);
-	return pInquiry;
 }
 
 nlohmannJson CProductFinnhubCompanyPeer::Parse(const string& text) {

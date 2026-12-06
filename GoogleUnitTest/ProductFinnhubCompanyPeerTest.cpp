@@ -1,17 +1,17 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 
-#include"ProductFinnhubCompanyPeer.h"
+#include "ProductFinnhubCompanyPeer.h"
 #include "SystemMessage.h"
 
-#include"TestWebData.h"
+#include "TestWebData.h"
 
 using namespace testing;
 
@@ -45,16 +45,7 @@ namespace FireBirdTest {
 
 	TEST_F(CFinnhubCompanyPeerTest, TestInitialize) {
 		EXPECT_EQ(companyPeer.GetIndex(), 0);
-		EXPECT_EQ(companyPeer.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/peers?symbol=");
-	}
-
-	TEST_F(CFinnhubCompanyPeerTest, TestCreatMessage) {
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdatePeer(true);
-		companyPeer.SetIndex(1);
-		EXPECT_EQ(companyPeer.CreateMessage()->front(), (companyPeer.GetInquiryFunction() + gl_pDataContainerFinnhubStock->GetItem(1)->GetSymbol()));
-		EXPECT_TRUE(gl_pDataContainerFinnhubStock->GetItem(1)->IsUpdatePeer()) << "接收到的数据处理后方设置此标识";
-
-		gl_pDataContainerFinnhubStock->GetItem(1)->SetUpdatePeer(true);
+		EXPECT_EQ(companyPeer.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/peers");
 	}
 
 	namespace {

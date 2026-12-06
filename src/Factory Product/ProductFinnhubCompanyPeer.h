@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CProductFinnhubCompanyPeer final : public CProductFinnhub {
 public:
@@ -11,7 +11,7 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
+	cpr::Parameters CreateParameters() override;
 	nlohmannJson Parse(const string& text);
 };
 

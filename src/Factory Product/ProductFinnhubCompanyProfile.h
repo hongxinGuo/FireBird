@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductFinnhub.h"
+#include "ProductFinnhub.h"
 
 class CFinnhubStock;
 
@@ -10,10 +10,10 @@ public:
 	~CProductFinnhubCompanyProfile() override = default;
 
 	void InquireData(std::stop_token st) override;
+	cpr::Parameters CreateParameters() override;
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	bool Parse(const string& text, const shared_ptr<CFinnhubStock>& pStock) const;
 };
 
