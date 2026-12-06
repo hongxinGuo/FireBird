@@ -320,18 +320,32 @@ namespace FireBirdTest {
 		EXPECT_TRUE(stock.IsUpdateDayLine());
 
 		// 非活跃股票，日线为初始值19800101：每月的第一日允许复查日线数据。
-		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261102)); // 非月初
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261102)); // 非周六周日
 		stock.SetDayLineEndDate(toLocalDays(19800101));
 		stock.SetUpdateDayLine(true);
 		stock.CheckDayLineUpdateStatus(toLocalDays(20261102));
 		EXPECT_FALSE(stock.IsUpdateDayLine());
 
-		// 非活跃股票，日线为初始值19800101：每月的第一日允许复查日线数据。
-		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261101)); // 月初
+		// 非活跃股票，日线为初始值19800101：周六或者周日允许复查日线数据。
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261101)); // 周日
 		stock.SetDayLineEndDate(toLocalDays(19800101));
 		stock.SetUpdateDayLine(true);
 		stock.CheckDayLineUpdateStatus(toLocalDays(20261101));
 		EXPECT_TRUE(stock.IsUpdateDayLine());
+
+		// 非活跃股票，日线为初始值19800101：周六或者周日允许复查日线数据。
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261031)); // 周六
+		stock.SetDayLineEndDate(toLocalDays(19800101));
+		stock.SetUpdateDayLine(true);
+		stock.CheckDayLineUpdateStatus(toLocalDays(20261031));
+		EXPECT_TRUE(stock.IsUpdateDayLine());
+
+		// 非活跃股票，日线为初始值19800101：周六或者周日允许复查日线数据。
+		gl_pWorldMarket->TEST_SetMarketDate(toLocalDays(20261030)); // 周五
+		stock.SetDayLineEndDate(toLocalDays(19800101));
+		stock.SetUpdateDayLine(true);
+		stock.CheckDayLineUpdateStatus(toLocalDays(20261030));
+		EXPECT_FALSE(stock.IsUpdateDayLine());
 
 		// 恢复市场时间
 		gl_pWorldMarket->TEST_SetMarketDate(currentDate);
