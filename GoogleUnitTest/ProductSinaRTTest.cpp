@@ -1,12 +1,12 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
 #include "ChinaMarket.h"
 
-#include"ProductSinaRT.h"
+#include "ProductSinaRT.h"
 
 using namespace testing;
 using std::make_shared;
@@ -41,12 +41,6 @@ namespace FireBirdTest {
 
 	TEST_F(CProductSinaRTTest, TestInitialize) {
 		EXPECT_EQ(sinaRT.GetInquiryFunction(), "https://hq.sinajs.cn/list=");
-	}
-
-	TEST_F(CProductSinaRTTest, TestCreateMessage) {
-		const string strInquiry = sinaRT.CreateMessage()->front();
-		EXPECT_EQ(strInquiry.substr(0, 26), "https://hq.sinajs.cn/list=");
-		EXPECT_GT(strInquiry.length(), 26) << "无需检查随后的股票代码制式";
 	}
 
 	//todo: 移至jsonParseTest中

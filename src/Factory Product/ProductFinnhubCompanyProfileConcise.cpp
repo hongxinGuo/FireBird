@@ -58,13 +58,7 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 
 cpr::Parameters CProductFinnhubCompanyProfileConcise::CreateParameters() {
 	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
-	cpr::Parameters parameters = cpr::Parameters{ { "symbol", sSymbol } };
-	return parameters;
-}
-
-bool CProductFinnhubCompanyProfileConcise::CheckWebData(const string& text) {
-	bool result = CProductFinnhub::CheckWebData(text);
-	return result;
+	return cpr::Parameters{ { "symbol", sSymbol } };
 }
 
 void CProductFinnhubCompanyProfileConcise::WebStatusCheck(cpr::Response& r) {
@@ -149,7 +143,7 @@ bool CProductFinnhubCompanyProfileConcise::Parse(const string& text, const CFinn
 void CProductFinnhubCompanyProfileConcise::UpdateSystemStatus() {
 	if (IsNoRightToAccess()) {
 		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		pStock->SetUpdateCompanyProfile(false);
 		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
+		pStock->SetUpdateCompanyProfile(false);
 	}
 }

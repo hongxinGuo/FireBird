@@ -208,6 +208,8 @@ public:
 
 	int GetRTDataDownLoadNow() const noexcept { return m_iRTDataDownLoadNow; }
 	void SetRTDataDownLoadNow(int downLoad) noexcept { m_iRTDataDownLoadNow = downLoad; }
+	int GetDayLineDataDownLoadNow() const noexcept { return m_iDayLineDataDownLoadNow; }
+	void SetDayLineDataDownLoadNow(int downLoad) noexcept { m_iDayLineDataDownLoadNow = downLoad; }
 
 public:
 	atomic_int64_t m_ttDistributeAndCalculateTime; // 实时数据分配及处理时间
@@ -253,6 +255,7 @@ protected:
 	bool m_fUpdateChosenStockDB;
 
 	int m_iRTDataDownLoadNow{ 0 };
+	int m_iDayLineDataDownLoadNow{ 0 };
 
 private:
 	long m_lRTDataReceivedInCurrentMinute; // 每分钟接收到的实时数据数量

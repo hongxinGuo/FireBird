@@ -27,9 +27,4 @@ public:
 	} // finnhub使用header传递令牌
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
-
-	shared_ptr<vector<string>> CreateMessage() override;
-
-protected:
-	long m_lCurrentStockPosition; // 股票当前查询位置
 };

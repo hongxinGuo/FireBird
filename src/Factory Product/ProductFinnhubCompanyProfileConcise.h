@@ -11,7 +11,6 @@ public:
 
 	void InquireData(std::stop_token st) override; // default do nothing
 	cpr::Parameters CreateParameters() override; // default do nothing
-	bool CheckWebData(const string&) override;
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 

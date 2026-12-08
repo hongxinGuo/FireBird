@@ -7,6 +7,8 @@
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
 
+#include <cpr/session.h>
+
 #include "DayLine.h"
 #include "VirtualChinaMarketWebProduct.h"
 
@@ -28,20 +30,35 @@ public:
 	CProductEastmoneyDayLine& operator=(const CProductEastmoneyDayLine&&) noexcept = delete;
 	~CProductEastmoneyDayLine() override = default;
 
-	void InquireData(std::stop_token st) override; // default do nothing
+	void InquireData(std::stop_token st) override;
+	void InquireData2(std::stop_token st); //Note: 这个使用Session版本，测试中。
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
 	cpr::Header CreateHeader() override {
 		return cpr::Header{
+			{ "Host", "push2his.eastmoney.com" },
 			{ "Referer", "https://quote.eastmoney.com" },
 			{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
 			{ "Accept", "*.*" },
-			{ "Accept-Encoding", "gzip, deflate" }
+			{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+			{ "Accept-Encoding", "gzip, deflate" },
+			{ "Connection", "keep_alive" }
+		};
+	}
+	cpr::Cookies CreateCookie() {
+		return cpr::Cookies{
+			{ "qgqp_b_id", "0a8f9e1d2c3b4a5e6f7a8b9c0d1e2f3a" },
+			{ "st_asi", "delete" },
+			{ "st_pvi", "99492019384729" },
+			{ "st_inapp", "0" }
 		};
 	}
 	cpr::Parameters CreateParameters() override;
 
 	shared_ptr<vector<string>> CreateMessage() override;
 	CDayLinesPtr Parse(const string& svData, const string& strStockCode);
+
+protected:
+	static cpr::Session session;
 };

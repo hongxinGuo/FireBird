@@ -110,6 +110,11 @@ void CFireBirdPropertyGridCtrl::OnPropertyChanged(CMFCPropertyGridProperty* pPro
 		ABSL_DCHECK(pVar->vt == VT_BOOL);
 		gl_systemConfiguration.SetReloadSystem(pVar->boolVal);
 		gl_systemConfiguration.SetUpdateDB(true);
+		if (pVar->boolVal) {
+			if (gl_pChinaMarket->GetWeekDay() == std::chrono::Sunday && gl_pChinaMarket->GetMarketTime() < local_seconds{ 21h }) {
+				gl_pChinaMarket->AddTask(RELOAD_SYSTEM_, local_seconds{ 21h }); // 周日晚上9点之前的话，则掭加系统重启任务。
+			}
+		}
 		break;
 	case CHINA_MARKET_REALTIME_DATA_SOURCE_ENABLE_:
 		ABSL_DCHECK(pVar->vt == VT_BOOL);
@@ -358,9 +363,12 @@ void CPropertiesWnd::InitPropList() {
 	m_pPropChinaMarketThreadStatus = new CGridProperty(_T("Thread status:"), _T(""));
 	m_pPropChinaMarketThreadStatus->Enable(false);
 	pGroup2->AddSubItem(m_pPropChinaMarketThreadStatus);
-	m_pPropChinaMarketDownLoadNow = new CGridProperty(_T("Download Now"), _T("0"));
-	m_pPropChinaMarketDownLoadNow->Enable(false);
-	pGroup2->AddSubItem(m_pPropChinaMarketDownLoadNow);
+	m_pPropChinaMarketRTDataDownLoadNow = new CGridProperty(_T("RT Data Now"), _T("0"));
+	m_pPropChinaMarketRTDataDownLoadNow->Enable(false);
+	pGroup2->AddSubItem(m_pPropChinaMarketRTDataDownLoadNow);
+	m_pPropChinaMarketDayLineDataDownLoadNow = new CGridProperty(_T("DayLine Data Now"), _T("0"));
+	m_pPropChinaMarketDayLineDataDownLoadNow->Enable(false);
+	pGroup2->AddSubItem(m_pPropChinaMarketDayLineDataDownLoadNow);
 
 	m_wndPropList.AddProperty(pGroup2);
 
@@ -507,8 +515,10 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = std::format("HTTP: {:d}", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
 	}
 	m_pPropEastmoneyDayLineWebStatus->SetValue(s);
-	// china market current download now
-	m_pPropChinaMarketDownLoadNow->SetValue(std::to_string(gl_pChinaMarket->GetRTDataDownLoadNow()));
+	// china market current RT data download now
+	m_pPropChinaMarketRTDataDownLoadNow->SetValue(std::to_string(gl_pChinaMarket->GetRTDataDownLoadNow()));
+	// china market current dayLine data download now
+	m_pPropChinaMarketDayLineDataDownLoadNow->SetValue(std::to_string(gl_pChinaMarket->GetDayLineDataDownLoadNow()));
 
 	// finnhub web status
 	if (gl_pFinnhubDataSource->IsWebError()) {

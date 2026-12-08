@@ -28,6 +28,9 @@ public:
 	string GetDownLoadingStockCode() { return m_strDownLoadingStockCode; }
 	void ResetDownLoadingStockCode() { m_strDownLoadingStockCode = ""; }
 
+	void SetInquiryTime(int iTime) noexcept { m_InquiringTime = iTime; }
+	int GetInquiryTime() const noexcept { return m_InquiringTime; }
+
 	cpr::Header GetHeader(int index) {
 		return cpr::Header{
 			{ "Referer", "https://quote.eastmoney.com" },
@@ -42,7 +45,7 @@ protected:
 	string m_strDownLoadingStockCode{};
 
 	time_point<steady_clock> m_PrevInquireTimePoint{};
-	int m_InquiringTime{ 10000 }; // 每次查询间隔，单位ms。
+	int m_InquiringTime{ 10000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次10秒可以申请到数据。
 };
 
 using CEastmoneyDayLineDataSourcePtr = shared_ptr<CEastmoneyDayLineDataSource>;

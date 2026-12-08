@@ -8,12 +8,12 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////
 #include "pch.h"
 #include "ContainerStockExchange.h"
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
 #include "log.h"
 #include "StockExchange.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 
 using namespace std;
 

@@ -17,11 +17,14 @@
 #include "cpr/cpr.h"
 
 #include "simdjson.h"
+#include "SystemMessage.h"
 #include "TimeConvert.h"
 
 using namespace simdjson;
 
 using std::make_shared;
+
+cpr::Session CProductEastmoneyDayLine::session;
 
 // Helper: parse one 东方财富 Kline line like:
 // "2024-12-31,6.29,6.18,6.32,6.17,483794,313479921.00,2.38,-1.75,-0.11,0.59"
@@ -78,10 +81,75 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
 	               CreateParameters(),
+	               CreateCookie(),
 	               cpr::Timeout{ 3000 },       // 3s
 	               cpr::ConnectTimeout{ 3000 }, // 3s
-	               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
+		               gl_pChinaMarket->SetDayLineDataDownLoadNow(static_cast<int>(downLoadNow));
+		               return !st.stop_requested();
+	               })
 	);
+
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+		return;
+	}
+
+	auto pDayLineData = make_shared<CDayLineWebData>();
+	const string strSymbol = gl_pDataContainerChinaStock->GetStock(m_index)->GetSymbol();
+	ABSL_DCHECK(gl_pDataContainerChinaStock->IsSymbol(strSymbol));
+
+	const shared_ptr<vector<CDayLine>> pvDayLine = Parse(m_r.text, strSymbol);
+	if (pvDayLine->empty()) return; // 如果没有日线，则不处理
+	std::ranges::sort(*pvDayLine, [](const CDayLine& pData1, const CDayLine& pData2) { return pData1.GetDate() < pData2.GetDate(); });
+	for (auto& dayLine : *pvDayLine) {
+		dayLine.SetStockSymbol(strSymbol);
+		pDayLineData->AppendDayLine(dayLine);
+	}
+	pDayLineData->SetStockCode(strSymbol);
+	gl_qDayLine.enqueue(pDayLineData);
+}
+
+static inline bool gl_bEastMoneyServerInitialized = false;
+void CProductEastmoneyDayLine::InquireData2(std::stop_token st) {
+	static std::once_flag g_sqlppInitFlag;
+	static cpr::Header s_headers{
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
+		{ "Accept", "*.*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	};
+	static cpr::Cookies s_cookie{
+		{ "qgqp_b_id", "0a8f9e1d2c3b4a5e6f7a8b9c0d1e2f3a" },
+		{ "st_asi", "delete" },
+		{ "st_pvi", "99492019384729" },
+		{ "st_inapp", "0" }
+	};
+
+	std::call_once(g_sqlppInitFlag, [] {
+		try {
+			gl_bEastMoneyServerInitialized = true;
+			session.SetUrl(cpr::Url{ "https://quote.eastmoney.com" });
+			session.SetHeader(s_headers);
+			session.SetTimeout(cpr::Timeout(60000));
+			session.SetCookies(s_cookie);
+			auto r = session.Get();
+			if (r.status_code != 200) {
+				gl_systemMessage.PushInnerSystemInformationMessage("Failed to initialize EastMoney server.");
+			}
+			Sleep(4000);
+		} catch (...) {
+			// ignore
+		}
+	});
+
+	session.SetUrl(m_strInquiryFunction);
+	session.SetHeader(s_headers);
+	session.SetParameters(CreateParameters());
+	session.SetCookies(s_cookie);
+	m_r = session.Get();
 
 	if (IsWebError()) {
 		WebStatusCheck(m_r);

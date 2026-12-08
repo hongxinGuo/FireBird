@@ -329,7 +329,7 @@ void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate)
 	}
 	if (gl_pWorldMarket->GetLastTradeDate() > GetDayLineEndDate() + chrono::days(60)) {// 非活跃股票每星期一复查日线数据
 		if (GetDayLineEndDate() == toLocalDays(19800101)) { // 还没有日线数据，必须更新
-			if (gl_pWorldMarket->GetWeekDay() != chrono::Saturday && gl_pWorldMarket->GetWeekDay() != chrono::Sunday) { // 尚未下载过日线的退市股票星期六或星期日复查
+			if (gl_pWorldMarket->GetWeekDay() != chrono::Saturday) { // 尚未下载过日线的退市股票星期六复查
 				SetUpdateDayLine(false);
 			}
 		}

@@ -98,7 +98,8 @@ protected:
 	CGridProperty* m_pPropEastmoneyDayLineWebStatus{ nullptr };
 
 	CGridProperty* m_pPropChinaMarketThreadStatus{ nullptr };
-	CGridProperty* m_pPropChinaMarketDownLoadNow{ nullptr };
+	CGridProperty* m_pPropChinaMarketRTDataDownLoadNow{ nullptr };
+	CGridProperty* m_pPropChinaMarketDayLineDataDownLoadNow{ nullptr };
 
 	// world market
 

@@ -1,10 +1,10 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
 #include "ChinaMarket.h"
-#include"GeneralCheck.h"
-#include"ProductTengxunRT.h"
+#include "GeneralCheck.h"
+#include "ProductTengxunRT.h"
 
 using namespace testing;
 using std::make_shared;
@@ -39,12 +39,6 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTengxunRTTest, TestInitialize) {
 		EXPECT_EQ(tengxunRT.GetInquiryFunction(), "http://qt.gtimg.cn/q=");
-	}
-
-	TEST_F(CProductTengxunRTTest, TestCreateMessage) {
-		const string strInquiry = tengxunRT.CreateMessage()->front();
-		EXPECT_EQ(strInquiry.substr(0, 21), "http://qt.gtimg.cn/q=");
-		EXPECT_GT(strInquiry.length(), 21) << "无需检查随后的股票代码制式";
 	}
 
 	//todo:

@@ -5,6 +5,7 @@
 #include "ChinaStockCodeConverter.h"
 #include "ContainerChinaStock.h"
 #include "ChinaStock.h"
+#include "dataBaseConnector.h"
 
 #include "JsonParse.h"
 #include "SystemData.h"
@@ -21,7 +22,7 @@ using std::chrono_literals::operator ""min;
 using std::chrono_literals::operator ""s;
 
 CProductTengxunDayLine::CProductTengxunDayLine() {
-	m_strInquiryFunction = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=";
+	m_strInquiryFunction = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get";
 	m_lCurrentStockPosition = 0;
 	m_iInquiryNumber = 0;
 }
@@ -51,21 +52,21 @@ CProductTengxunDayLine::CProductTengxunDayLine() {
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 void CProductTengxunDayLine::InquireData(std::stop_token st) {
 	vector<CDayLine> vDayLine;
-	cpr::Header headers{
-		{ "User-Agent", "Mozilla/5.0" },
-		{ "Referer", "https://finance.qq.com/" },
-		{ "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8" },
-		{ "Accept-Language", "zh-CN,zh;q=0.8,en-US;q=0.5,en;q=0.3" },
-		{ "Accept-Encoding", "gzip, deflate" },
-		{ "Connection", "keep-alive" }
-	};
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		m_r = cpr::Get(cpr::Url{ inquiry },
+
+	auto parametersStrings = CreateMessage();
+	for (const auto& param : *parametersStrings) {
+		cpr::Parameters parameters = cpr::Parameters{
+			{ "param", param }
+		};
+		m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 		               CreateHeader(),
+		               parameters,
 		               cpr::Timeout{ 3000 },       // 3s
 		               cpr::ConnectTimeout{ 3000 }, // 3s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) { return !st.stop_requested(); })
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
+			               gl_pChinaMarket->SetDayLineDataDownLoadNow(static_cast<int>(downLoadNow));
+			               return !st.stop_requested();
+		               })
 		);
 
 		if (IsWebError()) {
@@ -113,7 +114,7 @@ void CProductTengxunDayLine::UpdateSystemStatus() {
 }
 
 shared_ptr<vector<string>> CProductTengxunDayLine::CreateMessage() {
-	shared_ptr<vector<string>> pvInquireStrings = make_shared<vector<string>>();
+	shared_ptr<vector<string>> pvParametersStrings = make_shared<vector<string>>();
 	auto pStock = gl_pDataContainerChinaStock->GetStock(m_strInquiringSymbol);
 	long lStartDate = toFormattedDate(GetPrevDay(pStock->GetDayLineEndDate())); // 腾讯日线没有提供昨收盘信息，故而多申请一天数据来更新昨收盘。
 	const long lCurrentDate = toFormattedDate(gl_pChinaMarket->GetMarketDate());
@@ -132,19 +133,17 @@ shared_ptr<vector<string>> CProductTengxunDayLine::CreateMessage() {
 		else {
 			sEndDate = ConvertDateToTimeStamp(toLocalDays((year + 6) * 10000 + 1231)); // 第七年的最后一天
 		}
-		string strTotalMessage = m_strInquiryFunction + strStockCode + ",day,";
-		strTotalMessage += sStartDate;
-		strTotalMessage += ",";
-		strTotalMessage += sEndDate;
-		strTotalMessage += ",2000,,";
+		string strTotalMessage = strStockCode + ",day,";
+		strTotalMessage += sStartDate + ',';
+		strTotalMessage += sEndDate + ",2000,,";
 
-		pvInquireStrings->push_back(strTotalMessage);
+		pvParametersStrings->push_back(strTotalMessage);
 		l += 7;
 		lStartDate = (year + 7) * 10000 + 101;
 		iCounter++;
 	} while (l <= yearDiffer);
 
-	return pvInquireStrings;
+	return pvParametersStrings;
 }
 
 void CProductTengxunDayLine::CheckAndPrepareDayLine(vector<CDayLine>& vDayLine) {

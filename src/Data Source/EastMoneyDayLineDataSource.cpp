@@ -46,21 +46,12 @@ bool CEastmoneyDayLineDataSource::Reset() {
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
-	static int s_iSleep = 0;
-	static int s_number = 0;
-
 	std::random_device r;
 	// Choose a random mean between 1 and 6
 	std::default_random_engine e1(r());
 	std::uniform_int_distribution<int> uniform_dist(1, 4000);
 	int mean = uniform_dist(e1);
-	if (s_iSleep > 30 + s_number) {
-		s_iSleep = 0;
-		s_number = mean / 200;
-		int time = 180000 + mean * 50;
-		m_PrevInquireTimePoint += milliseconds(time);
-		ABSL_DLOG(INFO) << std::format("Eastmoney DayLine server suspended %d seconds\n", time / 1000);
-	}
+
 	const auto llTickCount = GetTickCount();
 	if (llTickCount < m_PrevInquireTimePoint + milliseconds(m_InquiringTime + mean)) return false;
 	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。
@@ -71,7 +62,6 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
 		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > 9h + 30min) {
 		if (!IsInquiring()) {
-			s_iSleep++;
 			GenerateDayLine();
 			return true;
 		}
@@ -123,7 +113,7 @@ void CEastmoneyDayLineDataSource::CheckWebData(const string& text) {
 	switch (m_lHTTPStatusCode) {
 	case 501://请求功能尚未实现，实际是服务器正处于维护状态
 		m_PrevInquireTimePoint += seconds(1800); // 半小时后再查。
-		m_InquiringTime += 2000; // 每次出现拒绝访问时都将查询间隔时间延长2秒。
+		m_InquiringTime += 1000; // 每次出现拒绝访问时都将查询间隔时间延长1秒。
 		break;
 	case 200:
 		// everything is OK

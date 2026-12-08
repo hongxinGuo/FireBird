@@ -1,10 +1,10 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
-#include"ChinaMarket.h"
-#include"ProductTengxunDayLine.h"
+#include "GeneralCheck.h"
+#include "ChinaMarket.h"
+#include "ProductTengxunDayLine.h"
 
 using namespace testing;
 using std::make_shared;
@@ -39,6 +39,6 @@ namespace FireBirdTest {
 	};
 
 	TEST_F(CProductTengxunDayLineTest, TestInitialize) {
-		EXPECT_EQ(tengxunDayLine.GetInquiryFunction(), "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=");
+		EXPECT_EQ(tengxunDayLine.GetInquiryFunction(), "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get");
 	}
 }

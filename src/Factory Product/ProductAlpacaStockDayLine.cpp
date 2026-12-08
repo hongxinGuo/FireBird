@@ -105,14 +105,17 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 		}
 		pvDayLine = Parse(m_r.text, pTiingoStock->GetSymbol());
 	}
-	if (m_bInquireSingleStock && pvDayLine->size() > 1) {
+	if (m_bInquireSingleStock && pvDayLine->size() > 1) { // 如果是单只股票的日线数据申请，则将日线数据合并到一起。
 		for (size_t i = 1; i < pvDayLine->size(); i++) {
 			for (size_t j = 0; j < pvDayLine->at(i).m_dayLine.size(); j++) {
 				pvDayLine->at(0).m_dayLine.push_back(pvDayLine->at(i).m_dayLine.at(j));
 			}
 		}
-		pvDayLine->resize(1); // 只保留第一个股票的日线数据，其他股票的日线数据已经被合并到第一个股票的日线数据中。
+		pvDayLine->resize(1);
 	}
+
+	// 如果没有日线数据（退市股票），则不再申请矫正数据
+	if (pvDayLine->empty() || pvDayLine->at(0).m_dayLine.empty()) return;
 
 	auto inquireStringsSplit = CreateMessageWithSplit();
 	for (const auto& inquiry : *inquireStringsSplit) {
@@ -130,13 +133,13 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 		}
 		pvDayLineWithSplit = Parse(m_r.text, pTiingoStock->GetSymbol());
 	}
-	if (m_bInquireSingleStock && pvDayLineWithSplit->size() > 1) {
+	if (m_bInquireSingleStock && pvDayLineWithSplit->size() > 1) { // 如果是单只股票的日线数据申请，则将日线数据合并到一起。
 		for (size_t i = 1; i < pvDayLineWithSplit->size(); i++) {
 			for (size_t j = 0; j < pvDayLineWithSplit->at(i).m_dayLine.size(); j++) {
 				pvDayLineWithSplit->at(0).m_dayLine.push_back(pvDayLineWithSplit->at(i).m_dayLine.at(j));
 			}
 		}
-		pvDayLineWithSplit->resize(1); // 只保留第一个股票的日线数据，其他股票的日线数据已经被合并到第一个股票的日线数据中。
+		pvDayLineWithSplit->resize(1);
 	}
 
 	ABSL_DCHECK(pvDayLineWithSplit->size() == pvDayLine->size());
@@ -154,26 +157,6 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 		auto pos = mapSymbolIndex.at(pvDayLineWithSplit->at(index).m_symbol);
 		UpdateOneStockDayLine(pvDayLine->at(pos).m_symbol, pvDayLine->at(pos).m_dayLine, pvDayLineWithSplit->at(pos).m_dayLine);
 	}
-	time_point<system_clock, milliseconds> scEnd = time_point_cast<milliseconds>(system_clock::now());
-
-#ifdef _DEBUG
-	string symbols = " ";
-	if (m_vInquiredStockSymbols.size() >= 4) {
-		for (size_t i = 0; i < 2; i++) {
-			symbols += m_vInquiredStockSymbols.at(i) + ", ";
-		}
-		symbols += ",,,";
-		for (size_t i = m_vInquiredStockSymbols.size() - 2; i < m_vInquiredStockSymbols.size(); i++) {
-			symbols += m_vInquiredStockSymbols.at(i) + ", ";
-		}
-	}
-	else {
-		for (size_t i = 0; i < m_vInquiredStockSymbols.size(); i++) {
-			symbols += m_vInquiredStockSymbols.at(i) + ", ";
-		}
-	}
-	ABSL_DLOG(INFO) << symbols << "  duration: " << scEnd - scStart << " Inquired:  " << m_vInquiredStockSymbols.size() << " Received: " << pvDayLine->size();
-#endif
 }
 
 void CProductAlpacaStockDayLine::UpdateOneStockDayLine(const string& stockSymbol, vector<CTiingoCandleLine>& vDayLine, vector<CTiingoCandleLine>& vDayLineWithSplit) {
@@ -290,7 +273,7 @@ shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::CreateMessageWi
 	return CreateMessageInternal("&adjustment=split");
 }
 
-shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::CreateMessageInternal(const string& paramAdjust) {
+shared_ptr<std::vector<std::string>> CProductAlpacaStockDayLine::CreateMessageInternal(const string& paramAdjust) { //todo:改为参数模式
 	chrono::local_days startDate = GetStartInquireDay(GetIndex());
 	int totalDays = std::chrono::duration_cast<std::chrono::days>(m_currentDayLineEndDate - startDate).count();
 	if (totalDays >= kMaxDaysPerRequest) {
