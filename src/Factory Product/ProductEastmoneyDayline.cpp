@@ -27,10 +27,139 @@ using std::make_shared;
 cpr::Session CProductEastmoneyDayLine::session;
 
 static inline vector<string> UAList{
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
-	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2.1 Safari/605.1.15",
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0",
+
 	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
-	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0"
+
+};
+
+static inline vector<cpr::Header> HeaderList{
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+		{ "Sec-CH-UA", R"("Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("Windows")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" },
+		{ "Sec-CH-UA", R"("Google Chrome";v="131", "Chromium";v="130", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("Windows")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+		{ "Sec-CH-UA", R"("Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("macOS")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" },
+		{ "Sec-CH-UA", R"("Google Chrome";v="130", "Chromium";v="130", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("macOS")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla / 5.0 (Windows NT 10.0; Win64; x64) AppleWebKit / 537.36 (KHTML, like Gecko) Chrome / 131.0.0.0 Safari / 537.36 Edg / 131.0.0.0" },
+		{ "Sec-CH-UA", R"("Microsoft Edge";v="131", "Chromium";v="131", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("Windows")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0" },
+		{ "Sec-CH-UA", R"("Microsoft Edge";v="130", "Chromium";v="130", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("Windows")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	},
+	cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	}
 };
 
 // Helper: parse one 东方财富 Kline line like:
@@ -117,71 +246,11 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	gl_qDayLine.enqueue(pDayLineData);
 }
 
-static inline bool gl_bEastMoneyServerInitialized = false;
-void CProductEastmoneyDayLine::InquireData2(std::stop_token st) {
-	static std::once_flag g_sqlppInitFlag;
-	static cpr::Header s_headers{
-		{ "Referer", "https://quote.eastmoney.com" },
-		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
-		{ "Accept", "*.*" },
-		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
-		{ "Accept-Encoding", "gzip, deflate" },
-		{ "Connection", "keep_alive" }
-	};
-	static cpr::Cookies s_cookie{
-		{ "qgqp_b_id", "0a8f9e1d2c3b4a5e6f7a8b9c0d1e2f3a" },
-		{ "st_asi", "delete" },
-		{ "st_pvi", "99492019384729" },
-		{ "st_inapp", "0" }
-	};
-
-	std::call_once(g_sqlppInitFlag, [] {
-		try {
-			gl_bEastMoneyServerInitialized = true;
-			session.SetUrl(cpr::Url{ "https://quote.eastmoney.com" });
-			session.SetHeader(s_headers);
-			session.SetTimeout(cpr::Timeout(60000));
-			session.SetCookies(s_cookie);
-			auto r = session.Get();
-			if (r.status_code != 200) {
-				gl_systemMessage.PushInnerSystemInformationMessage("Failed to initialize EastMoney server.");
-			}
-			Sleep(4000);
-		} catch (...) {
-			// ignore
-		}
-	});
-
-	session.SetUrl(m_strInquiryFunction);
-	session.SetHeader(s_headers);
-	session.SetParameters(CreateParameters());
-	session.SetCookies(s_cookie);
-	m_r = session.Get();
-
-	if (IsWebError()) {
-		WebStatusCheck(m_r);
-		return;
-	}
-
-	auto pDayLineData = make_shared<CDayLineWebData>();
-	const string strSymbol = gl_pDataContainerChinaStock->GetStock(m_index)->GetSymbol();
-	ABSL_DCHECK(gl_pDataContainerChinaStock->IsSymbol(strSymbol));
-
-	const shared_ptr<vector<CDayLine>> pvDayLine = Parse(m_r.text, strSymbol);
-	if (pvDayLine->empty()) return; // 如果没有日线，则不处理
-	std::ranges::sort(*pvDayLine, [](const CDayLine& pData1, const CDayLine& pData2) { return pData1.GetDate() < pData2.GetDate(); });
-	for (auto& dayLine : *pvDayLine) {
-		dayLine.SetStockSymbol(strSymbol);
-		pDayLineData->AppendDayLine(dayLine);
-	}
-	pDayLineData->SetStockCode(strSymbol);
-	gl_qDayLine.enqueue(pDayLineData);
-}
-
 void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 	switch (r.status_code) {
 	case 0:
 		ReportWebError();
+		gl_systemMessage.PushErrorMessage("EastMoney dayLine Server refused");
 		break;
 	case 403: // forbidden
 		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
@@ -193,27 +262,17 @@ void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductEastmoneyDayLine::UpdateSystemStatus() {
+	if (IsWebError()) return;
 	CChinaStockPtr pStock = gl_pDataContainerChinaStock->GetStock(GetIndex());
 	pStock->SetUpdateDayLine(false);
 }
 
-static string GetUAList() {
+cpr::Header CProductEastmoneyDayLine::CreateHeader() {
 	std::random_device r;
 	std::default_random_engine e1(r());
-	std::uniform_int_distribution<int> uniform_dist(1, 4);
+	std::uniform_int_distribution<int> uniform_dist(0, HeaderList.size() - 1);
 	int mean = uniform_dist(e1);
-	return UAList.at(mean);
-}
-cpr::Header CProductEastmoneyDayLine::CreateHeader() {
-	return cpr::Header{
-		{ "Host", "push2his.eastmoney.com" },
-		{ "Referer", "https://quote.eastmoney.com" },
-		{ "User-Agent", GetUAList() },
-		{ "Accept", "*/*" },
-		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
-		{ "Accept-Encoding", "gzip, deflate" },
-		{ "Connection", "keep_alive" }
-	};
+	return HeaderList.at(mean);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

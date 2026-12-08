@@ -1054,7 +1054,6 @@ void CMainFrame::OnUsingTengxunDayLineDataServer() {
 	else {
 		gl_systemConfiguration.SetChinaMarketDayLineServer(TengxunDayLine_);
 		gl_pTengxunDayLineDataSource->Enable(true);
-		gl_pEastmoneyDayLineDataSource->Enable(false); // 关闭东方财富日线服务器
 	}
 }
 
@@ -1074,7 +1073,6 @@ void CMainFrame::OnUsingEastmoneyDaylineDataServer() {
 	else {
 		gl_systemConfiguration.SetChinaMarketDayLineServer(EastmoneyDayLine_);
 		gl_pEastmoneyDayLineDataSource->Enable(true);
-		gl_pTengxunDayLineDataSource->Enable(false); // 关闭腾讯日线服务器
 	}
 }
 

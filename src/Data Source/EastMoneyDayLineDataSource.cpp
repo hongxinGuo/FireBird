@@ -50,7 +50,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	static int s_number = 0;
 
 	std::random_device r;
-	// Choose a random mean between 1 and 6
+	// Choose a random mean between 1 and 4
 	std::default_random_engine e1(r());
 	std::uniform_int_distribution<int> uniform_dist(1, 4000);
 	int mean = uniform_dist(e1);

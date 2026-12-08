@@ -36,7 +36,7 @@ protected:
 	string m_strDownLoadingStockCode{};
 
 	time_point<steady_clock> m_PrevInquireTimePoint{};
-	int m_InquiringTime{ 10000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次10秒可以申请到数据。
+	int m_InquiringTime{ 7000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次10秒可以申请到数据。
 };
 
 using CEastmoneyDayLineDataSourcePtr = shared_ptr<CEastmoneyDayLineDataSource>;
