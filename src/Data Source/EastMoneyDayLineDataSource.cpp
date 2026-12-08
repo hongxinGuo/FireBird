@@ -46,12 +46,21 @@ bool CEastmoneyDayLineDataSource::Reset() {
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
+	static int s_iSleep = 0;
+	static int s_number = 0;
+
 	std::random_device r;
 	// Choose a random mean between 1 and 6
 	std::default_random_engine e1(r());
 	std::uniform_int_distribution<int> uniform_dist(1, 4000);
 	int mean = uniform_dist(e1);
-
+	if (s_iSleep > 30 + s_number) {
+		s_iSleep = 0;
+		s_number = mean / 200;
+		int time = 180000 + mean * 50;
+		m_PrevInquireTimePoint += milliseconds(time);
+		ABSL_DLOG(INFO) << std::format("Eastmoney DayLine server suspended %d seconds\n", time / 1000);
+	}
 	const auto llTickCount = GetTickCount();
 	if (llTickCount < m_PrevInquireTimePoint + milliseconds(m_InquiringTime + mean)) return false;
 	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。
@@ -62,6 +71,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
 		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > 9h + 30min) {
 		if (!IsInquiring()) {
+			s_iSleep++;
 			GenerateDayLine();
 			return true;
 		}

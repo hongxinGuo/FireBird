@@ -31,15 +31,6 @@ public:
 	void SetInquiryTime(int iTime) noexcept { m_InquiringTime = iTime; }
 	int GetInquiryTime() const noexcept { return m_InquiringTime; }
 
-	cpr::Header GetHeader(int index) {
-		return cpr::Header{
-			{ "Referer", "https://quote.eastmoney.com" },
-			{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
-			{ "Accept", "*.*" },
-			{ "Accept-Encoding", "gzip, deflate" }
-		};
-	}
-
 protected:
 	bool m_fUpdateDayLine{ true }; // 每日更新公司日线数据
 	string m_strDownLoadingStockCode{};

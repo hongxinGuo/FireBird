@@ -115,7 +115,8 @@ void CProductAlpacaStockDayLine::InquireData(std::stop_token st) {
 	}
 
 	// 如果没有日线数据（退市股票），则不再申请矫正数据
-	if (pvDayLine->empty() || pvDayLine->at(0).m_dayLine.empty()) return;
+	if (pvDayLine->empty()) return;
+	if (pvDayLine->at(0).m_dayLine.empty()) return;
 
 	auto inquireStringsSplit = CreateMessageWithSplit();
 	for (const auto& inquiry : *inquireStringsSplit) {

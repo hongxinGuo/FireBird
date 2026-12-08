@@ -123,8 +123,7 @@ void CVirtualWebSocket::Connecting(const string& url, const ix::OnMessageCallbac
 	m_webSocket.setOnMessageCallback(callback);
 
 	// Now that our callback is setup, we can start our background thread and receive messages
-	StartWebSocket();
-	ABSL_DCHECK(!IsOpen()); // StartWebSocket()是异步的
+	StartWebSocket(); // StartWebSocket()是异步的
 }
 
 void CVirtualWebSocket::MonitorWebSocket(bool fDataSourceError, bool fWebSocketOpened, const vector<string>& vSymbol) {

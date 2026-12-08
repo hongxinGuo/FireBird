@@ -26,6 +26,13 @@ using std::make_shared;
 
 cpr::Session CProductEastmoneyDayLine::session;
 
+static inline vector<string> UAList{
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2.1 Safari/605.1.15",
+	"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0",
+	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+};
+
 // Helper: parse one 东方财富 Kline line like:
 // "2024-12-31,6.29,6.18,6.32,6.17,483794,313479921.00,2.38,-1.75,-0.11,0.59"
 static bool ParseEastmoneyKlineLine(const std::string& line, CDayLine& outDayLine, long& lLastClose) {
@@ -188,6 +195,25 @@ void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 void CProductEastmoneyDayLine::UpdateSystemStatus() {
 	CChinaStockPtr pStock = gl_pDataContainerChinaStock->GetStock(GetIndex());
 	pStock->SetUpdateDayLine(false);
+}
+
+static string GetUAList() {
+	std::random_device r;
+	std::default_random_engine e1(r());
+	std::uniform_int_distribution<int> uniform_dist(1, 4);
+	int mean = uniform_dist(e1);
+	return UAList.at(mean);
+}
+cpr::Header CProductEastmoneyDayLine::CreateHeader() {
+	return cpr::Header{
+		{ "Host", "push2his.eastmoney.com" },
+		{ "Referer", "https://quote.eastmoney.com" },
+		{ "User-Agent", GetUAList() },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	};
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
