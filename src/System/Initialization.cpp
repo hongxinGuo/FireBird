@@ -349,20 +349,13 @@ void AssignDataSourceAndWebInquiryToMarket() {
 		break;
 	}
 
-	switch (gl_systemConfiguration.GetChinaMarketDayLineServer()) {
-	case TengxunDayLine_:
+
 		//使用腾讯日线数据服务器
+	if (gl_systemConfiguration.IsUsingTengxunDayLineServer()) {
 		gl_pTengxunDayLineDataSource->Enable(true);
-		gl_pEastmoneyDayLineDataSource->Enable(false);
-		break;
-	case EastmoneyDayLine_:
+	}
+	if (gl_systemConfiguration.IsUsingEastmoneyDayLineServer()) {
 		gl_pEastmoneyDayLineDataSource->Enable(true);
-		gl_pTengxunDayLineDataSource->Enable(false);
-		break;
-	default:
-		gl_pEastmoneyDayLineDataSource->Enable(true);
-		gl_pTengxunDayLineDataSource->Enable(false);
-		break;
 	}
 
 	// world market's data source

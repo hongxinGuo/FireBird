@@ -1049,10 +1049,11 @@ void CMainFrame::OnSize(UINT nType, int cx, int cy) {
 
 void CMainFrame::OnUsingTengxunDayLineDataServer() {
 	if (gl_pTengxunDayLineDataSource->IsEnable()) {
+		gl_systemConfiguration.SetUsingTengxunDayLineServer(false);
 		gl_pTengxunDayLineDataSource->Enable(false);
 	}
 	else {
-		gl_systemConfiguration.SetChinaMarketDayLineServer(TengxunDayLine_);
+		gl_systemConfiguration.SetUsingTengxunDayLineServer(true);
 		gl_pTengxunDayLineDataSource->Enable(true);
 	}
 }
@@ -1068,10 +1069,11 @@ void CMainFrame::OnUpdateUsingTengxunDayLineDataServer(CCmdUI* pCmdUI) {
 
 void CMainFrame::OnUsingEastmoneyDaylineDataServer() {
 	if (gl_pEastmoneyDayLineDataSource->IsEnable()) {
+		gl_systemConfiguration.SetUsingEastMoneyDayLineServer(false);
 		gl_pEastmoneyDayLineDataSource->Enable(false);
 	}
 	else {
-		gl_systemConfiguration.SetChinaMarketDayLineServer(EastmoneyDayLine_);
+		gl_systemConfiguration.SetUsingEastMoneyDayLineServer(true);
 		gl_pEastmoneyDayLineDataSource->Enable(true);
 	}
 }

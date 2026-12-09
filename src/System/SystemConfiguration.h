@@ -28,8 +28,6 @@ using std::literals::chrono_literals::operator ""h;
 enum EChinaMarketDataSourceServer : int {
 	SinaRealTime_ = 0,
 	TengxunRealTime_ = 1,
-	TengxunDayLine_ = 2,
-	EastmoneyDayLine_ = 3
 };
 
 class CSystemConfiguration final {
@@ -85,12 +83,7 @@ public:
 		m_iChinaMarketRealtimeServer = iChinaMarketRealtimeServer;
 		m_fUpdateDB = true;
 	}
-	[[nodiscard]] int GetChinaMarketDayLineServer() const noexcept { return m_iChinaMarketDayLineServer; }
 
-	void SetChinaMarketDayLineServer(const EChinaMarketDataSourceServer iChinaMarketDayLineServer) noexcept {
-		m_iChinaMarketDayLineServer = iChinaMarketDayLineServer;
-		m_fUpdateDB = true;
-	}
 	[[nodiscard]] auto GetChinaMarketRTDataInquiryTime() const noexcept { return m_chinaMarketRTDataInquiryTime; }
 	void SetChinaMarketRTDataInquiryTime(const int iChinaMarketRTDataInquiryTime) noexcept {
 		m_chinaMarketRTDataInquiryTime = milliseconds(iChinaMarketRTDataInquiryTime);
@@ -125,8 +118,16 @@ public:
 	[[nodiscard]] EChinaMarketDataSourceServer GetRTServer() const { return m_iChinaMarketRealtimeServer; }
 	[[nodiscard]] bool IsUsingSinaRTServer() const noexcept { return m_iChinaMarketRealtimeServer == SinaRealTime_; }
 	[[nodiscard]] bool IsUsingTengxunRTServer() const noexcept { return m_iChinaMarketRealtimeServer == TengxunRealTime_; }
-	[[nodiscard]] bool IsUsingTengxunDayLineServer() const noexcept { return m_iChinaMarketDayLineServer == TengxunDayLine_; }
-	[[nodiscard]] bool IsUsingEastmoneyDayLineServer() const noexcept { return m_iChinaMarketDayLineServer == EastmoneyDayLine_; }
+	[[nodiscard]] bool IsUsingTengxunDayLineServer() const noexcept { return m_bUsingTengxunDayLineServer; }
+	void SetUsingTengxunDayLineServer(const bool bUsingTengxunDayLineServer) noexcept {
+		m_bUsingTengxunDayLineServer = bUsingTengxunDayLineServer;
+		m_fUpdateDB = true;
+	}
+	[[nodiscard]] bool IsUsingEastmoneyDayLineServer() const noexcept { return m_bUsingEastMoneyDayLineServer; }
+	void SetUsingEastMoneyDayLineServer(const bool bUsingEastMoneyDayLineServer) noexcept {
+		m_bUsingEastMoneyDayLineServer = bUsingEastMoneyDayLineServer;
+		m_fUpdateDB = true;
+	}
 
 	void SetCurrentStock(const string& stock) noexcept { m_strCurrentStock = stock; }
 	string GetCurrentStock() const noexcept { return m_strCurrentStock; }
@@ -364,7 +365,8 @@ protected:
 
 	// 系统参数
 	EChinaMarketDataSourceServer m_iChinaMarketRealtimeServer{ SinaRealTime_ }; // 中国市场实时数据服务器.0:新浪实时数据服务器； 1:网易实时数据服务器。
-	EChinaMarketDataSourceServer m_iChinaMarketDayLineServer{ TengxunDayLine_ }; // 中国市场日线数据服务器。0:网易日线服务器；1:腾讯日线服务器。
+	bool m_bUsingEastMoneyDayLineServer{ true };
+	bool m_bUsingTengxunDayLineServer{ true };
 	milliseconds m_chinaMarketRTDataInquiryTime{ 250 }; // 中国市场实时数据查询间隔时间,单位为毫秒
 
 	// World Market

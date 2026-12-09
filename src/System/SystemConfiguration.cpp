@@ -195,25 +195,21 @@ void CSystemConfiguration::Update(shared_ptr<nlohmannJson> pJsonData) {
 	} catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
+
+
 	try {
-		sTemp = pJsonData->at("ChinaMarket").at("DayLineServer"); // 实时数据服务器选择.0:新浪实时数据；1：网易实时数据；2：腾讯实时数据（目前不使用）。
-		if (sTemp == "netease") {
-			m_iChinaMarketDayLineServer = EastmoneyDayLine_; //Note 网易日线数据服务器目前不可用，使用东方财富服务器代替
-			m_fUpdateDB = true;
-		}
-		else if (sTemp == "tengxun") {
-			m_iChinaMarketDayLineServer = TengxunDayLine_;
-		}
-		else if (sTemp == "eastmoney") {
-			m_iChinaMarketDayLineServer = EastmoneyDayLine_;
-		}
-		else {// 非法服务器名称，使用默认东方财富服务器
-			m_iChinaMarketDayLineServer = EastmoneyDayLine_;
-			m_fUpdateDB = true;
-		}
-	} catch (nlohmannJson::out_of_range&) {
+		m_bUsingTengxunDayLineServer = pJsonData->at("ChinaMarket").at("UsingTengxunDayLineServer");
+	}
+	catch (nlohmannJson::out_of_range) {
 		m_fUpdateDB = true;
 	}
+	try {
+		m_bUsingEastMoneyDayLineServer = pJsonData->at("ChinaMarket").at("UsingEastMoneyDayLineServer");
+	}
+	catch (nlohmannJson::out_of_range&) {
+		m_fUpdateDB = true;
+	}
+	
 	try {
 		//m_iChinaMarketRTDataInquiryTime = jsonData->at("ChinaMarket").at("RealtimeInquiryTime"); // 实时数据查询时间间隔（单位：毫秒）
 		int duration = pJsonData->at("ChinaMarket").at("RealtimeInquiryTime");
@@ -476,16 +472,8 @@ void CSystemConfiguration::UpdateJsonData(shared_ptr<nlohmannJson> pJsonData) {
 		(*pJsonData)["ChinaMarket"]["RealtimeServer"] = "sina";
 		break;
 	}
-	switch (m_iChinaMarketDayLineServer) {
-	case TengxunDayLine_:
-		(*pJsonData)["ChinaMarket"]["DayLineServer"] = "tengxun";
-		break;
-	case EastmoneyDayLine_:
-		(*pJsonData)["ChinaMarket"]["DayLineServer"] = "eastmoney";
-	default:
-		(*pJsonData)["ChinaMarket"]["DayLineServer"] = "eastmoney";
-		break;
-	}
+	(*pJsonData)["ChinaMarket"]["UsingTengxunDayLineServer"] = m_bUsingTengxunDayLineServer;
+	(*pJsonData)["ChinaMarket"]["UsingEastMoneyDayLineServer"] = m_bUsingEastMoneyDayLineServer;
 	(*pJsonData)["ChinaMarket"]["NumberOfRTDataSource"] = m_iNumberOfRTDataSource;
 	(*pJsonData)["ChinaMarket"]["RealtimeInquiryTime"] = m_chinaMarketRTDataInquiryTime.count();
 	(*pJsonData)["ChinaMarket"]["SavingStockDayLineThread"] = m_iSavingChinaMarketStockDayLineThread;

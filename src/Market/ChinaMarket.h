@@ -62,7 +62,6 @@ public:
 	bool TaskProcessTodayStock();
 
 	bool IsSavingDayLineDBTaskFinished();
-	void EnableDayLineDataSource();
 	bool CheckFastReceivingData();
 	long long GetHTTPStatus();
 	long long GetDayLineHTTPStatus();

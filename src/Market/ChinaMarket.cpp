@@ -657,17 +657,6 @@ bool CChinaMarket::IsSavingDayLineDBTaskFinished() {
 	return false;
 }
 
-void CChinaMarket::EnableDayLineDataSource() {
-	switch (gl_systemConfiguration.GetChinaMarketDayLineServer()) {
-	case TengxunDayLine_:
-		gl_pTengxunDayLineDataSource->Enable(true);
-		ABSL_DLOG(INFO) << "启动腾讯日线数据源\n";
-		break;
-	default:
-		gl_pTengxunDayLineDataSource->Enable(true);
-		break;
-	}
-}
 
 bool CChinaMarket::CheckFastReceivingData() {
 	if (gl_systemConfiguration.IsFastInquiringRTData()) {

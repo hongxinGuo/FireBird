@@ -25,6 +25,7 @@ using namespace std;
 
 CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
+	m_fEnable = gl_systemConfiguration.IsUsingEastmoneyDayLineServer();
 	m_strInquiryFunction = "";
 	m_strHeaders = "Referer:https://quote.eastmoney.com/\r\n\r\n";
 	m_iMaxNormalInquireTime = 500;
