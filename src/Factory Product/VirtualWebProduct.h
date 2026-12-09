@@ -68,6 +68,10 @@ public:
 		ABSL_DCHECK(false); // 不允许使用默认的CreateHeader()函数，必须在派生类中实现之。
 		return cpr::Header{};
 	}
+	virtual cpr::Cookies CreateCookie() {
+		ABSL_DCHECK(false); // 不允许使用默认的CreateCookie()函数，必须在派生类中实现之。
+		return cpr::Cookies{};
+	}
 	virtual cpr::Parameters CreateParameters() {
 		ABSL_DCHECK(false); // 不允许使用默认的CreateParameters()函数，必须在派生类中实现之。
 		return cpr::Parameters{};

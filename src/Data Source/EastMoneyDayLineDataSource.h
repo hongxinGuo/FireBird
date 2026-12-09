@@ -31,12 +31,16 @@ public:
 	void SetInquiryTime(int iTime) noexcept { m_InquiringTime = iTime; }
 	int GetInquiryTime() const noexcept { return m_InquiringTime; }
 
+	void IncreaseSuspendTime() noexcept;
+	void ResetSuspendTime() noexcept;
+
 protected:
 	bool m_fUpdateDayLine{ true }; // 每日更新公司日线数据
 	string m_strDownLoadingStockCode{};
 
 	time_point<steady_clock> m_PrevInquireTimePoint{};
-	int m_InquiringTime{ 7000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次10秒可以申请到数据。
+	int m_InquiringTime{ 7000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次7秒可以申请到数据。
+	int m_SuspendTime{ 0 }; // 查询中断时间。默认20秒，如果出现拒绝服务的话加大中断时间。
 };
 
 using CEastmoneyDayLineDataSourcePtr = shared_ptr<CEastmoneyDayLineDataSource>;

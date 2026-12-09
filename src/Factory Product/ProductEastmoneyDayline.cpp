@@ -24,8 +24,6 @@ using namespace simdjson;
 
 using std::make_shared;
 
-cpr::Session CProductEastmoneyDayLine::session;
-
 static inline vector<string> UAList{
 	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
@@ -218,8 +216,8 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	               CreateHeader(),
 	               CreateParameters(),
 	               CreateCookie(),
-	               cpr::Timeout{ 3000 },       // 3s
-	               cpr::ConnectTimeout{ 3000 }, // 3s
+	               cpr::Timeout{ 5000 },       // 5s
+	               cpr::ConnectTimeout{ 5000 }, // 5s
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
 		               gl_pChinaMarket->SetDayLineDataDownLoadNow(static_cast<int>(downLoadNow));
 		               return !st.stop_requested();
@@ -227,9 +225,11 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	);
 
 	if (IsWebError()) {
+		gl_pEastmoneyDayLineDataSource->IncreaseSuspendTime();
 		WebStatusCheck(m_r);
 		return;
 	}
+	gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
 
 	auto pDayLineData = make_shared<CDayLineWebData>();
 	const string strSymbol = gl_pDataContainerChinaStock->GetStock(m_index)->GetSymbol();
@@ -273,6 +273,23 @@ cpr::Header CProductEastmoneyDayLine::CreateHeader() {
 	std::uniform_int_distribution<int> uniform_dist(0, HeaderList.size() - 1);
 	int mean = uniform_dist(e1);
 	return HeaderList.at(mean);
+}
+
+std::string generate_qp_b_id() {
+	thread_local std::mt19937_64 rng(std::random_device{}());
+	const uint64_t high = rng();
+	const uint64_t low = rng();
+	char buffer[33];
+	std::snprintf(buffer, sizeof(buffer), "%016llx%016llx", static_cast<unsigned long long>(high), static_cast<unsigned long long>(low));
+	return std::string(buffer, 32);
+}
+
+cpr::Cookies CProductEastmoneyDayLine::CreateCookie() {
+	return cpr::Cookies{
+		{ "qgqp_b_id", generate_qp_b_id() },
+		{ "st_asi", "delete" },
+		{ "st_inapp", "0" }
+	};
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

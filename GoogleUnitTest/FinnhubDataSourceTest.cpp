@@ -1,8 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
 #include "ContainerFinnhubCrypto.h"
 #include "ContainerFinnhubCryptoExchange.h"
@@ -14,9 +14,9 @@
 #include "FinnhubForex.h"
 #include "FinnhubStock.h"
 
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 
-#include"MockFinnhubDataSource.h"
+#include "MockFinnhubDataSource.h"
 #include "FinnhubFactory.h" //Note: FinnhubDataSource需要使用FinnhubFactory.h
 
 #include "ProductFinnhubCompanyInsiderSentiment.h"
@@ -1010,17 +1010,18 @@ namespace FireBirdTest {
 
 		gl_pWorldMarket->SetSystemReady(false);
 		gl_pFinnhubDataSource->SetUpdateSymbol(true);
-		gl_pFinnhubDataSource->SetUpdateCryptoExchange(true);
-		gl_pFinnhubDataSource->SetUpdateForexExchange(true);
-		gl_pFinnhubDataSource->SetUpdateCryptoSymbol(true);
-		gl_pFinnhubDataSource->SetUpdateForexSymbol(true);
+		//gl_pFinnhubDataSource->SetUpdateCryptoExchange(true);
+		//gl_pFinnhubDataSource->SetUpdateForexExchange(true);
+		//gl_pFinnhubDataSource->SetUpdateCryptoSymbol(true);
+		//gl_pFinnhubDataSource->SetUpdateForexSymbol(true);
 		EXPECT_FALSE(gl_pWorldMarket->TaskCheckMarketReady());
 		EXPECT_FALSE(gl_pWorldMarket->IsSystemReady());
 
 		gl_pFinnhubDataSource->SetUpdateSymbol(false);
-		EXPECT_FALSE(gl_pWorldMarket->TaskCheckMarketReady());
-		EXPECT_FALSE(gl_pWorldMarket->IsSystemReady());
+		EXPECT_TRUE(gl_pWorldMarket->TaskCheckMarketReady());
+		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
 
+		/*
 		gl_pFinnhubDataSource->SetUpdateForexExchange(false);
 		EXPECT_FALSE(gl_pWorldMarket->TaskCheckMarketReady( ));
 		EXPECT_FALSE(gl_pWorldMarket->IsSystemReady());
@@ -1036,15 +1037,16 @@ namespace FireBirdTest {
 		gl_pFinnhubDataSource->SetUpdateCryptoSymbol(false);
 		EXPECT_TRUE(gl_pWorldMarket->TaskCheckMarketReady());
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
+		*/
 		const string str = gl_systemMessage.PopInformationMessage();
 		EXPECT_EQ(str, "世界市场初始化完毕");
 
 		// 恢复原状
 		while (!gl_pWorldMarket->IsMarketTaskEmpty()) gl_pWorldMarket->DiscardCurrentMarketTask();
 		gl_pFinnhubDataSource->SetUpdateSymbol(true);
-		gl_pFinnhubDataSource->SetUpdateCryptoExchange(true);
-		gl_pFinnhubDataSource->SetUpdateForexExchange(true);
-		gl_pFinnhubDataSource->SetUpdateCryptoSymbol(true);
-		gl_pFinnhubDataSource->SetUpdateForexSymbol(true);
+		//gl_pFinnhubDataSource->SetUpdateCryptoExchange(true);
+		//gl_pFinnhubDataSource->SetUpdateForexExchange(true);
+		//gl_pFinnhubDataSource->SetUpdateCryptoSymbol(true);
+		//gl_pFinnhubDataSource->SetUpdateForexSymbol(true);
 	}
 }

@@ -39,7 +39,7 @@ bool CEastmoneyDayLineDataSource::Reset() {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///
-// 抓取日线数据.开始于09:30:01
+// 抓取日线数据
 //
 // 为了防止与重启系统发生冲突，实际执行时间延后至09:30:01
 //
@@ -48,21 +48,20 @@ bool CEastmoneyDayLineDataSource::Reset() {
 bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
 	static int s_iSleep = 0;
 	static int s_number = 0;
-
 	std::random_device r;
 	// Choose a random mean between 1 and 4
 	std::default_random_engine e1(r());
-	std::uniform_int_distribution<int> uniform_dist(1, 4000);
+	std::uniform_int_distribution<int> uniform_dist(1000, 4000);
 	int mean = uniform_dist(e1);
-	if (s_iSleep > 30 + s_number) {
+	if (s_iSleep > 20 + s_number) {
 		s_iSleep = 0;
 		s_number = mean / 200;
-		int time = 180000 + mean * 50;
+		int time = 90000 + mean;
 		m_PrevInquireTimePoint += milliseconds(time);
-		ABSL_DLOG(INFO) << std::format("Eastmoney DayLine server suspended %d seconds\n", time / 1000);
 	}
+
 	const auto llTickCount = GetTickCount();
-	if (llTickCount < m_PrevInquireTimePoint + milliseconds(m_InquiringTime + mean)) return false;
+	if (llTickCount < m_PrevInquireTimePoint + milliseconds(m_SuspendTime + m_InquiringTime + mean)) return false;
 	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。
 	if (!IsInquiring()) {
 		m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
@@ -141,4 +140,18 @@ void CEastmoneyDayLineDataSource::CheckWebData(const string& text) {
 /// <param name="strStockCode"></param>
 void CEastmoneyDayLineDataSource::SetDownLoadingStockCode(const string& strStockCode) {
 	m_strDownLoadingStockCode = strStockCode;
+}
+
+void CEastmoneyDayLineDataSource::IncreaseSuspendTime() noexcept {
+	if (m_SuspendTime == 0) {
+		m_SuspendTime = 30000;
+		return;
+	}
+	else {
+		m_SuspendTime *= 2;
+	}
+}
+
+void CEastmoneyDayLineDataSource::ResetSuspendTime() noexcept {
+	m_SuspendTime = 0;
 }

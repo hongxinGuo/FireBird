@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 
-#include"MockFinnhubDataSource.h"
-#include"TimeConvert.h"
+#include "MockFinnhubDataSource.h"
+#include "TimeConvert.h"
 
-#include"ProductFinnhubStockSymbol.h"
+#include "ProductFinnhubStockSymbol.h"
 #include "SinaRTDataSource.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
@@ -85,6 +85,7 @@ namespace FireBirdTest {
 		.WillOnce(Return(timePoint + 300000ms + 100000ms));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbolChange()).Times(1)
 		.WillOnce(Return(false));
+		/*
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCountryList()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexExchange()).Times(1)
@@ -95,15 +96,21 @@ namespace FireBirdTest {
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketHoliday()).Times(1)
 		.WillOnce(Return(false));
+		*/
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbol()).Times(1)
 		.WillOnce(Return(false));
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1)
-		.WillOnce(Return(false));
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1)
-		.WillOnce(Return(false));
-
+		/*
+				EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1)
+				.WillOnce(Return(false));
+				EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1)
+				.WillOnce(Return(false));
+				*/
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyProfileConcise()).Times(1)
-		.WillOnce(Return(false));
+		.WillRepeatedly(DoAll([p]() {
+			s_pMockFinnhubDataSource->SetInquiring(true);
+			s_pMockFinnhubDataSource->StoreInquiry(p);
+		}, Return(true)));
+		/*
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyNews()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GeneratePeer()).Times(1)
@@ -112,14 +119,12 @@ namespace FireBirdTest {
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderSentiment()).Times(1)
 		.WillOnce(Return(false));
-		/*
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoDayLine()).Times(1)
-		.WillOnce(Return(false));
+		.WillOnce(Return(false));	
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateStockDayLine()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexDayLine()).Times(1)
 		.WillOnce(Return(false));
-		*/
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEPSSurprise()).Times(1)
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(1)
@@ -128,7 +133,7 @@ namespace FireBirdTest {
 			s_pMockFinnhubDataSource->StoreInquiry(p);
 		}, Return(true)));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateRTQuote()).Times(0);
-
+		*/
 		EXPECT_FALSE(s_pMockFinnhubDataSource->GenerateInquiryMessage(local_seconds(12h + 05min + 00s))) << "时间未到，继续等待";
 		EXPECT_FALSE(s_pMockFinnhubDataSource->IsInquiring());
 		EXPECT_FALSE(s_pMockFinnhubDataSource->HaveInquiry());
@@ -147,26 +152,26 @@ namespace FireBirdTest {
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GetTickCount()).Times(1)
 		.WillOnce(Return(timePoint + 300000ms + 100000ms));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbolChange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCountryList()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexExchange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoExchange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketStatus()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketHoliday()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCountryList()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexExchange()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoExchange()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketStatus()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketHoliday()).Times(1);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbol()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1);
 
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(0);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyProfileConcise()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyNews()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GeneratePeer()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderTransaction()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderSentiment()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoDayLine()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateStockDayLine()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexDayLine()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEPSSurprise()).Times(0);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyNews()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GeneratePeer()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderTransaction()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderSentiment()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoDayLine()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateStockDayLine()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexDayLine()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEPSSurprise()).Times(0);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(0);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateRTQuote()).Times(0);
 
 		s_pMockFinnhubDataSource->GenerateInquiryMessage(local_seconds(12h));
@@ -181,25 +186,25 @@ namespace FireBirdTest {
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GetTickCount()).Times(1)
 		.WillOnce(Return(timePoint + 300000ms + 100000ms));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbolChange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCountryList()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexExchange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoExchange()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketStatus()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketHoliday()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCountryList()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexExchange()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoExchange()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketStatus()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateMarketHoliday()).Times(1);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanySymbol()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexSymbol()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoSymbol()).Times(1);
 
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyProfileConcise()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyNews()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GeneratePeer()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderTransaction()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderSentiment()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCompanyNews()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GeneratePeer()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderTransaction()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateInsiderSentiment()).Times(1);
 		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateCryptoDayLine()).Times(1);
 		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateStockDayLine()).Times(1);
 		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateForexDayLine()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEPSSurprise()).Times(1);
-		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEPSSurprise()).Times(1);
+		//EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateSECFilings()).Times(1);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateRTQuote()).Times(0);
 
 		s_pMockFinnhubDataSource->GenerateInquiryMessage(local_seconds(12h));

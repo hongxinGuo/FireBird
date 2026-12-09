@@ -35,19 +35,9 @@ public:
 	void UpdateSystemStatus() override;
 
 	cpr::Header CreateHeader() override;
-	cpr::Cookies CreateCookie() {
-		return cpr::Cookies{
-			{ "qgqp_b_id", "0a8f9e1d2c3b4a5e6f7a8b9c0d1e2f3a" },
-			{ "st_asi", "delete" },
-			{ "st_pvi", "99492019384729" },
-			{ "st_inapp", "0" }
-		};
-	}
+	cpr::Cookies CreateCookie() override;
 	cpr::Parameters CreateParameters() override;
 
 	shared_ptr<vector<string>> CreateMessage() override;
 	CDayLinesPtr Parse(const string& svData, const string& strStockCode);
-
-protected:
-	static cpr::Session session;
 };
