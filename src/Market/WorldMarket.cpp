@@ -362,9 +362,11 @@ int CWorldMarket::ProcessTask() {
 				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(20h));
 			}
 			else { // 当日20时之后或者第二日交易时间前
+				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
 				gl_pTiingoDataSource->SetUpdateChosenStockDayLine(true);
 				gl_pTiingoDataSource->SetUpdateDayLine(true);
+				gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
 			}
 			break;
 		case WORLD_MARKET_TIINGO_PROCESS_DAYLINE_:
@@ -376,8 +378,8 @@ int CWorldMarket::ProcessTask() {
 			}
 			break;
 		case WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_:
-			if (gl_pWorldMarket->GetMarketDate() == gl_pWorldMarket->GetCurrentTradeDate() && GetMarketTime() < local_seconds(19h)) {
-				AddTask(WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_, local_seconds(19h));
+			if (gl_pWorldMarket->GetMarketDate() == gl_pWorldMarket->GetCurrentTradeDate() && GetMarketTime() < local_seconds(20h)) {
+				AddTask(WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_, local_seconds(20h));
 			}
 			else { // 当日19时之后或者第二日交易时间前
 				if (gl_pTiingoDataSource->IsUpdateStockSymbol()) {
