@@ -1,16 +1,16 @@
 #include "pch.h"
 
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 #include "ProductTiingoFinancialState.h"
 
 #include "ContainerTiingoStock.h"
 #include "jsonParse.h"
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 #include "WorldMarket.h"
-#include"TiingoCompanyFinancialState.h"
+#include "TiingoCompanyFinancialState.h"
 #include "TiingoDataSource.h"
 #include "TimeConvert.h"
-#include"cpr/cpr.h"
+#include "cpr/cpr.h"
 
 using namespace std;
 using namespace simdjson;
@@ -116,11 +116,12 @@ void CProductTiingoFinancialState::InquireData(std::stop_token st) {
 		m_r = cpr::Get(cpr::Url{ s },
 		               cpr::Timeout{ 60000 },       // 60s
 		               cpr::ConnectTimeout{ 60000 }, // 60s
-									 cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-										 gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-										 return !st.stop_requested();
-										 })
+		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+			               return !st.stop_requested();
+		               })
 		);
+		CheckWebData(m_r.text);
 		if (IsWebError()) {
 			WebStatusCheck(m_r);
 		}

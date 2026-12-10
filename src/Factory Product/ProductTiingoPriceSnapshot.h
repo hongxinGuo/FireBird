@@ -7,17 +7,17 @@ using std::chrono::local_days;
 using std::vector;
 using std::shared_ptr;
 
-constexpr int needMoreDayLineData_{ 5 }; // 申请日线数据时，总是多申请至少一天的数据，以便使用前日收盘价作为昨收。
-
 // 用于接收解析结果的轻量结构体
 struct DailyBar {
 	std::string ticker;
-	std::string date;
+	local_days date;
 	double close{ 0.0 };
 	double open{ 0.0 };
 	double high{ 0.0 };
 	double low{ 0.0 };
 	int64_t volume{ 0 };
+	double dividend{ 0.0 };
+	double splitFactor{ 1.0 };
 };
 
 class CProductTiingoPriceSnapshot final : public CProductTiingo {
@@ -34,12 +34,10 @@ public:
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
-	std::vector<DailyBar> Parse(const string& text);
-
-	string GetDayLineInquiryParam(const string& strSymbol, local_days lStartDate, local_days lCurrentDate);
+	std::shared_ptr<std::vector<DailyBar>> Parse(const string& text);
+	int UpdateTiingoDayLine(std::shared_ptr<std::vector<DailyBar>> pDayLines);
 
 private:
 };
 
-using CTiingoStockDayLinePtr = shared_ptr<CProductTiingoPriceSnapshot>;
+using CProductTiingoPriceSnapshotPtr = shared_ptr<CProductTiingoPriceSnapshot>;

@@ -1,20 +1,20 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 #include <gmock/gmock-more-matchers.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"FinnhubStock.h"
-#include"FinnhubForex.h"
-#include"FinnhubDataSource.h"
-#include"FinnhubCrypto.h"
+#include "FinnhubStock.h"
+#include "FinnhubForex.h"
+#include "FinnhubDataSource.h"
+#include "FinnhubCrypto.h"
 #include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "ContainerFinnhubCountry.h"
 #include "ContainerFinnhubCrypto.h"
@@ -26,7 +26,7 @@
 #include "dataBaseConnector.h"
 #include "EconomicCalendar.h"
 #include "MarketTask.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "SystemConfiguration.h"
 #include "TiingoStock.h"
 #include "TimeConvert.h"
@@ -827,7 +827,7 @@ namespace FireBirdTest {
 
 		pTask = gl_pWorldMarket->GetMarketTask();
 		EXPECT_EQ(pTask->GetType(), WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_);
-		EXPECT_EQ(pTask->GetTime(), local_seconds(2h + 00min + 30s));
+		EXPECT_EQ(pTask->GetTime(), local_seconds(1h + 04min + 10s));
 		gl_pWorldMarket->DiscardCurrentMarketTask();
 
 		pTask = gl_pWorldMarket->GetMarketTask();
@@ -887,7 +887,7 @@ namespace FireBirdTest {
 
 		pTask = gl_pWorldMarket->GetMarketTask();
 		EXPECT_EQ(pTask->GetType(), WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_);
-		EXPECT_EQ(pTask->GetTime(), gl_pWorldMarket->GetResetTime() + 1h + 1min + 30s);
+		EXPECT_EQ(pTask->GetTime(), gl_pWorldMarket->GetResetTime() + 5min + 10s);
 		gl_pWorldMarket->DiscardCurrentMarketTask();
 
 		pTask = gl_pWorldMarket->GetMarketTask();

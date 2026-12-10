@@ -1,4 +1,4 @@
-#include"pch.h"
+#include "pch.h"
 
 #include "TimeConvert.h"
 
@@ -46,6 +46,51 @@ local_days GetCurrentMonday(local_days ld) {
 	weekday wd{ ld };
 	int wd_index = static_cast<int>(wd.c_encoding());
 	return ld - days{ (wd_index + 6) % 7 };
+}
+
+local_days GetLastTradeDate(local_days currentTradeDay) {
+	{
+		days day;
+		weekday weekDay = weekday{ currentTradeDay };
+		if (weekDay == std::chrono::Monday) {
+			day = std::chrono::days(3); // 周五
+		}
+		else if (weekDay == std::chrono::Sunday) {
+			day = std::chrono::days(3); // 周四
+		}
+		else if (weekDay == std::chrono::Saturday) {
+			day = std::chrono::days(2); // 周四
+		}
+		else {
+			day = std::chrono::days(1); // 上一日
+		}
+		return currentTradeDay - day;
+	}
+}
+
+local_days GetCurrentTradeDate(local_days currentTradeDay) {
+	days day(0);
+	weekday weekDay = weekday{ currentTradeDay };
+	if (weekDay == std::chrono::Saturday) {
+		day = days(1); // 周五
+	}
+	else if (weekDay == std::chrono::Sunday) {
+		day = days(2); // 周五
+	}
+	return currentTradeDay - day;
+}
+
+local_days GetNextTradeDate(local_days currentTradeDay) {
+	days day{ 1 };
+	weekday weekDay = weekday{ currentTradeDay };
+	if (weekDay == std::chrono::Saturday) {
+		++day; // 下周一
+	}
+	else if (weekDay == std::chrono::Friday) {
+		++day; // 下周一
+		++day;
+	}
+	return currentTradeDay + day;
 }
 
 string FormatToMK(int64_t iNumber) {

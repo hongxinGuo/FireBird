@@ -33,6 +33,10 @@ local_days GetNextMonday(local_days ld);
 local_days GetPrevMonday(local_days ld);
 local_days GetCurrentMonday(local_days ld);
 
+local_days GetLastTradeDate(local_days currentTradeDay);// 当前交易日的前一个交易日（从昨日开市时间至本日开市时间）计算当前交易日的上一个交易日。周二至周五为上一日，周六和周日为周四，周一为周五。
+local_days GetCurrentTradeDate(local_days currentTradeDay);// 当前交易日（从本日九点半至次日开市时间）,计算当前交易日。周一至周五为当日，周六和周日为周五
+local_days GetNextTradeDate(local_days currentTradeDay);// 下一个交易日（从次日开市时间至后日开市时间）
+
 inline local_seconds GetNextSecond(const hh_mm_ss<seconds>& time) { return local_seconds(time.to_duration() + seconds(1)); }
 inline local_seconds GetNextSecond(local_seconds time) { return local_seconds(time + seconds(1)); }
 

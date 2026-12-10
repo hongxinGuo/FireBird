@@ -13,6 +13,7 @@
 
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
+#include "TiingoDataSource.h"
 
 CAlpacaDataSource::CAlpacaDataSource() {
 	m_pAlpacaFactory = std::make_unique<CAlpacaFactory>();
@@ -56,7 +57,6 @@ bool CAlpacaDataSource::Reset() {
 bool CAlpacaDataSource::GenerateInquiryMessage(const local_seconds& lCurrentTime) {
 	const auto llTickCount = GetTickCount();
 
-	if (gl_systemConfiguration.IsWebBusy()) return false; // 网络出现问题时，不申请Alpha Vantage各数据。
 	if (llTickCount <= (m_PrevInquireTimePoint + gl_systemConfiguration.GetWorldMarketAlpacaInquiryTime())) return false;
 	m_PrevInquireTimePoint = llTickCount;
 	ABSL_DCHECK(!IsInquiring());
@@ -92,6 +92,8 @@ bool CAlpacaDataSource::GenerateStockDayLine() {
 	bool haveInquiry = false;
 	CTiingoStockPtr item;
 	if (IsUpdateStockDayLine()) {
+		ABSL_DCHECK(!gl_pTiingoDataSource->IsUpdatePriceSnapshot()); // 申请Alpaca日线数据前，先申请Tiingo价格快照数据，保证日线数据的完整性。
+		ABSL_DCHECK(gl_pTiingoDataSource->IsUpdateDayLine()); // Alpaca日线数据申请必须在Tiingo日线数据申请之前。
 		bool found = false;
 		size_t pos;
 		for (pos = 0; pos < size; ++pos) {

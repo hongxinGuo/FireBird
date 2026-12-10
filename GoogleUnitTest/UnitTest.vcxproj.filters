@@ -570,6 +570,9 @@
     <ClCompile Include="AlpacaWebSocketTest.cpp">
       <Filter>Test源文件\Web Socket</Filter>
     </ClCompile>
+    <ClCompile Include="ProductTiingoPriceSnapshotTest.cpp">
+      <Filter>Test源文件\Factory Product\Tiingo</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GeneralCheck.h">

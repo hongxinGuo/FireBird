@@ -35,6 +35,15 @@ CTiingoStock::CTiingoStock() {
 	CTiingoStock::ResetAllUpdateDate();
 }
 
+bool CTiingoStock::ISChinaMarket() {
+	return m_strExchange == "SHE" || m_strExchange == "SHEB" || m_strExchange == "SHG" || m_strExchange == "SHGB";
+}
+
+bool CTiingoStock::IsUSMarket() {
+	return m_strExchange == "AMEX" || m_strExchange == "BATS" || m_strExchange == "EXPM" || m_strExchange == "NASDAQ"
+	|| m_strExchange == "PINK" || m_strExchange.substr(0, 4) == "NYSE" || m_strExchange.substr(0, 3) == "OTC";
+}
+
 void CTiingoStock::ResetAllUpdateDate() {
 	SetStatementLastUpdatedDate(toLocalDays(19800101));
 	SetCompanyFinancialStatementUpdateDate(toLocalDays(19800101));
@@ -341,12 +350,12 @@ void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate)
 }
 
 void CTiingoStock::CheckStockDailyMetaStatus(chrono::local_days currentTradeDate) {
-	if (GetUpdateStockDailyMetaDate() >= currentTradeDate) {
-		SetUpdateStockDailyMeta(false);
-	}
-	else {
-		SetUpdateStockDailyMeta(true);
-	}
+	SetUpdateStockDailyMeta(false);
+	if (weekday(currentTradeDate) != std::chrono::Sunday) return;
+	if (!IsActive()) return;
+		if (GetUpdateStockDailyMetaDate() >= currentTradeDate) {
+			SetUpdateStockDailyMeta(false);
+		}
 }
 
 local_days CTiingoStock::GetStatementLastUpdatedDate() {

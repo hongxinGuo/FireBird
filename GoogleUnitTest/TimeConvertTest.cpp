@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 #include "SystemConfiguration.h"
 
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 
 using namespace std;
 
@@ -237,6 +237,42 @@ namespace FireBirdTest {
 		EXPECT_EQ(toLocalDays(20200720), GetNextMonday(toLocalDays(20200717)));
 		EXPECT_EQ(toLocalDays(20200720), GetNextMonday(toLocalDays(20200718)));
 		EXPECT_EQ(toLocalDays(20200720), GetNextMonday(toLocalDays(20200719)));
+	}
+
+	TEST_F(CTimeConvertTest, TestGetLastTradeDate) {
+		EXPECT_EQ(toLocalDays(20200717), GetLastTradeDate(toLocalDays(20200720))) << "20200720为星期一";
+		EXPECT_EQ(toLocalDays(20200720), GetLastTradeDate(toLocalDays(20200721)));
+		EXPECT_EQ(toLocalDays(20200721), GetLastTradeDate(toLocalDays(20200722)));
+		EXPECT_EQ(toLocalDays(20200722), GetLastTradeDate(toLocalDays(20200723)));
+		EXPECT_EQ(toLocalDays(20200723), GetLastTradeDate(toLocalDays(20200724))) << "20200724为星期五";
+		EXPECT_EQ(toLocalDays(20200723), GetLastTradeDate(toLocalDays(20200725)));
+		EXPECT_EQ(toLocalDays(20200723), GetLastTradeDate(toLocalDays(20200726)));
+		EXPECT_EQ(toLocalDays(20200724), GetLastTradeDate(toLocalDays(20200727)));
+		EXPECT_EQ(toLocalDays(20200727), GetLastTradeDate(toLocalDays(20200728)));
+	}
+
+	TEST_F(CTimeConvertTest, TestGetCurrentTradeDate) {
+		EXPECT_EQ(toLocalDays(20200720), GetCurrentTradeDate(toLocalDays(20200720))) << "20200720为星期一";
+		EXPECT_EQ(toLocalDays(20200721), GetCurrentTradeDate(toLocalDays(20200721)));
+		EXPECT_EQ(toLocalDays(20200722), GetCurrentTradeDate(toLocalDays(20200722)));
+		EXPECT_EQ(toLocalDays(20200723), GetCurrentTradeDate(toLocalDays(20200723)));
+		EXPECT_EQ(toLocalDays(20200724), GetCurrentTradeDate(toLocalDays(20200724))) << "20200724为星期五";
+		EXPECT_EQ(toLocalDays(20200724), GetCurrentTradeDate(toLocalDays(20200725)));
+		EXPECT_EQ(toLocalDays(20200724), GetCurrentTradeDate(toLocalDays(20200726)));
+		EXPECT_EQ(toLocalDays(20200727), GetCurrentTradeDate(toLocalDays(20200727)));
+		EXPECT_EQ(toLocalDays(20200728), GetCurrentTradeDate(toLocalDays(20200728)));
+	}
+
+	TEST_F(CTimeConvertTest, TestGetNextTradeDate) {
+		EXPECT_EQ(toLocalDays(20200720), GetNextTradeDate(toLocalDays(20200718))) << "20200718为星期六";
+		EXPECT_EQ(toLocalDays(20200720), GetNextTradeDate(toLocalDays(20200719)));
+		EXPECT_EQ(toLocalDays(20200721), GetNextTradeDate(toLocalDays(20200720)));
+		EXPECT_EQ(toLocalDays(20200722), GetNextTradeDate(toLocalDays(20200721)));
+		EXPECT_EQ(toLocalDays(20200723), GetNextTradeDate(toLocalDays(20200722))) << "20200723为星期三";
+		EXPECT_EQ(toLocalDays(20200724), GetNextTradeDate(toLocalDays(20200723)));
+		EXPECT_EQ(toLocalDays(20200727), GetNextTradeDate(toLocalDays(20200724)));
+		EXPECT_EQ(toLocalDays(20200727), GetNextTradeDate(toLocalDays(20200725)));
+		EXPECT_EQ(toLocalDays(20200727), GetNextTradeDate(toLocalDays(20200726)));
 	}
 
 	TEST_F(CTimeConvertTest, TestGetCurrentMonday) {

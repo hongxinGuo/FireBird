@@ -1,18 +1,18 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
 #include "ContainerTiingoStock.h"
 #include "FinnhubInquiryType.h"
-#include"TiingoDataSource.h"
-#include"WorldMarket.h"
+#include "TiingoDataSource.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
-#include"TiingoStock.h"
+#include "TiingoStock.h"
 
-#include"ProductDummy.h"
+#include "ProductDummy.h"
 #include "ProductTiingoCryptoSymbol.h"
 #include "ProductTiingoFinancialState.h"
 #include "ProductTiingoFundamentalDefinition.h"
@@ -21,7 +21,7 @@
 #include "ProductTiingoStockProfile.h"
 #include "InaccessibleSymbol.h"
 #include "SystemConfiguration.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 #include "TimeConvert.h"
 
 using namespace testing;
@@ -264,6 +264,8 @@ namespace FireBirdTest {
 		CTiingoStockPtr pStock;
 
 		EXPECT_FALSE(gl_systemConfiguration.IsUpdateDB());
+		EXPECT_TRUE(m_pTiingoDataSource->IsUpdatePriceSnapshot());
+		m_pTiingoDataSource->SetUpdatePriceSnapshot(false); // 申请Tiingo日线数据时，确保Tiingo价格快照数据已经申请了
 
 		gl_pWorldMarket->SetSystemReady(true);
 		for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {

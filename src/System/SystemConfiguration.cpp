@@ -9,7 +9,6 @@
 #include "SinaRTDataSource.h"
 #include "TengxunRTDataSource.h"
 #include "TimeConvert.h"
-#include "FinnhubDataSource.h"
 
 #include <fstream>
 using std::fstream;
@@ -196,20 +195,17 @@ void CSystemConfiguration::Update(shared_ptr<nlohmannJson> pJsonData) {
 		m_fUpdateDB = true;
 	}
 
-
 	try {
 		m_bUsingTengxunDayLineServer = pJsonData->at("ChinaMarket").at("UsingTengxunDayLineServer");
-	}
-	catch (nlohmannJson::out_of_range) {
+	} catch (nlohmannJson::out_of_range) {
 		m_fUpdateDB = true;
 	}
 	try {
 		m_bUsingEastMoneyDayLineServer = pJsonData->at("ChinaMarket").at("UsingEastMoneyDayLineServer");
-	}
-	catch (nlohmannJson::out_of_range&) {
+	} catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
-	
+
 	try {
 		//m_iChinaMarketRTDataInquiryTime = jsonData->at("ChinaMarket").at("RealtimeInquiryTime"); // 实时数据查询时间间隔（单位：毫秒）
 		int duration = pJsonData->at("ChinaMarket").at("RealtimeInquiryTime");

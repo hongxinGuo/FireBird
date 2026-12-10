@@ -1,8 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"gtest/gtest.h"
+#include "gtest/gtest.h"
 
-#include"FinnhubInquiryType.h"
+#include "FinnhubInquiryType.h"
 
 using namespace testing;
 
@@ -119,8 +119,9 @@ namespace FireBirdTest {
 		EXPECT_EQ(TIINGO_STOCK_DAILY_META_, TIINGO_FUNDAMENTAL_DEFINITION_ + 1);
 		EXPECT_EQ(TIINGO_FINANCIAL_STATEMENT_, TIINGO_STOCK_DAILY_META_ + 1);
 		EXPECT_EQ(TIINGO_IEX_TOP_OF_BOOK_, TIINGO_FINANCIAL_STATEMENT_ + 1);
+		EXPECT_EQ(TIINGO_PRICE_SNAPSHOT_, TIINGO_IEX_TOP_OF_BOOK_ + 1);
 
 		// Accessory product
-		EXPECT_EQ(ACCESSORY_INDEX_NASDAQ100_STOCKS_, TIINGO_IEX_TOP_OF_BOOK_ + 1);
+		EXPECT_EQ(ACCESSORY_INDEX_NASDAQ100_STOCKS_, TIINGO_PRICE_SNAPSHOT_ + 1);
 	}
 }

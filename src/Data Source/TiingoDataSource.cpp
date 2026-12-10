@@ -281,6 +281,7 @@ bool CTiingoDataSource::GenerateInquiryMessage(const chrono::local_seconds& curr
 	ABSL_DCHECK(currentTime <= GetPrevTime(gl_systemConfiguration.GetWorldMarketResettingTime(), 0h, 10min, 0s)
 		|| currentTime >= GetNextTime(gl_systemConfiguration.GetWorldMarketResettingTime(), 0h, 5min, 0s)); // 重启市场时不允许接收网络信息。
 	if (GenerateMarketNews()) return true; // Note 此项必须位于第一位，用于判断tiingo账户的类型。
+	//if (GeneratePriceSnapshot()) return true; // 申请价格快照数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行
 	if (GenerateSupportedTickers()) return true; // 申请今日的有效股票代码表
 	if (GenerateFundamentalDefinition()) return true;
 	if (GenerateCompanySymbol()) return true;
@@ -288,6 +289,7 @@ bool CTiingoDataSource::GenerateInquiryMessage(const chrono::local_seconds& curr
 	//if (GenerateIEXTopOfBook()) return true; // Note 免费账户的此项数据已经不包含所有股票的即时信息
 	if (GenerateChosenStockDayLine()) return true; // 无论免费还是付费，都先申请自选股的日线数据。
 	if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) { // 免费账户不申请所有股票的日线数据，付费账户才申请所有股票的日线数据。
+		if (GeneratePriceSnapshot()) return true; // 申请价格快照数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。
 		if (GenerateDayLine()) return true; // 申请日线数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。Note:免费账户只更新自选股的日线
 		if (GenerateStockDailyMeta()) return true; // 公司Meta数据申请要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。
 		if (GenerateFinancialState()) return true;
@@ -525,6 +527,19 @@ bool CTiingoDataSource::GenerateStockDailyMetaPaidAccount() {
 	return fHaveInquiry;
 }
 
+bool CTiingoDataSource::GeneratePriceSnapshot() {
+	auto isUpdateNeeded = [this]() { return IsUpdatePriceSnapshot(); };
+	auto createProduct = [this](int inquireType) {
+		return m_pTiingoFactory->CreateProduct(gl_pWorldMarket, inquireType);
+	};
+	return GenerateSimpleInquiry(
+		TIINGO_PRICE_SNAPSHOT_,
+		isUpdateNeeded,
+		createProduct,
+		[] { gl_systemMessage.SetCurrentTiingoFunction("Price snapshot"); }
+	);
+}
+
 bool CTiingoDataSource::GenerateChosenStockDayLine() {
 	bool fHaveInquiry = false;
 	size_t lStockSetSize = gl_pDataContainerTiingoChosenStock->Size();
@@ -564,7 +579,6 @@ bool CTiingoDataSource::GenerateChosenStockDayLine() {
 //
 // 
 // 付费账户下载所有日线，免费账户仅下载自选股票的日线。
-// Note 当接收市场新闻时，同时决定本账户是否是付费的。
 //
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CTiingoDataSource::GenerateDayLine() {
@@ -575,13 +589,13 @@ bool CTiingoDataSource::GenerateDayLine() {
 
 	ABSL_DCHECK(!IsInquiring());
 	if (IsUpdateDayLine()) {
+		ABSL_DCHECK(!IsUpdatePriceSnapshot()); // 申请日线数据前，先申请价格快照数据，保证日线数据的完整性。
 		size_t currentUpdatePos;
 		CTiingoStockPtr pTiingoStock;
 		bool fFound = false;
 		for (currentUpdatePos = 0; currentUpdatePos < lStockSetSize; currentUpdatePos++) {
 			pTiingoStock = gl_pDataContainerTiingoStock->GetStock(currentUpdatePos);
 			if (pTiingoStock->IsUpdateDayLine()) {
-				ABSL_DCHECK(pTiingoStock->IsActive()); // 活跃股票？
 				if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) { // 付费账户下载所有股票的日线
 					fFound = true;
 					break;
@@ -626,7 +640,7 @@ bool CTiingoDataSource::GenerateFinancialState() {
 		CTiingoStockPtr pTiingoStock;
 		for (currentUpdatePos = 0; currentUpdatePos < lStockSetSize; currentUpdatePos++) {
 			pTiingoStock = gl_pDataContainerTiingoStock->GetStock(currentUpdatePos);
-			if (pTiingoStock->IsUpdateFinancialState()) {
+			if (pTiingoStock->IsUSMarket() && pTiingoStock->IsUpdateFinancialState()) {
 				if (gl_systemConfiguration.IsTiingoAccountAddOnPaid()) {
 					fFound = true;
 					break;

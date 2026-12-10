@@ -1,7 +1,7 @@
 #pragma once
 
 #include "VirtualStock.h"
-#include"ContainerTiingoStockDayLine.h"
+#include "ContainerTiingoStockDayLine.h"
 
 class CTiingoCandleLine;
 class CTiingoCompanyFinancialState;
@@ -80,6 +80,9 @@ public:
 	// Getter and Setter for m_strDataProviderPermaTicker
 	string GetDataProviderPermaTicker() const { return m_strDataProviderPermaTicker; }
 	void SetDataProviderPermaTicker(const string& val) { m_strDataProviderPermaTicker = val; }
+
+	bool ISChinaMarket();
+	bool IsUSMarket();
 
 	void ResetAllUpdateDate() override;
 	int GetRatio() const override { return 1000000; }; // 

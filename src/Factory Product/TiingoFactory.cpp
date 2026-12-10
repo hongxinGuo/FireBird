@@ -14,6 +14,7 @@
 #include "ProductTiingoFundamentalDefinition.h"
 #include "ProductTiingoIEXTopOFBook.h"
 #include "ProductTiingoMarketNews.h"
+#include "ProductTiingoPriceSnapshot.h"
 #include "ProductTiingoStockDailyMeta.h"
 #include "ProductTiingoSupportedTickers.h"
 #include "SystemMessage.h"
@@ -91,6 +92,9 @@ CVirtualWebProductPtr CTiingoFactory::CreateProduct(CVirtualMarketPtr pMarket, i
 		break;
 	case TIINGO_IEX_TOP_OF_BOOK_:
 		p = make_shared<CProductTiingoIEXTopOfBook>();
+		break;
+	case TIINGO_PRICE_SNAPSHOT_:
+		p = make_shared<CProductTiingoPriceSnapshot>();
 		break;
 	default:
 		p = make_shared<CProductDummy>();

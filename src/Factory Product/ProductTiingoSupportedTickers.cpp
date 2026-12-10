@@ -167,9 +167,24 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 	string sToken = gl_pTiingoDataSource->GetToken();
 	m_strInquiringSymbol = "All";
 	m_inquiryString = m_strInquiryFunction;
-
+	cpr::Header header{
+		{ "Host", "apimedia.tiingo.com" },
+		{ "Referer", "https://quote.tiingo.com" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+		{ "Sec-CH-UA", R"("Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24")" },
+		{ "Sec-CH-UA-Mobile", "?0" },
+		{ "Sec-CH-UA-Platform", R"("Windows")" },
+		{ "Sec-Fetch-Dest", "empty" },
+		{ "Sec-Fetch-Mode", "cors" },
+		{ "Sec-Fetch-Site", "same-site" },
+		{ "Accept", "*/*" },
+		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
+		{ "Connection", "keep_alive" }
+	};
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
-	               CreateHeader(),
+	               //CreateHeader(), Note: Tiingo supported_tickers.zip does not require token authentication, so we don't need to add the token header here.
+	               header,
 	               cpr::Timeout{ 60000 },       // 60s
 	               cpr::ConnectTimeout{ 60000 }, // 60s
 	               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向

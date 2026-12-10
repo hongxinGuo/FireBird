@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 #include "VirtualMarket.h"
 
 #include "ContainerStockExchange.h"
 #include "MarketTask.h"
 #include "SystemConfiguration.h"
-#include"VirtualDataSource.h"
+#include "VirtualDataSource.h"
 
 #include "StockExchange.h"
-#include"log.h"
+#include "log.h"
 
 using namespace std;
 
@@ -203,44 +203,15 @@ bool CVirtualMarket::IsWorkingDay(const chrono::local_days& date) noexcept {
 }
 
 chrono::local_days CVirtualMarket::GetNextTradeDate() const {
-	chrono::days day{ 1 };
-	if (GetWeekDay() == chrono::Saturday) {
-		++day; // 下周一
-	}
-	else if (GetWeekDay() == chrono::Friday) {
-		++day; // 下周一
-		++day;
-	}
-	return GetMarketDate() + day;
+	return ::GetNextTradeDate(GetMarketDate());
 }
 
 chrono::local_days CVirtualMarket::GetCurrentTradeDate() const {
-	chrono::days day(0);
-	if (GetWeekDay() == chrono::Saturday) {
-		day = chrono::days(1); // 周五
-	}
-	else if (GetWeekDay() == chrono::Sunday) {
-		day = chrono::days(2); // 周五
-	}
-	return GetMarketDate() - day;
+	return ::GetCurrentTradeDate(GetMarketDate());
 }
 
 chrono::local_days CVirtualMarket::GetLastTradeDate() const {
-	chrono::days day;
-	chrono::weekday weekDay = GetWeekDay();
-	if (GetWeekDay() == chrono::Monday) {
-		day = chrono::days(3); // 周五
-	}
-	else if (GetWeekDay() == chrono::Sunday) {
-		day = chrono::days(3); // 周四
-	}
-	else if (GetWeekDay() == chrono::Saturday) {
-		day = chrono::days(2); // 周四
-	}
-	else {
-		day = chrono::days(1); // 上一日
-	}
-	return GetMarketDate() - day;
+	return ::GetLastTradeDate(GetMarketDate());
 }
 
 chrono::sys_seconds CVirtualMarket::ConvertToUTCTime(int marketDate, long lMarketTime) const {

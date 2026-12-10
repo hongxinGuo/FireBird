@@ -2,14 +2,11 @@
 
 #include <gtest/gtest.h>
 
-#include "ContainerTiingoStock.h"
 #include "GeneralCheck.h"
 #include "WorldMarket.h"
 #include "ProductTiingoStockDayLine.h"
-#include "SystemConfiguration.h"
 #include "SystemMessage.h"
 #include "TestWebData.h"
-#include "TiingoStock.h"
 #include "TiingoCandleLine.h"
 #include "DayLine.h"
 #include "TimeConvert.h"

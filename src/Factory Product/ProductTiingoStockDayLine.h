@@ -32,4 +32,4 @@ public:
 private:
 };
 
-using CTiingoStockDayLinePtr = shared_ptr<CProductTiingoStockDayLine>;
+using CProductTiingoStockDayLinePtr = shared_ptr<CProductTiingoStockDayLine>;
