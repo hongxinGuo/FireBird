@@ -419,8 +419,15 @@ void CSystemConfiguration::Update(shared_ptr<nlohmannJson> pJsonData) {
 		m_fUpdateDB = true;
 	}
 	try {
+		m_iTiingoStockDailyMetaUpdateRate = pJsonData->at("FinancialDataUpdateRate").at("TiingoStockDailyMeta");
+	}
+	catch (nlohmannJson::out_of_range&) {
+		m_fUpdateDB = true;
+	}
+	try {
 		m_iTiingoCompanyFinancialStateUpdateRate = pJsonData->at("FinancialDataUpdateRate").at("TiingoCompanyFinancialState");
-	} catch (nlohmannJson::out_of_range&) {
+	}
+	catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
 
@@ -521,6 +528,7 @@ void CSystemConfiguration::UpdateJsonData(shared_ptr<nlohmannJson> pJsonData) {
 	(*pJsonData)["FinancialDataUpdateRate"]["EPSSurprise"] = m_iEPSSurpriseUpdateRate;
 	(*pJsonData)["FinancialDataUpdateRate"]["SECFilings"] = m_iSECFilingsUpdateRate;
 
+	(*pJsonData)["FinancialDataUpdateRate"]["TiingoStockDailyMeta"] = m_iTiingoStockDailyMetaUpdateRate;
 	(*pJsonData)["FinancialDataUpdateRate"]["TiingoCompanyFinancialState"] = m_iTiingoCompanyFinancialStateUpdateRate;
 
 	// 测试系统选项

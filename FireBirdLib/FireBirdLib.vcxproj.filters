@@ -43,9 +43,6 @@
     <Filter Include="Factory-Product\ChinaMarket">
       <UniqueIdentifier>{73b57d64-57b0-46ab-9a1c-f0df258bad20}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Factory-Product\Accessory">
-      <UniqueIdentifier>{afe80ecb-e336-4750-9ec8-cc3528be72c0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Factory-Product\Alpaca">
       <UniqueIdentifier>{01ca4f72-6b78-4d23-af50-0ead80203ee3}</UniqueIdentifier>
     </Filter>

@@ -131,7 +131,8 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 
 			if (row.size() != 6) continue; // 确保每行有 6 个字段 (ticker, exchange, assetType, priceCurrency, startDate, endDate)
 			if (row[0].length() > 12) continue; // 有效代码不超过12个字符
-			if (!std::isalnum(row[0].at(0))) continue; // 股票代码第一个字符必须为字母或者数字。
+			if (!std::isalnum(row[0].at(0))) continue; // 股票代码第一个字符必须为字母或者数字
+			if (HaveSpace(row[0])) continue; // 股票代码不能包含空格
 
 			// 使用最后两列的日期作为判断是否合法的依据
 			istringstream ss1(row[4]);

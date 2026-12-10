@@ -110,31 +110,32 @@ CProductTiingoFinancialState::CProductTiingoFinancialState() {
 }
 
 void CProductTiingoFinancialState::InquireData(std::stop_token st) {
-	auto inquireStrings = CreateMessage();
-	for (const auto& inquiry : *inquireStrings) {
-		string s = inquiry + "&token=" + gl_pTiingoDataSource->GetToken();
-		m_r = cpr::Get(cpr::Url{ s },
-		               cpr::Timeout{ 60000 },       // 60s
-		               cpr::ConnectTimeout{ 60000 }, // 60s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
-			               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
-			               return !st.stop_requested();
-		               })
-		);
-		CheckWebData(m_r.text);
-		if (IsWebError()) {
-			WebStatusCheck(m_r);
-		}
-		const auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(m_index);
-		const auto pvTiingoFinancialState = Parse(m_r.text);
+	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
+	string strParam = "/" + pStock->GetSymbol() + "/statements";
+	m_inquiryString = m_strInquiryFunction + strParam;
+	m_r = cpr::Get(cpr::Url{ m_inquiryString },
+	               CreateHeader(),
+	               CreateParameters(),
+	               cpr::Timeout{ 60000 },       // 60s
+	               cpr::ConnectTimeout{ 60000 }, // 60s
+	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
+		               gl_pTiingoDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
+		               return !st.stop_requested();
+	               })
+	);
+	CheckWebData(m_r.text);
+	if (IsWebError()) {
+		WebStatusCheck(m_r);
+	}
+	const auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(m_index);
+	const auto pvTiingoFinancialState = Parse(m_r.text);
 
-		pTiingoStock->SetCompanyFinancialStatementUpdateDate(gl_pWorldMarket->GetMarketDate());
-		pTiingoStock->SetUpdateFinancialState(false);
-		pTiingoStock->SetUpdateProfileDB(true);
-		if (!pvTiingoFinancialState->empty()) { // 为空时没有更新的必要。
-			pTiingoStock->UpdateFinancialState(pvTiingoFinancialState);
-			pTiingoStock->SetUpdateFinancialStateDB(true);
-		}
+	pTiingoStock->SetCompanyFinancialStatementUpdateDate(gl_pWorldMarket->GetMarketDate());
+	pTiingoStock->SetUpdateFinancialState(false);
+	pTiingoStock->SetUpdateProfileDB(true);
+	if (!pvTiingoFinancialState->empty()) { // 为空时没有更新的必要。
+		pTiingoStock->UpdateFinancialState(pvTiingoFinancialState);
+		pTiingoStock->SetUpdateFinancialStateDB(true);
 	}
 }
 
@@ -153,6 +154,14 @@ void CProductTiingoFinancialState::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductTiingoFinancialState::UpdateSystemStatus() {
+}
+cpr::Parameters CProductTiingoFinancialState::CreateParameters() {
+	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
+
+	return cpr::Parameters{
+		{ "startDate", ConvertDateToTimeStamp(pStock->GetCompanyFinancialStatementUpdateDate()) }
+	};
+	return CProductTiingo::CreateParameters();
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////

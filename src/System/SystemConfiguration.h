@@ -282,6 +282,11 @@ public:
 		m_iSECFilingsUpdateRate = iRate;
 	}
 
+	[[nodiscard]] int GetTiingoStockDailyMetaUpdateRate() const noexcept { return m_iTiingoStockDailyMetaUpdateRate; }
+	void SetTiingoStockDailyMetaUpdateRate(const int iRate) noexcept {
+		m_fUpdateDB = true;
+		m_iTiingoStockDailyMetaUpdateRate = iRate;
+	}
 	[[nodiscard]] int GetTiingoCompanyFinancialStateUpdateRate() const noexcept { return m_iTiingoCompanyFinancialStateUpdateRate; }
 	void SetTiingoCompanyFinancialStateUpdateRate(const int iRate) noexcept {
 		m_fUpdateDB = true;
@@ -425,6 +430,7 @@ protected:
 	int m_iEPSSurpriseUpdateRate{ 90 }; // 默认90天更新一次
 	int m_iSECFilingsUpdateRate{ 30 }; // 默认30天更新一次
 	// Tiingo 数据
+	int m_iTiingoStockDailyMetaUpdateRate{ 30 };
 	int m_iTiingoCompanyFinancialStateUpdateRate{ 30 }; // Tiingo公司金融数据更新
 
 	// 测试系统

@@ -1,6 +1,6 @@
 #pragma once
 
-#include"ProductTiingo.h"
+#include "ProductTiingo.h"
 #include "TiingoCompanyFinancialState.h"
 
 class CTiingoCompanyFinancialState;
@@ -18,6 +18,8 @@ public:
 	void InquireData(std::stop_token st) override; // default do nothing
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
+
+	cpr::Parameters CreateParameters() override;
 
 	shared_ptr<vector<string>> CreateMessage() override;
 	CTiingoCompanyFinancialStatesPtr Parse(const string& text);
