@@ -294,11 +294,6 @@ bool CTiingoDataSource::GenerateInquiryMessage(const chrono::local_seconds& curr
 		if (GenerateStockDailyMeta()) return true; // 公司Meta数据申请要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。
 		if (GenerateFinancialState()) return true;
 	}
-	else {
-		SetUpdateDayLine(false);
-		SetUpdateStockDailyMeta(false);
-		SetUpdateFinancialState(false);
-	}
 
 	ABSL_DCHECK(!IsInquiring());
 	if (!m_fTiingoDataInquiryFinished) {
@@ -589,7 +584,8 @@ bool CTiingoDataSource::GenerateDayLine() {
 
 	ABSL_DCHECK(!IsInquiring());
 	if (IsUpdateDayLine()) {
-		ABSL_DCHECK(!IsUpdatePriceSnapshot()); // 申请日线数据前，先申请价格快照数据，保证日线数据的完整性。
+		if (IsUpdatePriceSnapshot()) return false; // 申请日线数据前，先申请价格快照数据，保证日线数据的完整性。
+		if (gl_pAlpacaDataSource->IsUpdateStockDayLine()) return false; // 申请日线数据前，先申请Alpaca的日线数据，保证日线数据的完整性。
 		size_t currentUpdatePos;
 		CTiingoStockPtr pTiingoStock;
 		bool fFound = false;

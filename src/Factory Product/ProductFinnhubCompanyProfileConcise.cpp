@@ -21,6 +21,9 @@ CProductFinnhubCompanyProfileConcise::CProductFinnhubCompanyProfileConcise() {
 
 void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 	m_strInquiringExchange = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetExchange();
+	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
+	m_inquiryString = m_strInquiryFunction + "?symbol=AAPL"; // +sSymbol;
+	m_inquiryString += "&token=" + gl_pFinnhubDataSource->GetToken();
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
 	               CreateParameters(),
@@ -49,10 +52,6 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 			pTiingoStock->SetMarketCapitalization(pStock->GetMarketCapitalization()); // 单位为百万元。
 			pTiingoStock->SetUpdateProfileDB(true);
 		}
-	}
-	if (fSucceed) {
-		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
-		pStock->SetUpdateProfileDB(true);
 	}
 }
 
@@ -141,9 +140,10 @@ bool CProductFinnhubCompanyProfileConcise::Parse(const string& text, const CFinn
 }
 
 void CProductFinnhubCompanyProfileConcise::UpdateSystemStatus() {
-	if (IsNoRightToAccess()) {
+	if (!IsWebError() || IsNoRightToAccess()) {
 		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
-		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
 		pStock->SetUpdateCompanyProfile(false);
+		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
+		pStock->SetUpdateProfileDB(true);
 	}
 }
