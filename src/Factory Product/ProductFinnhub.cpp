@@ -58,7 +58,7 @@ bool CProductFinnhub::CheckWebData(const string& text) {
 		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count() + 200);
 		break;
 	case ERROR_FINNHUB_NOT_HANDLED_: // error not handled
-		ReportErrorNotHandled(error);
+		ReportErrorNotHandled(text);
 		break;
 	default: // 缺省分支不应该出现
 		ABSL_DCHECK(false);

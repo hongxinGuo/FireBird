@@ -125,7 +125,13 @@ public:
 
 	// 辅助函数：检查字符串中是否包含空格
 	static bool HaveSpace(const std::string& str) { return str.find(' ') != std::string::npos; }
-
+	static std::string ToUpper(std::string text) {
+		std::ranges::transform(text, text.begin(),
+		                       [](unsigned char ch) {
+			                       return static_cast<char>(std::toupper(ch));
+		                       });
+		return text;
+	}
 	// 测试用
 	virtual bool Test_checkAccessRight_(const string&) { return true; }  // todo 不再使用，准备删除之
 	void SetStatusCode(int code) noexcept { m_r.status_code = code; }

@@ -93,7 +93,6 @@ bool CAlpacaDataSource::GenerateStockDayLine() {
 	CTiingoStockPtr item;
 	if (IsUpdateStockDayLine()) {
 		if (gl_pTiingoDataSource->IsUpdatePriceSnapshot()) return false; // 申请Alpaca日线数据前，先申请Tiingo价格快照数据，保证日线数据的完整性。
-		ABSL_DCHECK(gl_pTiingoDataSource->IsUpdateDayLine()); // Alpaca日线数据申请必须在Tiingo日线数据申请之前。
 		bool found = false;
 		size_t pos;
 		for (pos = 0; pos < size; ++pos) {

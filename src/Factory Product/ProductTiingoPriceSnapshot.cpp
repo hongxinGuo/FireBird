@@ -3,7 +3,7 @@
 ///   Tiingo.com提供的股票快照数据，一次可以申请所有股票。
 ///   缺省情况下，申请所有股票的当日日线数据，需要使用前日收盘价作为昨收。
 ///
-///
+/// Note:此申请下载的股票代码是小写的，但在数据库中存储的股票代码是大写的，故而在解析时需要将小写的股票代码转换为大写。
 ///
 ///
 ///
@@ -140,7 +140,9 @@ shared_ptr<std::vector<DailyBar>> CProductTiingoPriceSnapshot::Parse(const strin
 		for (auto bar : doc.get_array()) {
 			DailyBar d;
 			// 按需读取所需的字段（按 JSON 中的顺序或索引提取效率最高）
-			d.ticker = bar["ticker"].get_string();
+			string sTicker;
+			sTicker = bar["ticker"].get_string();
+			d.ticker = ToUpper(sTicker);
 
 			string sDate;
 			sDate = bar["date"].get_string();
@@ -175,9 +177,13 @@ shared_ptr<std::vector<DailyBar>> CProductTiingoPriceSnapshot::Parse(const strin
 
 int CProductTiingoPriceSnapshot::UpdateTiingoDayLine(shared_ptr<std::vector<DailyBar>> pDayLines) {
 	int iCount = 0;
+	int iCount2 = 0;
 	for (const auto& bar : *pDayLines) {
 		if (gl_pDataContainerTiingoStock->IsSymbol(bar.ticker)) { // 确保股票代码在Tiingo支持的股票列表中
+			iCount2++;
 			auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(bar.ticker);
+			auto ld = pTiingoStock->GetDayLineEndDate();
+			auto ld2 = GetLastTradeDate(bar.date);
 			if (pTiingoStock->GetDayLineEndDate() == GetLastTradeDate(bar.date)) { // 如果日线数据已经更新到上一个交易日，则更新
 				auto pvDayLine = make_shared<vector<CTiingoCandleLine>>();
 				CTiingoCandleLine dayLine;
@@ -198,6 +204,10 @@ int CProductTiingoPriceSnapshot::UpdateTiingoDayLine(shared_ptr<std::vector<Dail
 				pTiingoStock->SetUpdateProfileDB(true);
 				iCount++;
 			}
+		}
+		else {
+			string str = bar.ticker;
+			int i = 0;
 		}
 	}
 	return iCount;

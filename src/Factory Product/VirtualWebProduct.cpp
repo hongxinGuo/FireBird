@@ -69,8 +69,8 @@ void CVirtualWebProduct::ReportWebError() {
 	if (gl_mapHTTPStatusCode.contains(m_r.status_code)) {
 		httpCode = gl_mapHTTPStatusCode.at(m_r.status_code);
 	}
-	string s = std::format("{} http code:{}({}), CPR error code:{} CPR message: {}",
-	                       typeid(*this).name(), m_r.status_code, httpCode, static_cast<int>(m_r.error.code), m_r.error.message);
+	string s = std::format("{} http code:{}({}), CPR error code:{} CPR message: {}, Raw response: {}",
+	                       typeid(*this).name(), m_r.status_code, httpCode, static_cast<int>(m_r.error.code), m_r.error.message, m_r.text.substr(0, 100));
 	gl_dailyLogger->info("{}", s);
 	gl_systemMessage.PushWebInformationMessage(s);
 }
@@ -85,8 +85,8 @@ void CVirtualWebProduct::ReportWebError(const string& symbol) {
 	if (gl_mapHTTPStatusCode.contains(m_r.status_code)) {
 		httpCode = gl_mapHTTPStatusCode.at(m_r.status_code);
 	}
-	string s = std::format("{} stock:{} http code:{}({}), CPR error code:{} CPR message: {}",
-	                       typeid(*this).name(), symbol, m_r.status_code, httpCode, static_cast<int>(m_r.error.code), m_r.error.message);
+	string s = std::format("{} stock:{} http code:{}({}), CPR error code:{} CPR message: {}, Raw response: {}",
+	                       typeid(*this).name(), symbol, m_r.status_code, httpCode, static_cast<int>(m_r.error.code), m_r.error.message, m_r.text.substr(0, 100));
 	gl_dailyLogger->info("{}", s);
 	gl_systemMessage.PushWebInformationMessage(s);
 }

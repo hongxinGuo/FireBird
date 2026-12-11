@@ -21,9 +21,6 @@ CProductFinnhubCompanyProfileConcise::CProductFinnhubCompanyProfileConcise() {
 
 void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 	m_strInquiringExchange = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetExchange();
-	string sSymbol = gl_pDataContainerFinnhubStock->GetItem(m_index)->GetSymbol();
-	m_inquiryString = m_strInquiryFunction + "?symbol=AAPL"; // +sSymbol;
-	m_inquiryString += "&token=" + gl_pFinnhubDataSource->GetToken();
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
 	               CreateParameters(),
@@ -140,7 +137,7 @@ bool CProductFinnhubCompanyProfileConcise::Parse(const string& text, const CFinn
 }
 
 void CProductFinnhubCompanyProfileConcise::UpdateSystemStatus() {
-	if (!IsWebError() || IsNoRightToAccess()) {
+	if (!IsWebError() || IsNoRightToAccess()) { // 无权访问时的股票为非美国股票，不再更新。
 		const auto pStock = gl_pDataContainerFinnhubStock->GetItem(m_index);
 		pStock->SetUpdateCompanyProfile(false);
 		pStock->SetProfileUpdateDate(gl_pWorldMarket->GetMarketDate());
