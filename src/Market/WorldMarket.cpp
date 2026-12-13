@@ -358,15 +358,15 @@ int CWorldMarket::ProcessTask() {
 			}
 			break;
 		case WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_:
-			if (gl_pWorldMarket->GetMarketDate() == gl_pWorldMarket->GetCurrentTradeDate() && GetMarketTime() < local_seconds(20h)) {
-				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(20h));
-			}
-			else { // 当日20时之后或者第二日交易时间前
+			if (gl_pWorldMarket->GetWeekDay() == Saturday || gl_pWorldMarket->GetWeekDay() == Sunday || GetMarketTime() > local_seconds(20h)) {
 				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
 				gl_pTiingoDataSource->SetUpdateChosenStockDayLine(true);
-				gl_pTiingoDataSource->SetUpdateDayLine(true);
 				gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
+				gl_pTiingoDataSource->SetUpdateDayLine(true);
+			}
+			else {
+				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(20h));
 			}
 			break;
 		case WORLD_MARKET_TIINGO_PROCESS_DAYLINE_:
@@ -1653,8 +1653,7 @@ void CWorldMarket::UpdateMarketHoliday(const CMarketHolidaysPtr& pv) const {
 }
 
 void CWorldMarket::DeleteTiingoDelistedStock(std::stop_token st) {
-	ABSL_DCHECK(gl_pDataContainerTiingoDelistedSymbol->Size() > 0);
-
+	if (gl_pDataContainerTiingoDelistedSymbol->IsEmpty()) return;
 	auto Size = gl_pDataContainerTiingoDelistedSymbol->Size();
 	// 删除退市股票的日线和财经数据
 	for (size_t index = 0; index < Size; index++) {

@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 
-#include"ChinaStock.h"
-#include"WeekLine.h"
+#include "ChinaStock.h"
+#include "WeekLine.h"
 #include "ContainerChinaStockDayLine.h"
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
 #include "log.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 
 namespace {
 	CChinaStock s_stockContainerChinaDayLine;
@@ -74,10 +74,10 @@ void CContainerChinaStockDayLine::LoadDB(const string& strStockSymbol) {
 		auto result = db(select(all_of(t)).from(t).where(t.Symbol == strStockSymbol).order_by(t.Date.asc()));
 		size_t rows = result.size();
 		Reserve(rows);
+		int ratio = GetRatio();
 
 		for (const auto& row : result) {
 			CVirtualHistoryCandle historyCandle;
-			int ratio = GetRatio();
 			historyCandle.Reset();
 			historyCandle.SetRatio(ratio);
 			historyCandle.SetDate(row.Date);
@@ -117,10 +117,10 @@ void CContainerChinaStockDayLine::LoadDB(const string& strStockSymbol, long lSta
 		auto result = db(select(all_of(t)).from(t).where(t.Symbol == strStockSymbol && t.Date >= static_cast<int>(lStartDate)).order_by(t.Date.asc()));
 		size_t rows = result.size();
 		Reserve(rows);
+		int ratio = GetRatio();
 
 		for (const auto& row : result) {
 			CVirtualHistoryCandle historyCandle;
-			int ratio = GetRatio();
 			historyCandle.Reset();
 			historyCandle.SetRatio(ratio);
 			historyCandle.SetDate(row.Date);

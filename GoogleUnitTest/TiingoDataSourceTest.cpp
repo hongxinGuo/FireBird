@@ -264,8 +264,7 @@ namespace FireBirdTest {
 		CTiingoStockPtr pStock;
 
 		EXPECT_FALSE(gl_systemConfiguration.IsUpdateDB());
-		EXPECT_TRUE(m_pTiingoDataSource->IsUpdatePriceSnapshot());
-		m_pTiingoDataSource->SetUpdatePriceSnapshot(false); // 申请Tiingo日线数据时，确保Tiingo价格快照数据已经申请了
+		EXPECT_FALSE(m_pTiingoDataSource->IsUpdatePriceSnapshot());
 
 		gl_pWorldMarket->SetSystemReady(true);
 		for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {

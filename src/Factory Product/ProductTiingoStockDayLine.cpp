@@ -36,6 +36,7 @@ void CProductTiingoStockDayLine::InquireData(std::stop_token st) {
 	               })
 	);
 
+	CheckWebData(m_r.text);
 	if (IsWebError()) {
 		WebStatusCheck(m_r);
 	}
@@ -58,7 +59,6 @@ void CProductTiingoStockDayLine::InquireData(std::stop_token st) {
 	}
 	// 清除tiingo stock的日线更新标识
 	pStock->SetUpdateDayLine(false);
-	pStock->SetUpdateProfileDB(true);
 	if (gl_pDataContainerTiingoNewSymbol->IsSymbol(pStock->GetSymbol())) { // 新股票？
 		gl_pDataContainerTiingoNewSymbol->Delete(pStock); // 下载完日线数据后，就从Tiingo新代码容器中删除之。
 	}
@@ -81,6 +81,8 @@ void CProductTiingoStockDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductTiingoStockDayLine::UpdateSystemStatus() {
+	const auto pStock = gl_pDataContainerTiingoStock->GetStock(GetIndex());
+	pStock->SetUpdateDayLine(false);
 }
 
 cpr::Parameters CProductTiingoStockDayLine::CreateParameters() {

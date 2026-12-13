@@ -2,7 +2,7 @@
 ///
 /// Tiingo.com的支持股票代码查询类。Tiingo.com提供的股票代码查询接口，返回所有支持的股票代码。此类用于获取Tiingo支持的股票代码，并将其存储在数据库中。
 ///
-///
+/// Note: 目前只存储以下exchange的代码：NYSE,NASDAQ,NYSE ARCA,NYSE MKT, BATS
 ///
 ///
 ///
@@ -43,6 +43,10 @@ using std::chrono::parse;
 using std::literals::chrono_literals::operator ""d;
 
 using namespace simdjson;
+
+std::set<string> setValidExchange{
+	"NYSE", "NASDAQ", "NYSE ARCA", "NYSE MKT", "BATS"
+};
 
 CProductTiingoSupportedTickers::CProductTiingoSupportedTickers() {
 	m_strInquiryFunction = "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip"; // supported_tickers.zip压缩文件的网址
@@ -129,6 +133,7 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 				row.push_back(unquote(cell));
 			}
 
+			if (!setValidExchange.contains(row[1])) continue; // 只处理指定的交易所代码
 			if (row.size() != 6) continue; // 确保每行有 6 个字段 (ticker, exchange, assetType, priceCurrency, startDate, endDate)
 			if (row[0].length() > 12) continue; // 有效代码不超过12个字符
 			if (!std::isalnum(row[0].at(0))) continue; // 股票代码第一个字符必须为字母或者数字
@@ -180,7 +185,6 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
-		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	};
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
@@ -214,6 +218,7 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 			pTiingoStock->SetAssetType(record.asset_type);
 			pTiingoStock->SetUpdateProfileDB(true); // 标记为新股票，存入数据库
 			pTiingoStock->SetUpdateDayLine(true); // 更新日线数据。
+			pTiingoStock->SetActive(true); // 默认新股票是活跃的。保证第一次查询时会尝试下载Meta等数据
 			gl_pDataContainerTiingoStock->Add(pTiingoStock);
 		}
 		else { // update stock profile if needed

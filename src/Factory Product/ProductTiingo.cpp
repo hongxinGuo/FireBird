@@ -25,6 +25,8 @@ namespace {
 		{ "Error: resampleFreq must be in 'Min' or 'Hour' only", ERROR_TIINGO_FREQUENCY_ },
 		{ "Error: You have run over your monthly bandwidth allocation. Please upgrade at https://api.tiingo.com/pricing to have your limits increased.", ERROR_TIINGO_REACH_MAX_BANDWIDTH_LIMIT_ }, // http状态码：429
 		{ "Error:Ticker '600600.SS' not found", ERROR_TIINGO_SYMBOL_NOT_FOUND_ },
+		{ "Error: No asset with the given ticker : primaryMic exists - check ticker and mic code.Already attempted to scan the country of the primary Mic submitted, and no symbol within that country exists.", INFO_TIINGO_NO_ASSET_FOUND_ }, // http状态码：404
+		{ "Multiple active tickers found for symbol", INFO_TIINGO_MULTIPLE_ACTIVE_TICKERS_FOUND_ },
 		{ "", ERROR_TIINGO_INQUIRE_RATE_TOO_HIGH_ }
 	};
 }

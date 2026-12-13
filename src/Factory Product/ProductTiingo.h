@@ -18,7 +18,7 @@ public:
 		return cpr::Header{
 			{ "Authorization", "Token " + gl_pTiingoDataSource->GetToken() },
 			{ "Content-Type", "application/json" },
-			{ "Accept-Encoding", "gzip, deflate" }
+			{ "Connection", "keep-alive" }
 		};
 	} // Tiingo使用header传递令牌
 

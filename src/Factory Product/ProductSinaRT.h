@@ -21,8 +21,8 @@ public:
 			{ "Referer", "https://finance.sina.com.cn" },
 			{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
 			{ "Accept", "*.*" },
-			{ "Accept-Encoding", "gzip, deflate" },
-			{ "Accept-Language", "zh-CN,zh;q=0.9" }
+			{ "Accept-Language", "zh-CN,zh;q=0.9" },
+			{ "Connection", "keep-alive" }
 		};
 	} // finnhub使用header传递令牌
 	void WebStatusCheck(cpr::Response& r) override;

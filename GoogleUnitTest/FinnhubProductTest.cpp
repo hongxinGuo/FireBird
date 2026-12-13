@@ -125,7 +125,7 @@ namespace FireBirdTest {
 		finnhubProduct.CheckWebData(s);
 		EXPECT_EQ(ERROR_FINNHUB_NOT_HANDLED_, finnhubProduct.GetErrorMessage());
 		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
-		EXPECT_EQ(gl_systemMessage.PopInnerSystemInformationMessage(), "error not processed:Not Handled");
+		EXPECT_EQ(gl_systemMessage.PopInnerSystemInformationMessage(), "error not processed:{\"error\":\"Not Handled\"}");
 
 		// 恢复原状
 	}

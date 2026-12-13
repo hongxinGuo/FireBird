@@ -18,8 +18,7 @@ public:
 			gl_pAlpacaDataSource->GetApiKeyPair(),
 			gl_pAlpacaDataSource->GetSecretKeyPair(),
 			{ "accept", "application/json" },
-			{ "Accept-Encoding", "gzip, deflate" },
-			{ "User-Agent", "FireBird 0.32" }
+			{ "Connection", "keep-alive" }
 		};
 	} // finnhub使用header传递令牌
 };

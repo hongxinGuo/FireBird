@@ -51,11 +51,12 @@ void CProductTiingoPriceSnapshot::InquireData(std::stop_token st) {
 	}
 
 	auto pvDayLine = Parse(m_r.text);
+	int iCount = 0;
 	if (!pvDayLine->empty()) {
-		auto i = UpdateTiingoDayLine(pvDayLine);
-		string strMessage = std::format("Tiingo price snapshot data updated, {} records", i);
-		gl_systemMessage.PushInformationMessage(strMessage);
+		iCount = UpdateTiingoDayLine(pvDayLine);
 	}
+	string strMessage = std::format("Tiingo price snapshot data updated, {} records", iCount);
+	gl_systemMessage.PushInformationMessage(strMessage);
 }
 
 void CProductTiingoPriceSnapshot::WebStatusCheck(cpr::Response& r) {

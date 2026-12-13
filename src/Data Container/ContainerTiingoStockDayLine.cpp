@@ -71,22 +71,25 @@ void CContainerTiingoStockDayLine::SaveDB(const string& strSymbol) {
 
 void CContainerTiingoStockDayLine::LoadDB(const string& strStockSymbol) {
 	Unload(); // 卸载之前的日线
-
 	try {
+		long long llLastClose = 0;
 		using namespace StockMarket;
 		const auto& t = TiingoStockDayline{};
 		auto db = gl_dbStockMarket.get();
 		auto tx = start_transaction(db);
 		auto result = db(select(all_of(t)).from(t).where(t.Symbol == strStockSymbol).order_by(t.Date.asc()));
 		Reserve(result.size() + 2);
+		auto ratio = GetRatio();
 		for (const auto& row : result) {
 			CTiingoCandleLine candle;
-			auto ratio = GetRatio();
 
 			candle.SetDate(row.Date);
 			candle.SetExchange(row.Exchange);
 			candle.SetStockSymbol(row.Symbol);
-			candle.SetLastClose(row.LastClose * ratio);
+			if (static_cast<long long>(row.LastClose * ratio) == 0) { // 如果数据库中的前收盘价与上一个日线的收盘价不一致，则使用上一个日线的收盘价作为前收盘价
+				candle.SetLastClose(llLastClose);
+			}
+			else candle.SetLastClose(row.LastClose * ratio);
 			candle.SetOpen(row.Open * ratio);
 			candle.SetHigh(row.High * ratio);
 			candle.SetLow(row.Low * ratio);
@@ -100,6 +103,7 @@ void CContainerTiingoStockDayLine::LoadDB(const string& strStockSymbol) {
 			candle.SetChangeHandRate(row.ChangeHandRate);
 			candle.SetTotalValue(row.TotalValue);
 			candle.SetCurrentValue(row.CurrentValue);
+			llLastClose = candle.GetLastClose();
 			Add(candle);
 		}
 		tx.commit();

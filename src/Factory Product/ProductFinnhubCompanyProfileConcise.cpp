@@ -24,8 +24,8 @@ void CProductFinnhubCompanyProfileConcise::InquireData(std::stop_token st) {
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 	               CreateHeader(),
 	               CreateParameters(),
-	               cpr::Timeout{ 600000 },       // 60s
-	               cpr::ConnectTimeout{ 600000 }, // 60s
+	               cpr::Timeout{ 1800000 },       // 30分钟
+	               cpr::ConnectTimeout{ 1800000 }, // 30分钟
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));
 		               return !st.stop_requested();

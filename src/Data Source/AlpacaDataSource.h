@@ -45,8 +45,6 @@ public:
 			GetApiKeyPair(),
 			GetSecretKeyPair(),
 			{ "accept", "application/json" },
-			{ "Accept-Encoding", "gzip, deflate" },
-			{ "User-Agent", "FireBird 0.32" }
 		};
 	}
 

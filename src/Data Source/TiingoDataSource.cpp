@@ -282,13 +282,13 @@ bool CTiingoDataSource::GenerateInquiryMessage(const chrono::local_seconds& curr
 		|| currentTime >= GetNextTime(gl_systemConfiguration.GetWorldMarketResettingTime(), 0h, 5min, 0s)); // 重启市场时不允许接收网络信息。
 	if (GenerateMarketNews()) return true; // Note 此项必须位于第一位，用于判断tiingo账户的类型。
 	//if (GeneratePriceSnapshot()) return true; // 申请价格快照数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行
-	if (GenerateSupportedTickers()) return true; // 申请今日的有效股票代码表
+	if (GenerateSupportedTickers()) return true; // 申请今日的有效股票代码表.Note:其中包含大量的退市、pink及中国股市代码，没有具体的财务资料。使用fundamentals/meta中的代码。
 	if (GenerateFundamentalDefinition()) return true;
 	if (GenerateCompanySymbol()) return true;
 	if (GenerateCryptoSymbol()) return true;
-	//if (GenerateIEXTopOfBook()) return true; // Note 免费账户的此项数据已经不包含所有股票的即时信息
 	if (GenerateChosenStockDayLine()) return true; // 无论免费还是付费，都先申请自选股的日线数据。
 	if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) { // 免费账户不申请所有股票的日线数据，付费账户才申请所有股票的日线数据。
+		//if (GenerateIEXTopOfBook()) return true; // Note 免费账户的此项数据已经不包含所有股票的即时信息
 		if (GeneratePriceSnapshot()) return true; // 申请价格快照数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。
 		if (GenerateDayLine()) return true; // 申请日线数据要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。Note:免费账户只更新自选股的日线
 		if (GenerateStockDailyMeta()) return true; // 公司Meta数据申请要位于包含多项申请的项目之首， 每日市场时间十八时之后开始执行。
@@ -354,8 +354,11 @@ bool CTiingoDataSource::GenerateCompanySymbol() {
 
 	return GenerateSimpleInquiryWithCheck(
 		STOCK_SYMBOLS_,
+#ifdef _DEBUG
+		[]() { return true; }, // 调试时总是允许
+#else
 		[]() { return gl_systemConfiguration.GetTiingoFundamentalsMetaUpdateDate() < gl_pWorldMarket->GetMarketDate(); },
-		//[]() { return true; }, // 调试时总是允许
+#endif
 		setUpdated,
 		reportMsg1,
 		isUpdateNeeded,

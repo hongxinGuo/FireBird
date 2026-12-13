@@ -2,14 +2,14 @@
 
 #include "ContainerForexDayLine.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
 #include "FinnhubForex.h"
 #include "log.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 #include "TiingoCandleLine.h"
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 
 namespace ContainerForexDayLine {
 	CFinnhubForex s_stock;
@@ -166,9 +166,9 @@ void CContainerForexDayLine::LoadDB(const string& strCryptoSymbol) {
 		auto tx = start_transaction(db);
 		auto result = db(select(all_of(t)).from(t).where(t.Symbol == strCryptoSymbol).order_by(t.Date.asc()));
 		Reserve(result.size() + 2);
+		auto ratio = GetRatio();
 		for (const auto& row : result) {
 			CVirtualHistoryCandle candle;
-			auto ratio = GetRatio();
 
 			candle.SetRatio(ratio);
 			candle.SetDate(row.Date);
