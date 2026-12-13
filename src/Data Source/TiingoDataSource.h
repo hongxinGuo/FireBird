@@ -18,8 +18,6 @@ public:
 
 	bool Reset() override;
 
-	void CheckWebData(const string& text) override;
-
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
 	// Tiingo.com可供申请的项目，目前共7项。

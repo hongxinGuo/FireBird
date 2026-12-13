@@ -79,52 +79,6 @@ namespace FireBirdTest {
 		CFinnhubDataSource m_FinnhubDataSource;
 	};
 
-	TEST_F(CFinnhubDataSourceTest, TestCheckWebData1) {
-		string s = R"({"error":"You don't have access to this resource."})";
-
-		m_FinnhubDataSource.CheckWebData(s);
-		EXPECT_EQ(ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_, m_FinnhubDataSource.GetErrorMessage());
-		EXPECT_EQ(pProduct->GetReceivedDataStatus(), NO_ACCESS_RIGHT_);
-		EXPECT_TRUE(pProduct->IsNoRightToAccess());
-	}
-
-	TEST_F(CFinnhubDataSourceTest, TestCheckWebData2) {
-		string s = R"({"error":"Please use an API key."})";
-
-		m_FinnhubDataSource.CheckWebData(s);
-		EXPECT_EQ(ERROR_FINNHUB_MISSING_API_KEY_, m_FinnhubDataSource.GetErrorMessage());
-		EXPECT_EQ(gl_systemMessage.PopErrorMessage(), "finnhub missing API key");
-	}
-
-	TEST_F(CFinnhubDataSourceTest, TestCheckWebData3) {
-		string s = R"({"error":"Not Handled"})";
-
-		m_FinnhubDataSource.CheckWebData(s);
-		EXPECT_EQ(ERROR_FINNHUB_NOT_HANDLED_, m_FinnhubDataSource.GetErrorMessage());
-		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
-		EXPECT_EQ(gl_systemMessage.PopInnerSystemInformationMessage(), "error not processed:Not Handled");
-		// 恢复原状
-	}
-
-	TEST_F(CFinnhubDataSourceTest, TestCheckWebData4) {
-		string s = R"({"no error":"Please use an API key."})";
-		EXPECT_EQ(m_FinnhubDataSource.GetHTTPStatusCode(), 200);
-
-		m_FinnhubDataSource.CheckWebData(s);
-		EXPECT_EQ(ERROR_NO_ERROR_, m_FinnhubDataSource.GetErrorMessage()) << "非错误信息，正常返回";
-	}
-
-	TEST_F(CFinnhubDataSourceTest, TestCheckWebData6) {
-		string s = R"({"no error":"Please use an API key."})";
-		m_FinnhubDataSource.SetHTTPStatusCode(200);
-
-		m_FinnhubDataSource.CheckWebData(s);
-		EXPECT_EQ(ERROR_NO_ERROR_, m_FinnhubDataSource.GetErrorMessage()) << "HTTPStatusCode == 200，正常返回";
-
-		// 恢复原状
-		m_FinnhubDataSource.SetHTTPStatusCode(0);
-	}
-
 	TEST_F(CFinnhubDataSourceTest, TestIsUpdateCountryList) {
 		EXPECT_TRUE(m_FinnhubDataSource.IsUpdateCountryList());
 		m_FinnhubDataSource.SetUpdateCountryList(false);

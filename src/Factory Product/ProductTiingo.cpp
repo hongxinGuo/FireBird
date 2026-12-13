@@ -41,7 +41,7 @@ bool CProductTiingo::CheckWebData(const string& text) {
 	// 第一次switch处理非json数据格式的错误
 	switch (m_r.status_code) {
 	case 200:
-		if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) return false; // 付费账户直接返回
+		if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) return true; // 付费账户直接返回
 		if (text.length() == 137) { // 此项为非json格式数据
 			s2 = text.substr(0, 75); // 只使用前75个字符
 			if (s2 == "You have run over your 500 symbol look up for this month. Please upgrade at") { 	// 达到代码限制

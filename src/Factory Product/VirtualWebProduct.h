@@ -127,6 +127,7 @@ public:
 
 	// 辅助函数：检查字符串中是否包含空格
 	static bool HaveSpace(const std::string& str) { return str.find(' ') != std::string::npos; }
+	static bool HaveSlash(const std::string& str) { return str.find('/') != std::string::npos; }
 	static std::string ToUpper(std::string text) {
 		std::ranges::transform(text, text.begin(),
 		                       [](unsigned char ch) {

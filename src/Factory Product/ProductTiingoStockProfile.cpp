@@ -1,23 +1,18 @@
 #include "pch.h"
 
-#include "jsonParse.h"
-
-#include "TiingoStock.h"
 #include "ProductTiingoStockProfile.h"
-
-#include "TiingoDataSource.h"
 
 #include "simdjsonGetValue.h"
 #include "WorldMarket.h"
 
-#include "AlpacaDataSource.h"
 #include "ContainerTiingoStock.h"
 #include "ContainerTiingoSymbol.h"
 
 #include "dataBaseConnector.h"
+#include "cpr/cpr.h"
+
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
-#include "cpr/cpr.h"
 
 using std::chrono::local_time;
 using std::istringstream;
@@ -60,6 +55,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 	// 删除代码集中重复的代码，相同代码的多个活跃股票则保留DailyUpdate最新的那个，其他也都删除。
 	DeleteDuplicatedSymbol(pvTiingoStock);
 
+	gl_pDataContainerTiingoDelistedSymbol.reset();
 	for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
 		auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
 		auto symbol = pTiingoStock->GetSymbol();
@@ -86,6 +82,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
 	}
 	gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
+	gl_pDataContainerTiingoDelistedSymbol.reset();
 }
 
 void CProductTiingoStockProfile::WebStatusCheck(cpr::Response& r) {
@@ -152,7 +149,7 @@ CTiingoStocksPtr CProductTiingoStockProfile::Parse(const string& text) {
 	string strNotAvailable{ "Field not available for free/evaluation" }; // Tiingo免费账户有多项内容空缺，会返回此信息。
 	CTiingoStockPtr pStock = nullptr;
 
-	if (::IsVoidJson(text)) return pvTiingoStock;
+	if (IsVoidJson(text)) return pvTiingoStock;
 	if (IsNoRightToAccess()) return pvTiingoStock;
 
 	try {
@@ -247,7 +244,9 @@ CTiingoStocksPtr CProductTiingoStockProfile::Parse(const string& text) {
 			iCount++;
 		}
 	} catch (simdjson_error& error) {
-		ReportJSonErrorToSystemMessage("Tiingo Stock Symbol ", error.what());
+		string s = "Tiingo Stock Symbol ";
+		s += error.what();
+		gl_systemMessage.PushErrorMessage(s);
 	}
 	return pvTiingoStock;
 }

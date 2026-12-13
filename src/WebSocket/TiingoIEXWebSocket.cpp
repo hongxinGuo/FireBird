@@ -70,8 +70,6 @@ void CTiingoIEXWebSocket::Send(const vector<string>& vSymbol) {
 
 	const string messageAuth(CreateMessage(vSymbol));
 	m_webSocket.send(messageAuth);
-
-	gl_systemMessage.PushInnerSystemInformationMessage(messageAuth);
 }
 
 void CTiingoIEXWebSocket::MonitorWebSocket(const vector<string>& vSymbol) {

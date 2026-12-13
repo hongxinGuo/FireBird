@@ -45,7 +45,7 @@ using std::literals::chrono_literals::operator ""d;
 using namespace simdjson;
 
 std::set<string> setValidExchange{
-	"NYSE", "NASDAQ", "NYSE ARCA", "NYSE MKT", "BATS"
+	"NYSE", "NASDAQ"
 };
 
 CProductTiingoSupportedTickers::CProductTiingoSupportedTickers() {
@@ -134,11 +134,11 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 			}
 
 			if (!setValidExchange.contains(row[1])) continue; // 只处理指定的交易所代码
-			if (row.size() != 6) continue; // 确保每行有 6 个字段 (ticker, exchange, assetType, priceCurrency, startDate, endDate)
+			if (row[0].empty()) continue; // 跳过空的股票代码
 			if (row[0].length() > 12) continue; // 有效代码不超过12个字符
 			if (!std::isalnum(row[0].at(0))) continue; // 股票代码第一个字符必须为字母或者数字
 			if (HaveSpace(row[0])) continue; // 股票代码不能包含空格
-
+			if (HaveSlash(row[0])) continue; // 股票代码不能包含斜杠
 			// 使用最后两列的日期作为判断是否合法的依据
 			istringstream ss1(row[4]);
 			local_days ld1 = std::chrono::local_days(std::chrono::days(0));
@@ -150,7 +150,6 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 				|| ld2 == std::chrono::local_days(std::chrono::days(0)))
 				continue; // 皆为有效日期
 
-			// 满足条件的记录才加入结果集
 			records.push_back({
 				row[0], // ticker
 				row[1], // exchange
@@ -242,9 +241,11 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
 		gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
 	}
+	gl_pDataContainerTiingoDelistedSymbol.reset();
 }
 
 void CProductTiingoSupportedTickers::CreateDelistedStock(const vector<TickerRecord>& records) {
+	gl_pDataContainerTiingoDelistedSymbol.reset();
 	unordered_map<string, size_t> mapSymbol;
 	mapSymbol.reserve(150000);
 	size_t iCounter = 0;

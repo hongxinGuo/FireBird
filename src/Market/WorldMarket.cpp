@@ -362,7 +362,7 @@ int CWorldMarket::ProcessTask() {
 				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
 				gl_pTiingoDataSource->SetUpdateChosenStockDayLine(true);
-				gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
+				//gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
 				gl_pTiingoDataSource->SetUpdateDayLine(true);
 			}
 			else {
@@ -1659,7 +1659,6 @@ void CWorldMarket::DeleteTiingoDelistedStock(std::stop_token st) {
 	for (size_t index = 0; index < Size; index++) {
 		if (st.stop_requested()) break;
 		auto pTiingoDelistedStock = gl_pDataContainerTiingoDelistedSymbol->GetStock(index);
-		ABSL_DCHECK(gl_pDataContainerTiingoStock->IsSymbol(pTiingoDelistedStock));
 		DeleteTiingoDayLine(pTiingoDelistedStock); // 删除日线
 		DeleteTiingoFinancialStatement(pTiingoDelistedStock); // 删除财经报告
 	}

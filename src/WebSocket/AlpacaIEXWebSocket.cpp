@@ -1,9 +1,9 @@
 #include "pch.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"JsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "JsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
 #include "AlpacaIEXWebSocket.h"
 
@@ -77,8 +77,6 @@ void CAlpacaIEXWebSocket::Send(const vector<string>& vSymbol) {
 
 	const string messageAuth(CreateMessage(vSymbol));
 	m_webSocket.send(messageAuth);
-
-	gl_systemMessage.PushInnerSystemInformationMessage(messageAuth);
 }
 
 void CAlpacaIEXWebSocket::MonitorWebSocket(const vector<string>& vSymbol) {

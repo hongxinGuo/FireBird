@@ -1,10 +1,10 @@
 #include "pch.h"
 
-#include"SystemData.h"
-#include"SystemMessage.h"
+#include "SystemData.h"
+#include "SystemMessage.h"
 
-#include"JsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "JsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
 #include "TiingoCryptoWebSocket.h"
 
@@ -79,7 +79,6 @@ void CTiingoCryptoWebSocket::Send(const vector<string>& vSymbol) {
 	ABSL_DCHECK(IsOpen());
 
 	m_webSocket.send(messageAuth);
-	gl_systemMessage.PushInnerSystemInformationMessage(messageAuth);
 }
 
 void CTiingoCryptoWebSocket::MonitorWebSocket(const vector<string>& vSymbol) {

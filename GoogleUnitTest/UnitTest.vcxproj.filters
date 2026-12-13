@@ -573,6 +573,12 @@
     <ClCompile Include="ProductTiingoPriceSnapshotTest.cpp">
       <Filter>Test源文件\Factory Product\Tiingo</Filter>
     </ClCompile>
+    <ClCompile Include="ProductTiingoTest.cpp">
+      <Filter>Test源文件\Factory Product\Tiingo</Filter>
+    </ClCompile>
+    <ClCompile Include="ProductFinnhubTest.cpp">
+      <Filter>Test源文件\Factory Product\Finnhub</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GeneralCheck.h">

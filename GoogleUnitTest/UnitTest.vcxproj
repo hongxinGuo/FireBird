@@ -158,6 +158,7 @@
     <ClCompile Include="ProductFinnbhubSECFilingsTest.cpp" />
     <ClCompile Include="ProductFinnhubMarketHolidayTest.cpp" />
     <ClCompile Include="ProductFinnhubMarketStatusTest.cpp" />
+    <ClCompile Include="ProductFinnhubTest.cpp" />
     <ClCompile Include="ProductSinaRTTest.cpp" />
     <ClCompile Include="ProductTengxunDayLineTest.cpp" />
     <ClCompile Include="ProductTengxunRTTest.cpp" />
@@ -178,6 +179,7 @@
     <ClCompile Include="ProductTiingoMarketNewsTest.cpp" />
     <ClCompile Include="ProductTiingoPriceSnapshotTest.cpp" />
     <ClCompile Include="ProductTiingoStockDailyMetaTest.cpp" />
+    <ClCompile Include="ProductTiingoTest.cpp" />
     <ClCompile Include="ScheduleTaskTest.cpp" />
     <ClCompile Include="simdjsonGetValueTest.cpp" />
     <ClCompile Include="SystemConfigurationTest.cpp" />
