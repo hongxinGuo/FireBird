@@ -55,33 +55,23 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 	// 删除代码集中重复的代码，相同代码的多个活跃股票则保留DailyUpdate最新的那个，其他也都删除。
 	DeleteDuplicatedSymbol(pvTiingoStock);
 
-	gl_pDataContainerTiingoDelistedSymbol->Reset();
 	for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
 		auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
 		auto symbol = pTiingoStock->GetSymbol();
-		if (!pTiingoStock->IsActive()) { // 退市股票？
-			if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 目前存在则准备删除，现有代码集中不存在的退市股票直接抛弃
-				gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(false);
-				gl_pDataContainerTiingoDelistedSymbol->Add(pTiingoStock); // 存入退市代码集中，准备删除其日线数据。
+		if (pTiingoStock->IsActive()) { // 活跃股票？
+			if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
+				gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
+				if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
+					gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
+				}
+			}
+			else { // 新股票代码
+				pTiingoStock->SetUpdateProfileDB(true);
+				gl_pDataContainerTiingoStock->Add(pTiingoStock); // 将此股票存入数据库。
+				gl_pDataContainerTiingoNewSymbol->Add(pTiingoStock); // 也存入新股容器中。
 			}
 		}
-		else if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
-			gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
-			if (gl_systemConfiguration.IsPaidTypeTiingoAccount()) {
-				gl_pDataContainerTiingoStock->UpdateProfile(pTiingoStock); // 付费账户使用新数据更新，免费账户无动作
-			}
-		}
-		else { // 新股票代码
-			pTiingoStock->SetUpdateProfileDB(true);
-			gl_pDataContainerTiingoStock->Add(pTiingoStock); // 将此股票存入数据库。
-			gl_pDataContainerTiingoNewSymbol->Add(pTiingoStock); // 也存入新股容器中。
-		}
 	}
-	gl_pWorldMarket->SetDeleteTiingoDelistedStock(true); // 设置删除已经退市的股票标志
-	if (gl_pDataContainerTiingoDelistedSymbol->Size() > 0) {
-		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
-	}
-	gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
 }
 
 void CProductTiingoStockProfile::WebStatusCheck(cpr::Response& r) {
