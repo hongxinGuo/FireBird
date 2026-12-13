@@ -55,7 +55,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 	// 删除代码集中重复的代码，相同代码的多个活跃股票则保留DailyUpdate最新的那个，其他也都删除。
 	DeleteDuplicatedSymbol(pvTiingoStock);
 
-	gl_pDataContainerTiingoDelistedSymbol.reset();
+	gl_pDataContainerTiingoDelistedSymbol->Reset();
 	for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
 		auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
 		auto symbol = pTiingoStock->GetSymbol();
@@ -82,7 +82,6 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
 	}
 	gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
-	gl_pDataContainerTiingoDelistedSymbol.reset();
 }
 
 void CProductTiingoStockProfile::WebStatusCheck(cpr::Response& r) {

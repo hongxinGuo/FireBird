@@ -241,11 +241,9 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 		gl_pWorldMarket->DeleteTiingoDelistedStock(std::stop_token{});
 		gl_pWorldMarket->SetDeleteTiingoDelistedStock(false);
 	}
-	gl_pDataContainerTiingoDelistedSymbol.reset();
 }
 
 void CProductTiingoSupportedTickers::CreateDelistedStock(const vector<TickerRecord>& records) {
-	gl_pDataContainerTiingoDelistedSymbol.reset();
 	unordered_map<string, size_t> mapSymbol;
 	mapSymbol.reserve(150000);
 	size_t iCounter = 0;
@@ -253,6 +251,7 @@ void CProductTiingoSupportedTickers::CreateDelistedStock(const vector<TickerReco
 		mapSymbol[record.ticker] = mapSymbol.size();
 	}
 
+	gl_pDataContainerTiingoDelistedSymbol->Reset();
 	for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {
 		auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(i);
 		if (!mapSymbol.contains(pTiingoStock->GetSymbol())) {
