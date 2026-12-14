@@ -53,6 +53,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -67,6 +68,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -81,6 +83,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -95,6 +98,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -109,6 +113,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -123,6 +128,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "Sec-Fetch-Site", "same-site" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -131,6 +137,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:122.0) Gecko/20100101 Firefox/122.0" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -139,6 +146,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	},
 	cpr::Header{
@@ -147,6 +155,7 @@ static inline vector<cpr::Header> HeaderList{
 		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0" },
 		{ "Accept", "*/*" },
 		{ "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8" },
+		{ "Accept-Encoding", "gzip, deflate" },
 		{ "Connection", "keep_alive" }
 	}
 };

@@ -251,7 +251,6 @@ void CProductTiingoSupportedTickers::CreateDelistedStock(const vector<TickerReco
 		mapSymbol[record.ticker] = mapSymbol.size();
 	}
 
-	gl_pDataContainerTiingoDelistedSymbol->Reset();
 	for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {
 		auto pTiingoStock = gl_pDataContainerTiingoStock->GetStock(i);
 		if (!mapSymbol.contains(pTiingoStock->GetSymbol())) {

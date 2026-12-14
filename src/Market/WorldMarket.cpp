@@ -362,7 +362,7 @@ int CWorldMarket::ProcessTask() {
 				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
 				gl_pTiingoDataSource->SetUpdateChosenStockDayLine(true);
-				//gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
+				gl_pAlpacaDataSource->SetUpdateStockDayLine(true);
 				gl_pTiingoDataSource->SetUpdateDayLine(true);
 			}
 			else {

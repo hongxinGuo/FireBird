@@ -100,6 +100,9 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTiingoTest, TestCheckWebData6) {
 		string s = R"({"detail":"Not found."})"; // 没找到
+		productTiingo.SetStatusCode(404);
+		productTiingo.SetInquireType(TIINGO_STOCK_DAILY_META_);
+		productTiingo.SetInquiringSymbol("TZUP");
 
 		EXPECT_FALSE(gl_tiingoInaccessibleStock.IsInaccessible(TIINGO_STOCK_DAILY_META_, "TZUP"));
 
@@ -116,6 +119,9 @@ namespace FireBirdTest {
 
 	TEST_F(CProductTiingoTest, TestCheckWebData7) {
 		string s = R"({"detail":"Error: Ticker 'TZUP' not found"})"; // 没找到
+		productTiingo.SetStatusCode(404);
+		productTiingo.SetInquireType(STOCK_PRICE_CANDLES_);
+		productTiingo.SetInquiringSymbol("TZUP");
 
 		EXPECT_FALSE(gl_tiingoInaccessibleStock.IsInaccessible(STOCK_PRICE_CANDLES_, "TZUP"));
 

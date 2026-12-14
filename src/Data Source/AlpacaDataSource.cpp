@@ -20,7 +20,6 @@ CAlpacaDataSource::CAlpacaDataSource() {
 
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	m_strInquiryFunction = ""; // Alpaca有各种数据，故其前缀由数据申请函数每次设置，不同的前缀申请不同的数据。
-	m_strHeaders = "";
 	m_token = "";
 	m_lInquiringNumber = 1; // Alpaca实时数据查询数量默认值
 

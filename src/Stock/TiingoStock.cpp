@@ -44,6 +44,12 @@ bool CTiingoStock::IsUSMarket() {
 	|| m_strExchange == "PINK" || m_strExchange.substr(0, 4) == "NYSE" || m_strExchange.substr(0, 3) == "OTC";
 }
 
+bool CTiingoStock::IsUSMarketStock() {
+	if (m_strAssetType != "Stock") return false;
+	return m_strExchange == "AMEX" || m_strExchange == "BATS" || m_strExchange == "EXPM" || m_strExchange == "NASDAQ"
+	|| m_strExchange == "PINK" || m_strExchange.substr(0, 4) == "NYSE" || m_strExchange.substr(0, 3) == "OTC";
+}
+
 void CTiingoStock::ResetAllUpdateDate() {
 	SetStatementLastUpdatedDate(toLocalDays(19800101));
 	SetCompanyFinancialStatementUpdateDate(toLocalDays(19800101));

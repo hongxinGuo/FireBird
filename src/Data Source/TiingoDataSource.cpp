@@ -429,7 +429,7 @@ bool CTiingoDataSource::GenerateFinancialState() {
 		CTiingoStockPtr pTiingoStock;
 		for (currentUpdatePos = 0; currentUpdatePos < lStockSetSize; currentUpdatePos++) {
 			pTiingoStock = gl_pDataContainerTiingoStock->GetStock(currentUpdatePos);
-			if (pTiingoStock->IsUSMarket() && pTiingoStock->IsUpdateFinancialState()) {
+			if (pTiingoStock->IsUSMarketStock() && pTiingoStock->IsUpdateFinancialState()) { //Note: 仅更新美国市场中的股票的财务报表，其他证券不更新。
 				if (gl_systemConfiguration.IsTiingoAccountAddOnPaid()) {
 					fFound = true;
 					break;

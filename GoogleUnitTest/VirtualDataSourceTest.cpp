@@ -45,7 +45,6 @@ namespace FireBirdTest {
 	};
 
 	TEST_F(CVirtualDataSourceTest, TestInitialize) {
-		EXPECT_EQ(dataSource.GetHeaders(), "");
 		EXPECT_TRUE(dataSource.GetInquiringString() ==nullptr);
 		EXPECT_EQ(dataSource.GetInquiryFunction(), "");
 		EXPECT_EQ(dataSource.GetToken(), "");
@@ -96,12 +95,6 @@ namespace FireBirdTest {
 		dataSource.SetCurrentInquiry(pProduct);
 		const auto p2 = dataSource.GetCurrentInquiry();
 		EXPECT_EQ(p2->GetIndex(), 10000);
-	}
-
-	TEST_F(CVirtualDataSourceTest, TestGetHeaders) {
-		EXPECT_EQ(dataSource.GetHeaders(), "");
-		dataSource.SetHeaders("abcdefg");
-		EXPECT_EQ(dataSource.GetHeaders(), "abcdefg");
 	}
 
 	TEST_F(CVirtualDataSourceTest, TestGetInquiringStringPrefix) {

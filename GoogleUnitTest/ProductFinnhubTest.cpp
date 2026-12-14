@@ -42,9 +42,22 @@ namespace FireBirdTest {
 
 	TEST_F(CProductFinnhubTest, TestCheckWebData1) {
 		string s = R"({"error":"You don't have access to this resource."})";
+		productFinnhub.SetStatusCode(403);
+		productFinnhub.SetInquiringExchange("All");
+		productFinnhub.SetInquireType(STOCK_SYMBOLS_);
 
 		productFinnhub.CheckWebData(s);
 		EXPECT_EQ(ERROR_FINNHUB_NO_RIGHT_TO_ACCESS_, productFinnhub.GetErrorMessage());
+		EXPECT_TRUE(gl_finnhubInaccessibleExchange.IsUpdateDB());
+		auto pExchange = gl_finnhubInaccessibleExchange.GetInaccessible(STOCK_SYMBOLS_);
+		EXPECT_EQ(pExchange->Size(), 1);
+		EXPECT_TRUE(pExchange->HaveSymbol("All"));
+
+		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
+		auto s2 = gl_systemMessage.PopInnerSystemInformationMessage();
+		// 恢复原状
+		pExchange->DeleteSymbol("All");
+		gl_finnhubInaccessibleExchange.SetUpdateDB(false);
 	}
 
 	TEST_F(CProductFinnhubTest, TestCheckWebData2) {

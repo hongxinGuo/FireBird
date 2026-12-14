@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cpr/cprtypes.h>
-
 #include "VirtualDataSource.h"
 
 class CEastmoneyDayLineDataSource : public CVirtualDataSource {
@@ -39,7 +37,7 @@ protected:
 	string m_strDownLoadingStockCode{};
 
 	time_point<steady_clock> m_PrevInquireTimePoint{};
-	int m_InquiringTime{ 7000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次7秒可以申请到数据。
+	int m_InquiringTime{ 10000 }; // 每次查询间隔，单位ms。Note:低于ms时会导致eastMoney服务器拒绝服务。目前每次7秒可以申请到数据。
 	int m_SuspendTime{ 0 }; // 查询中断时间。默认20秒，如果出现拒绝服务的话加大中断时间。
 };
 

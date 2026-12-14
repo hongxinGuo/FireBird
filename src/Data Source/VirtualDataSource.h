@@ -193,9 +193,6 @@ public:
 	bool IsEnable() const noexcept { return m_fEnable; }
 	void Enable(const bool fFlag) noexcept { m_fEnable = fFlag; }
 
-	string GetHeaders() const noexcept { return m_strHeaders; }
-	void SetHeaders(const string& strHeaders) noexcept { m_strHeaders = strHeaders; }
-
 	string GetInquiryFunction() const noexcept { return m_strInquiryFunction; }
 	void SetInquiryFunction(const string& strPrefix) noexcept { m_strInquiryFunction = strPrefix; }
 
@@ -247,7 +244,6 @@ protected:
 	shared_ptr<vector<string>> m_pInquiryStrings{ nullptr }; // 查询所需的字符串（m_strInquiryFunction + m_strParam + m_strSuffix + m_strInquiryToken).
 	string m_strInquiryFunction{}; // 查询字符串功能部分
 	string m_token{}; // 查询字符串令牌
-	string m_strHeaders{}; // OpenURL时的headers字符串值
 
 	long m_lInquiringNumber{ 500 }; // 每次查询数量默认值为500
 	int m_iMaxNormalInquireTime{ 500 }; // 最大正常查询时间（每个具体的数据源皆不同）

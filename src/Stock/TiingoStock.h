@@ -83,6 +83,7 @@ public:
 
 	bool ISChinaMarket();
 	bool IsUSMarket();
+	bool IsUSMarketStock(); // 是否是美国市场中的股票（stock, 而不是ETF Mutual Fund等其他的证券）
 
 	void ResetAllUpdateDate() override;
 	int GetRatio() const override { return 1000000; }; // 
