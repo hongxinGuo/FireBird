@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
 #include "TengxunDayLineDataSource.h"
 #include "TengxunRTDataSource.h"
 
-#include"WorldMarket.h"
-#include"ChinaMarket.h"
-#include"ChinaStock.h"
+#include "WorldMarket.h"
+#include "ChinaMarket.h"
+#include "ChinaStock.h"
 
-#include"FinnhubDataSource.h"
-#include"TiingoDataSource.h"
+#include "FinnhubDataSource.h"
+#include "TiingoDataSource.h"
 
 #include "GeneralCheck.h"
 
@@ -33,7 +33,7 @@
 #include "TiingoForexWebSocket.h"
 #include "TiingoIEXWebSocket.h"
 
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 #include "TiingoStock.h"
 #include "TimeConvert.h"
 #include "WebRTData.h"
@@ -158,6 +158,8 @@ namespace FireBirdTest {
 			EXPECT_EQ(gl_pDataContainerTiingoStock->Size(), 7183) << "默认状态下数据库总数为7183";
 			//Note EXPECT_TRUE(gl_pDataContainerTiingoStock->GetStock(0)->IsUpdateDayLine());
 			EXPECT_FALSE(gl_pDataContainerTiingoStock->GetStock(0)->IsUpdateDayLineDB());
+
+			EXPECT_EQ(gl_finnhubInaccessibleExchange.GetInaccessible(STOCK_SYMBOLS_)->Size(), 0);
 
 			//EXPECT_TRUE(gl_dataContainerFinnhubStock.GetItem("A"))->IsUpdateInsiderTransaction());
 

@@ -1,13 +1,5 @@
-#include"pch.h"
+#include "pch.h"
 
-#include<benchmark/benchmark.h>
-
-#ifdef _DEBUG
-#pragma comment(lib, "d/benchmark.lib")
-#pragma comment(lib, "d/benchmark_main.lib")
-#else
-#pragma comment(lib, "r/benchmark.lib")
-#pragma comment(lib, "r/benchmark_main.lib")
-#endif
+#include <benchmark/benchmark.h>
 
 BENCHMARK_MAIN();

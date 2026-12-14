@@ -620,9 +620,6 @@
     <ClCompile Include="..\src\accessory\SaveAndLoad.cpp">
       <Filter>Accessory</Filter>
     </ClCompile>
-    <ClCompile Include="..\Lib\simdjson\simdjson.cpp">
-      <Filter>Accessory</Filter>
-    </ClCompile>
     <ClCompile Include="..\src\accessory\simdjsonGetValue.cpp">
       <Filter>Accessory</Filter>
     </ClCompile>

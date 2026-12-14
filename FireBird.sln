@@ -24,6 +24,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Document", "Document", "{B2
 		docs\changelog.md = docs\changelog.md
 		docs\Internal\NetError.txt = docs\Internal\NetError.txt
 		readme.md = readme.md
+		docs\vcpkg库依赖.md = docs\vcpkg库依赖.md
 		docs\安装手册(中文版).md = docs\安装手册(中文版).md
 	EndProjectSection
 EndProject

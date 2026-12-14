@@ -106,8 +106,12 @@ namespace FireBirdTest {
 		EXPECT_TRUE(finnhubProduct.IsNoRightToAccess());
 		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
 
+		EXPECT_EQ(gl_finnhubInaccessibleExchange.GetInaccessible(STOCK_SYMBOLS_)->Size(), 1);
+		EXPECT_STREQ(gl_finnhubInaccessibleExchange.GetInaccessible(STOCK_SYMBOLS_)->GetSymbol(0).c_str(), "ALL");
+
 		// 恢复原状
 		gl_systemMessage.PopInnerSystemInformationMessage();
+		gl_finnhubInaccessibleExchange.GetInaccessible(STOCK_SYMBOLS_)->DeleteSymbol("ALL");
 	}
 
 	TEST_F(CFinnhubProductTest, TestCheckWebData2) {

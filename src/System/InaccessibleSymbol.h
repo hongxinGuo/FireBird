@@ -40,6 +40,7 @@ public:
 	void UpdateJson();
 
 	void Clear();
+	bool IsEmpty() const noexcept { return m_mapInaccessible.empty(); }
 
 	void SetFileName(const string& fileName) noexcept { m_strFileName = fileName; }
 	string GetFileName() { return m_strFileName; }
