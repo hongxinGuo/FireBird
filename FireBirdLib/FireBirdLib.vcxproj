@@ -360,11 +360,6 @@
     <ClCompile Include="..\src\WebSocket\TiingoIEXWebSocket.cpp" />
     <ClCompile Include="..\src\WebSocket\VirtualWebSocket.cpp" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\GoogleTestLib\GoogleTestLib.vcxproj">
-      <Project>{f77641f7-1df8-4461-9338-a8e502e570dc}</Project>
-    </ProjectReference>
-  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
