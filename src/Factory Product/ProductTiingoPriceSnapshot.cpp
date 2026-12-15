@@ -206,10 +206,6 @@ int CProductTiingoPriceSnapshot::UpdateTiingoDayLine(shared_ptr<std::vector<Dail
 				iCount++;
 			}
 		}
-		else {
-			string str = bar.ticker;
-			int i = 0;
-		}
 	}
 	return iCount;
 }

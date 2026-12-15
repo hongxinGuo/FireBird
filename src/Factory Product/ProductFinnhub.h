@@ -21,6 +21,7 @@ public:
 		return cpr::Header{
 			{ "X-Finnhub-Token", gl_pFinnhubDataSource->GetToken() },
 			{ "Accept", "application/json" },
+			{ "Accept-Encoding", "gzip, deflate" },
 			{ "Connection", "keep-alive" }
 		};
 	} // finnhub使用header传递令牌

@@ -210,6 +210,7 @@ void CProductTiingoSupportedTickers::InquireData(std::stop_token st) {
 	auto records = ParseZipFromMemory(m_r.text);
 
 	for (const auto& record : records) {
+		gl_setCurrentTiingoSupportedTickers.emplace(record.ticker); // 存储今日查询到的所有股票代码，后续用于删除数据库中不再支持的股票代码。
 		if (!gl_pDataContainerTiingoStock->IsSymbol(record.ticker)) {	// 处理新的股票代码
 			auto pTiingoStock = make_shared<CTiingoStock>();
 			pTiingoStock->SetSymbol(record.ticker);

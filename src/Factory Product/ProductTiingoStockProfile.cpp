@@ -9,6 +9,7 @@
 #include "ContainerTiingoSymbol.h"
 
 #include "dataBaseConnector.h"
+#include "ProductTiingoSupportedTickers.h"
 #include "cpr/cpr.h"
 
 #include "SystemConfiguration.h"
@@ -58,6 +59,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 	for (size_t index = 0; index < m_containerCurrentTiingoSymbols.Size(); index++) {
 		auto pTiingoStock = m_containerCurrentTiingoSymbols.GetStock(index);
 		auto symbol = pTiingoStock->GetSymbol();
+		if (!gl_setCurrentTiingoSupportedTickers.contains(symbol)) continue; // 如果此股票代码不在当日查询到的股票代码中，则不处理。
 		if (pTiingoStock->IsActive()) { // 活跃股票？
 			if (gl_pDataContainerTiingoStock->IsSymbol(symbol)) { // 已存在代码
 				gl_pDataContainerTiingoStock->GetStock(symbol)->SetActive(true);
@@ -66,6 +68,7 @@ void CProductTiingoStockProfile::InquireData(std::stop_token st) {
 				}
 			}
 			else { // 新股票代码
+				gl_systemMessage.PushInnerSystemInformationMessage("Tiingo fundamental meta new stock found: " + symbol); //Note:不应该出现此种情况，因为Tiingo supported_tickers.zip已经包含了所有股票代码。
 				pTiingoStock->SetUpdateProfileDB(true);
 				gl_pDataContainerTiingoStock->Add(pTiingoStock); // 将此股票存入数据库。
 				gl_pDataContainerTiingoNewSymbol->Add(pTiingoStock); // 也存入新股容器中。

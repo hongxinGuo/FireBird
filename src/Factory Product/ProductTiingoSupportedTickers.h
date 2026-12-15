@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "ContainerTiingoSymbol.h"
 #include "ProductTiingo.h"
 
@@ -43,3 +45,5 @@ protected:
 };
 
 using CProductTiingoSupportedTickersPtr = shared_ptr<CProductTiingoSupportedTickers>;
+
+inline std::set<string> gl_setCurrentTiingoSupportedTickers;
