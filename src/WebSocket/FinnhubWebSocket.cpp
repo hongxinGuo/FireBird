@@ -107,7 +107,6 @@ void CFinnhubWebSocket::Send(const vector<string>& vSymbol) {
 		string strMessage = CreateFinnhubWebSocketString(vSymbol.at(l));
 		ix::WebSocketSendInfo info = m_webSocket.send(strMessage);
 		ABSL_DCHECK(info.success);
-		gl_systemMessage.PushInnerSystemInformationMessage(strMessage);
 	}
 }
 
@@ -139,8 +138,6 @@ void CFinnhubWebSocket::MonitorWebSocket(const vector<string>& vSymbol) {
 /// <param name="pData"></param>
 /// <returns></returns>
 bool CFinnhubWebSocket::ParseFinnhubWebSocketData(shared_ptr<string> pData) {
-	string code;
-
 	try {
 		if (nlohmannJson pt; CreateJsonWithNlohmann(pt, *pData)) {
 			string sType;

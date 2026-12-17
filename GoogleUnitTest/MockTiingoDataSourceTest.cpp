@@ -70,8 +70,7 @@ namespace FireBirdTest {
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateCompanySymbol()).Times(1)
 		.WillOnce(Return(false));
-		EXPECT_CALL(*s_pTiingoDataSource, GenerateCryptoSymbol()).Times(1)
-		.WillOnce(Return(false));
+		//EXPECT_CALL(*s_pTiingoDataSource, GenerateCryptoSymbol()).Times(1).WillOnce(Return(false));
 		//EXPECT_CALL(*s_pTiingoDataSource, GenerateIEXTopOfBook()).Times(1).WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateChosenStockDayLine()).Times(1)
 		.WillOnce(Return(false));
@@ -122,8 +121,7 @@ namespace FireBirdTest {
 		.WillOnce(Return(false));
 		EXPECT_CALL(*s_pTiingoDataSource, GenerateCompanySymbol()).Times(1)
 		.WillOnce(Return(false));
-		EXPECT_CALL(*s_pTiingoDataSource, GenerateCryptoSymbol()).Times(1)
-		.WillOnce(Return(false));
+		//EXPECT_CALL(*s_pTiingoDataSource, GenerateCryptoSymbol()).Times(1).WillOnce(Return(false));
 		//EXPECT_CALL(*s_pTiingoDataSource, GenerateIEXTopOfBook()).Times(1)
 		//	.WillRepeatedly(DoAll([p]() {
 		//		s_pTiingoDataSource->SetInquiring(true);

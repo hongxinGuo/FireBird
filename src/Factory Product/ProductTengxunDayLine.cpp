@@ -61,13 +61,10 @@ void CProductTengxunDayLine::InquireData(std::stop_token st) {
 		m_r = cpr::Get(cpr::Url{ m_strInquiryFunction },
 		               CreateHeader(),
 		               parameters,
-		               cpr::Timeout{ 5000 },       // 5s
-		               cpr::ConnectTimeout{ 5000 }, // 5s
-		               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
-			               gl_pChinaMarket->SetDayLineDataDownLoadNow(static_cast<int>(downLoadNow));
-			               return !st.stop_requested();
-		               })
+		               cpr::Timeout{ 3000 },       // 5s
+		               cpr::ConnectTimeout{ 3000 } // 5s
 		);
+		gl_pChinaMarket->SetDayLineDataDownLoadNow(m_r.text.length());
 
 		if (IsWebError()) {
 			WebStatusCheck(m_r);

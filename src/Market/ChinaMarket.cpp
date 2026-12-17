@@ -1,17 +1,17 @@
-#include"pch.h"
+#include "pch.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 #include "dataBaseConnector.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"TimeConvert.h"
-#include"Thread.h"
-#include"SystemData.h"
+#include "TimeConvert.h"
+#include "Thread.h"
+#include "SystemData.h"
 
-#include"ChinaStock.h"
-#include"ChinaMarket.h"
+#include "ChinaStock.h"
+#include "ChinaMarket.h"
 
 #include "EastmoneyDayLineDataSource.h"
 #include "InfoReport.h"
@@ -21,10 +21,10 @@
 #include "TengxunDayLineDataSource.h"
 #include "TengxunRTDataSource.h"
 
-#include"DayLineWebData.h"
+#include "DayLineWebData.h"
 #include "WebRTData.h"
 
-#include"VirtualDataSource.h"
+#include "VirtualDataSource.h"
 
 #include "ContainerChinaStock.h"
 #include "ContainerStockExchange.h"
@@ -156,8 +156,6 @@ void CChinaMarket::Reset() {
 	gl_SystemData.ClearDataQueue();
 
 	m_RTDataNeedCalculate = false;
-
-	m_fFastReceivingRTData = true;
 	m_fRTDataSetCleared = false;
 	m_fUpdateTempDataDB = true;
 
@@ -548,7 +546,6 @@ void CChinaMarket::TaskPerSecond() {
 }
 
 void CChinaMarket::TaskAccessoryPerMinuteTask() {
-	CheckFastReceivingData();
 	CheckMarketOpen();// 判断中国股票市场开市状态
 	SetCheckActiveStockFlag();
 	ResetEffectiveRTDataRatio(); // 重置有效实时数据比率
@@ -655,18 +652,6 @@ bool CChinaMarket::IsSavingDayLineDBTaskFinished() {
 		}
 	}
 	return false;
-}
-
-
-bool CChinaMarket::CheckFastReceivingData() {
-	if (gl_systemConfiguration.IsFastInquiringRTData()) {
-		m_fFastReceivingRTData = true;
-	}
-	else {
-		m_fFastReceivingRTData = IsWorkingTime(GetMarketTime());
-	}
-
-	return m_fFastReceivingRTData;
 }
 
 long long CChinaMarket::GetHTTPStatus() {

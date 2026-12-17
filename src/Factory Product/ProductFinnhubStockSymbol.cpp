@@ -24,8 +24,8 @@ void CProductFinnhubStockSymbol::InquireData(std::stop_token st) {
 	               CreateHeader(),
 	               CreateParameters(),
 	               cpr::Ssl(cpr::ssl::TLSv1_2{}),
-	               cpr::Timeout{ 1800000 },       // 30分钟
-	               cpr::ConnectTimeout{ 1800000 }, // 20分钟
+	               cpr::Timeout{ 1200000 },       // 20分钟
+	               cpr::ConnectTimeout{ 1200000 }, // 20分钟
 	               cpr::Redirect{ 5, true, true, cpr::PostRedirectFlags::POST_ALL },// 允许重定向
 	               cpr::ProgressCallback([st](cpr::cpr_off_t downloadTotal, cpr::cpr_off_t downloadNow, cpr::cpr_off_t uploadTotal, cpr::cpr_off_t uploadNow, intptr_t userdata) {
 		               gl_pFinnhubDataSource->SetDownLoadNow(static_cast<int>(downloadNow));

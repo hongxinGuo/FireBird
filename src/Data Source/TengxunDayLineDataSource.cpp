@@ -71,7 +71,7 @@ bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& curr
 		if (llTickCount < m_PrevInquireTimePoint + milliseconds(mean2 + mean)) return false; // 如果腾讯日线服务器拒绝服务，则延长申请间隔时间，一分钟后再申请。
 	}
 	else {
-		if (llTickCount < m_PrevInquireTimePoint + milliseconds(2500 + mean)) return false;
+		if (llTickCount < m_PrevInquireTimePoint + milliseconds(3000 + mean)) return false;
 	}
 
 	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。

@@ -62,7 +62,6 @@ public:
 	bool TaskProcessTodayStock();
 
 	bool IsSavingDayLineDBTaskFinished();
-	bool CheckFastReceivingData();
 	long long GetHTTPStatus();
 	long long GetDayLineHTTPStatus();
 	bool IsWebReaTimeDataError();
@@ -157,7 +156,6 @@ public:
 	time_t GetTransactionTime() const noexcept { return m_tpNewTransactionTime.time_since_epoch().count(); }
 	bool IsMarketOpened() const noexcept { return m_fMarketOpened; }
 	void SetMarketOpened(const bool fFlag) noexcept { m_fMarketOpened = fFlag; }
-	bool IsFastReceivingRTData() const noexcept { return m_fFastReceivingRTData; }
 	bool IsRTDataSetCleared() const noexcept { return m_fRTDataSetCleared; }
 	void SetRTDataSetCleared(const bool fFlag) noexcept { m_fRTDataSetCleared = fFlag; }
 	bool IsUpdateTempDataDB() const noexcept { return m_fUpdateTempDataDB; }
@@ -225,7 +223,6 @@ protected:
 	bool m_RTDataNeedCalculate;
 
 	bool m_fMarketOpened; // 是否开市
-	bool m_fFastReceivingRTData; // 是否开始接收实时数据
 	bool m_fRTDataSetCleared; // 实时数据库已清除标识。九点三十分之前为假，之后设置为真。
 	bool m_fUpdateTempDataDB; // 存储临时实时数据标识
 	bool m_bProcessTodayStock{ true }; // 收市后处理当日数据，生成当日日线数据。

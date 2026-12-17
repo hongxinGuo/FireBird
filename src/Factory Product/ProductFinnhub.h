@@ -20,9 +20,8 @@ public:
 	cpr::Header CreateHeader() override {
 		return cpr::Header{
 			{ "X-Finnhub-Token", gl_pFinnhubDataSource->GetToken() },
-			{ "Accept", "application/json" },
-			{ "Accept-Encoding", "gzip, deflate" },
-			{ "Connection", "keep-alive" }
+			{ "Accept", "*/*" },
+			{ "Accept-Encoding", "gzip, deflate" }
 		};
 	} // finnhub使用header传递令牌
 

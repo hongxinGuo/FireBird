@@ -20,11 +20,11 @@ public:
 
 	cpr::Header GetHeader() const noexcept {
 		return cpr::Header{
-			{ "Host", "hq.sina.com.cn" },
-			{ "Referer", "https://finance.sina.com.cn" },
-			{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
-			{ "Accept", "*.*" },
-			{ "Accept-Language", "zh-CN,zh;q=0.9" }
+			//{ "Host", "hq.sina.com.cn" },
+			{ "Referer", "https://finance.sina.com.cn" }
+			//{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" },
+			//{ "Accept", "*.*" },
+			//{ "Accept-Language", "zh-CN,zh;q=0.9" }
 		};
 	}
 };

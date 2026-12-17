@@ -30,15 +30,22 @@ bool CSinaRTDataSource::Reset() {
 
 bool CSinaRTDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
 	const auto llTickCount = GetTickCount();
-	if (llTickCount < m_PrevInquireTimePoint + gl_systemConfiguration.GetChinaMarketRTDataInquiryTime()) return false;
-	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。
-	if (!gl_pChinaMarket->IsFastReceivingRTData() && gl_pChinaMarket->IsSystemReady() && !gl_systemConfiguration.IsDebugMode()) { // 系统配置为测试系统时，不降低轮询速度
-		m_PrevInquireTimePoint = llTickCount + 3000ms; // 完全轮询一遍后，非交易时段3秒左右更新一次即可
+	std::chrono::milliseconds nextTime;
+	if (gl_pChinaMarket->IsSystemReady()) {
+		if (currentTime > local_seconds(15h) && currentTime < local_seconds(15h + 5min)) {
+			nextTime = min(gl_systemConfiguration.GetChinaMarketRTDataInquiryTime(), milliseconds(300));
+		}
+		else {
+			nextTime = max(gl_systemConfiguration.GetChinaMarketRTDataInquiryTime(), milliseconds(10000));
+		}
 	}
 	else {
-		if (!IsInquiring()) {
-			m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
-		}
+		nextTime = min(gl_systemConfiguration.GetChinaMarketRTDataInquiryTime(), milliseconds(300));
+	}
+	if (llTickCount < m_PrevInquireTimePoint + nextTime) return false;
+	// 先判断下次申请时间。出现网络错误时无视之，继续下次申请。
+	if (!IsInquiring()) {
+		m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
 	}
 	// 后申请网络数据
 	if (!IsInquiring()) {

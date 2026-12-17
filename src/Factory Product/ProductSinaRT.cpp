@@ -35,14 +35,10 @@ void CProductSinaRT::InquireData(std::stop_token st) {
 
 	m_r = cpr::Get(cpr::Url{ m_strInquiryFunction + strStocks },
 	               CreateHeader(),
-	               cpr::Timeout{ 6000 },       // 6s
-	               cpr::ConnectTimeout{ 6000 }, // 6s
-	               cpr::ProgressCallback([st](cpr::cpr_off_t downLoadTotal, cpr::cpr_off_t downLoadNow, cpr::cpr_off_t, cpr::cpr_off_t, intptr_t) {
-		               gl_pChinaMarket->SetRTDataDownLoadNow(static_cast<int>(downLoadNow));
-		               return !st.stop_requested();
-	               })
+	               cpr::Timeout{ 1000 },       // 1s
+	               cpr::ConnectTimeout{ 1000 } // 1s
 	);
-
+	gl_pChinaMarket->SetRTDataDownLoadNow(m_r.text.length());
 	if (IsWebError()) {
 		WebStatusCheck(m_r);
 		return;
