@@ -5,8 +5,6 @@
 #include "GeneralCheck.h"
 
 #include "WorldMarket.h"
-#include "ContainerFinnhubStock.h"
-#include "FinnhubStock.h"
 
 #include "ProductFinnhubCompanyProfileConcise.h"
 

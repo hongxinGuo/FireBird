@@ -15,7 +15,6 @@
 
 #include "dataBaseConnector.h"
 #include"StockMarketSQLTable.h"
-#include "SystemConfiguration.h"
 #include"FinnhubStock.h"
 #include "log.h"
 #include"TimeConvert.h"

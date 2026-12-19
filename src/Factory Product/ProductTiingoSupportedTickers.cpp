@@ -44,7 +44,7 @@ using std::literals::chrono_literals::operator ""d;
 
 using namespace simdjson;
 
-std::set<string> setValidExchange{
+static std::set<string> setValidExchange{
 	"NYSE", "NASDAQ"
 };
 
@@ -133,6 +133,7 @@ std::vector<TickerRecord> CProductTiingoSupportedTickers::ParseZipFromMemory(con
 				row.push_back(unquote(cell));
 			}
 
+			if (row.size() < 6) continue;
 			if (!setValidExchange.contains(row[1])) continue; // 只处理指定的交易所代码
 			if (row[0].empty()) continue; // 跳过空的股票代码
 			if (row[0].length() > 12) continue; // 有效代码不超过12个字符

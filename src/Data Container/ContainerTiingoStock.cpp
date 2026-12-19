@@ -186,6 +186,11 @@ bool CContainerTiingoStock::LoadProfileDB() {
 	}
 	Sort();
 	m_bDataLoaded = true;
+	if (IsUpdateDayLine()) {
+		auto str = std::format("{:d}个Tiingo股票需要检查日线数据", GetDayLineNeedUpdateNumber());
+		gl_systemMessage.PushInformationMessage(str);
+	}
+
 	return true;
 }
 

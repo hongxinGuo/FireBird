@@ -37,6 +37,7 @@
 
 #include <gmock/gmock-matchers.h>
 #include <gmock/gmock-more-matchers.h>
+#include <absl/log/initialize.h>
 
 #include"GeneralCheck.h"
 
@@ -249,6 +250,8 @@ using namespace FireBirdTest;
 #include"shellapi.h"
 
 int WINAPI wWinMain(HINSTANCE HInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nShowCmd) {
+	absl::InitializeLog();
+
 	// 运行测试前需要设置MFC resource handle
 	// HINSTANCE hInst = ::GetModuleHandle(NULL);
 	//AfxWinInit(hInst, hInst, ::GetCommandLineW()); // initializes MFC resource handle

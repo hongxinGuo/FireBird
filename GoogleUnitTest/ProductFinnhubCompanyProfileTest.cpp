@@ -5,12 +5,10 @@
 #include "GeneralCheck.h"
 
 #include "WorldMarket.h"
-#include "ContainerFinnhubStock.h"
 
 #include "ProductFinnhubCompanyProfile.h"
 
 #include "TestWebData.h"
-#include "FinnhubStock.h"
 
 using namespace testing;
 using namespace std;

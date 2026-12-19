@@ -1,8 +1,7 @@
 #pragma once
 
 #include "VirtualDataSource.h"
-
-class CTiingoFactory;
+#include "TiingoFactory.h"
 
 using std::unique_ptr;
 
@@ -78,7 +77,7 @@ protected:
 	bool m_fUpdatePriceSnapshot{ false }; // 每日更新股票价格快照
 	bool m_fUpdateDayLine{ false }; // 每日更新公司日线数据
 	bool m_fUpdateFinancialState{ true }; // 每日更新财经数据
-	bool m_fUpdateIEXTopOFBook{ true }; // 定时更新IEX last top of book.
+	bool m_fUpdateIEXTopOFBook{ false }; // 定时更新IEX last top of book.
 	bool m_fEndMarketIEXTopOfBookUpdated{ false }; // 最新交易日闭市IEXTopOfBook数据已更新。
 
 	bool m_fTiingoDataInquiryFinished{ false };

@@ -359,6 +359,7 @@ int CWorldMarket::ProcessTask() {
 			break;
 		case WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_:
 			if (gl_pWorldMarket->GetWeekDay() == Saturday || gl_pWorldMarket->GetWeekDay() == Sunday || GetMarketTime() > local_seconds(20h)) {
+				gl_pTiingoDataSource->SetUpdateIEXTopOfBook(true);
 				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
 				gl_pTiingoDataSource->SetUpdateChosenStockDayLine(true);
@@ -366,7 +367,7 @@ int CWorldMarket::ProcessTask() {
 				gl_pTiingoDataSource->SetUpdateDayLine(true);
 			}
 			else {
-				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(20h));
+				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(19h));
 			}
 			break;
 		case WORLD_MARKET_TIINGO_PROCESS_DAYLINE_:

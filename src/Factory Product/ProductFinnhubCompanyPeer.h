@@ -1,5 +1,6 @@
 #pragma once
 
+#include "nlohmann/json.hpp"
 #include "ProductFinnhub.h"
 
 class CProductFinnhubCompanyPeer final : public CProductFinnhub {

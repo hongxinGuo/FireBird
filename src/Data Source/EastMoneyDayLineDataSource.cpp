@@ -152,7 +152,3 @@ void CEastmoneyDayLineDataSource::IncreaseSuspendTime() noexcept {
 		m_SuspendTime *= 2;
 	}
 }
-
-void CEastmoneyDayLineDataSource::ResetSuspendTime() noexcept {
-	m_SuspendTime = 0;
-}

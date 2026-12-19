@@ -3,16 +3,16 @@
 // 所有使用Mock类测试ChinaMarket的函数皆位于此文件中。
 //
 ///////////////////////////////////////////////////////////////////////////////////////////
-#include"pch.h"
+#include "pch.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
 #include "ContainerTiingoStock.h"
 #include "TiingoStock.h"
 
-#include"MockWorldMarket.h"
+#include "MockWorldMarket.h"
 
-#include"FinnhubDataSource.h"
+#include "FinnhubDataSource.h"
 #include "SinaRTDataSource.h"
 #include "SystemConfiguration.h"
 #include "SystemMessage.h"
@@ -33,14 +33,16 @@ namespace FireBirdTest {
 			GeneralCheck();
 
 			//EXPECT_EQ(gl_pDataContainerChinaStock->GetDayLineNeedUpdateNumber(), gl_pDataContainerChinaStock->Size());
+			EXPECT_EQ(gl_systemMessage.InformationSize(), 0) << gl_systemMessage.PopInformationMessage();
 
 			s_pMockWorldMarket = make_shared<CMockWorldMarket>(); // 在此生成，
 			s_pMockWorldMarket->ResetMarket();
 			EXPECT_FALSE(s_pMockWorldMarket->IsSystemReady()) << "市场默认为尚未准备好";
 			s_pMockWorldMarket->SetSystemReady(true);// 测试系统默认为准备好了
 
-			EXPECT_EQ(gl_systemMessage.InformationSize(), 1) << gl_systemMessage.PopInformationMessage();
-			gl_systemMessage.PopInformationMessage();
+			EXPECT_EQ(gl_systemMessage.InformationSize(), 2) << gl_systemMessage.PopInformationMessage();
+			auto s = gl_systemMessage.PopInformationMessage();
+			auto s3 = gl_systemMessage.PopInformationMessage();
 			gl_systemMessage.PopInnerSystemInformationMessage();
 
 			while (!s_pMockWorldMarket->IsMarketTaskEmpty()) s_pMockWorldMarket->DiscardCurrentMarketTask();

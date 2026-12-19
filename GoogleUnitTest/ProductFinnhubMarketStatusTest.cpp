@@ -3,8 +3,6 @@
 #include <gtest/gtest.h>
 #include "GeneralCheck.h"
 
-#include "ContainerStockExchange.h"
-
 #include "ProductFinnhubMarketStatus.h"
 #include "SystemMessage.h"
 #include "WorldMarket.h"

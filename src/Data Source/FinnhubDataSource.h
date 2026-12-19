@@ -3,8 +3,7 @@
 #include <cpr/cprtypes.h>
 
 #include "VirtualDataSource.h"
-
-class CFinnhubFactory;
+#include "FinnhubFactory.h"
 
 using std::chrono::local_seconds;
 using std::unique_ptr;

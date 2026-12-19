@@ -5,7 +5,6 @@
 #include"GeneralCheck.h"
 
 #include"ContainerStockSymbol.h"
-#include"ChinaStockCodeConverter.h"
 
 using namespace testing;
 

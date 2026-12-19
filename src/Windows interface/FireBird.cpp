@@ -3,6 +3,9 @@
 #include "pch.h"
 
 #include "FireBird.h"
+
+#include <absl/log/initialize.h>
+
 #include "MainFrm.h"
 #include "FireBirdDoc.h"
 #include "FireBirdView.h"
@@ -38,6 +41,7 @@ END_MESSAGE_MAP()
 // CFireBirdApp 构造
 
 CFireBirdApp::CFireBirdApp() {
+	absl::InitializeLog();
 	gl_tpNow = std::chrono::time_point_cast<std::chrono::seconds>(std::chrono::system_clock::now()); // 程序运行的第一步即要获取当前时间。以防止出现时间为零的故障。
 	gl_pTimeZoneLocal = std::chrono::current_zone(); // 获取软件运行所在的当地时区
 

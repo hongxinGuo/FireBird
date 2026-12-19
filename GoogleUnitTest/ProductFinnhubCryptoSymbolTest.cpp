@@ -2,7 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ContainerFinnhubCryptoExchange.h"
 #include "GeneralCheck.h"
 #include "ProductFinnhubCryptoSymbol.h"
 #include "SystemMessage.h"

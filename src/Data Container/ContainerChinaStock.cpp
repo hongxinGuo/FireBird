@@ -1,19 +1,19 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TimeConvert.h"
-#include"ChinaStockCodeConverter.h"
-#include"InfoReport.h"
+#include "TimeConvert.h"
+#include "ChinaStockCodeConverter.h"
+#include "InfoReport.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
 
-#include"ChinaStock.h"
+#include "ChinaStock.h"
 
-#include"Thread.h"
+#include "Thread.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 #include "dataBaseConnector.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 
 #include "log.h"
 #include "SystemMessage.h"
@@ -88,7 +88,7 @@ long CContainerChinaStock::LoadProfileDB() {
 	if (IsUpdateDayLine()) {
 		lDayLineNeedCheck = GetDayLineNeedUpdateNumber();
 		if (gl_pChinaMarket->GetWeekDay() == Monday) gl_systemMessage.PushInformationMessage("每星期一复查退市股票日线");
-		auto str = std::format("{:d}个股票需要检查日线数据", lDayLineNeedCheck);
+		auto str = std::format("{:d}个ChinaMarket股票需要检查日线数据", lDayLineNeedCheck);
 		gl_systemMessage.PushInformationMessage(str);
 	}
 	m_lLoadedStock = m_vStock.size();

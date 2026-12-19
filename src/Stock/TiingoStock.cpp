@@ -332,25 +332,27 @@ void CTiingoStock::CheckFinancialStateUpdateStatus(chrono::local_days currentTra
 	m_fUpdateFinancialState = false;
 	if (!IsActive()) return;
 	if (IsEarlyThen(GetCompanyFinancialStatementUpdateDate(), currentTradeDate, gl_systemConfiguration.GetTiingoCompanyFinancialStateUpdateRate())) {
-		if (gl_pWorldMarket->GetWeekDay() != chrono::Friday && gl_pWorldMarket->GetWeekDay() != chrono::Saturday && gl_pWorldMarket->GetWeekDay() != chrono::Sunday) {
+		auto weekDays = gl_pWorldMarket->GetWeekDay();
+		if (weekDays == chrono::Friday || weekDays == chrono::Saturday || weekDays == chrono::Sunday) {
 			m_fUpdateFinancialState = true;
 		}
 	}
 }
 
 void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate) {
+	SetUpdateDayLine(true); // 默认更新
+	auto weekDays = gl_pWorldMarket->GetWeekDay();
 	if (GetDayLineEndDate() >= currentTradeDate) { // 已更新？
 		m_fUpdateDayLine = false;
 		return;
 	}
 	if (gl_pWorldMarket->GetLastTradeDate() > GetDayLineEndDate() + chrono::days(60)) {// 非活跃股票每星期一复查日线数据
 		if (GetDayLineEndDate() == toLocalDays(19800101)) { // 还没有日线数据，必须更新
-			auto weekDays = gl_pWorldMarket->GetWeekDay();
-			if (gl_pWorldMarket->GetWeekDay() != chrono::Friday && gl_pWorldMarket->GetWeekDay() != chrono::Saturday && gl_pWorldMarket->GetWeekDay() != chrono::Sunday) { // 尚未下载过日线的退市股票星期六复查
+			if (weekDays != chrono::Friday && weekDays != chrono::Saturday && weekDays != chrono::Sunday) { // 尚未下载过日线的退市股票星期六复查
 				SetUpdateDayLine(false);
 			}
 		}
-		else if (gl_pWorldMarket->GetWeekDay() != chrono::Monday) { // 已下载过日线的退市股票每星期一复查日线
+		else if (weekDays != chrono::Monday) { // 已下载过日线的退市股票每星期一复查日线
 			SetUpdateDayLine(false);
 			return;
 		}
@@ -359,9 +361,11 @@ void CTiingoStock::CheckDayLineUpdateStatus(chrono::local_days currentTradeDate)
 
 void CTiingoStock::CheckStockDailyMetaStatus(chrono::local_days currentTradeDate) {
 	SetUpdateStockDailyMeta(false);
-	if (weekday(currentTradeDate) != std::chrono::Friday && weekday(currentTradeDate) != std::chrono::Saturday && weekday(currentTradeDate) != std::chrono::Sunday) return;
-	if (GetUpdateStockDailyMetaDate() >= currentTradeDate) return;
-	SetUpdateStockDailyMeta(true);
+	if (weekday(currentTradeDate) == std::chrono::Friday || weekday(currentTradeDate) == std::chrono::Saturday || weekday(currentTradeDate) == std::chrono::Sunday) {
+		if (GetUpdateStockDailyMetaDate() < currentTradeDate) {
+			SetUpdateStockDailyMeta(true);
+		}
+	}
 }
 
 local_days CTiingoStock::GetStatementLastUpdatedDate() {

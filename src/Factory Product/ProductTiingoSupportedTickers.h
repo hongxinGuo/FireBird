@@ -7,6 +7,8 @@
 
 #include "TiingoStock.h"
 
+std::string unquote(const std::string& str);
+
 using std::shared_ptr;
 using std::vector;
 using std::string;

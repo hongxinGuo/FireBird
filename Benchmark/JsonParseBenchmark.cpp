@@ -6,19 +6,19 @@
 //
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include"pch.h"
+#include "pch.h"
 
-#include<benchmark/benchmark.h>
+#include <benchmark/benchmark.h>
 
 #include "ChinaMarket.h"
 
-#include"SaveAndLoad.h"
-#include"JsonParse.h"
+#include "SaveAndLoad.h"
+#include "JsonParse.h"
 #include "ProductTiingoStockProfile.h"
 #include "Thread.h"
 
 #include "SystemConfiguration.h"
-#include"simdjson.h"
+#include "simdjson.h"
 
 using namespace simdjson;
 using namespace std;
@@ -345,36 +345,42 @@ public:
 	string s;
 };
 
-BENCHMARK_F(CSinaRTData, ParseSinaRTDataUsingThreadPool1)(benchmark::State& state) {
+BENCHMARK_DEFINE_F(CSinaRTData, ParseSinaRTDataUsingThreadPool1)(benchmark::State& state) {
 	gl_concurrency_level = 1;
 	for (auto _ : state) {
-		ParseSinaRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseSinaRTData(s);
 	}
 	gl_concurrency_level = 4;
 }
 
-BENCHMARK_F(CSinaRTData, ParseSinaRTDataUsingThreadPool2)(benchmark::State& state) {
+BENCHMARK_REGISTER_F(CSinaRTData, ParseSinaRTDataUsingThreadPool1)->UseRealTime();
+
+BENCHMARK_DEFINE_F(CSinaRTData, ParseSinaRTDataUsingThreadPool2)(benchmark::State& state) {
 	gl_concurrency_level = 2;
 	for (auto _ : state) {
-		ParseSinaRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseSinaRTData(s);
 	}
 	gl_concurrency_level = 4;
 }
 
-BENCHMARK_F(CSinaRTData, ParseSinaRTDataUsingThreadPool4)(benchmark::State& state) {
-	gl_concurrency_level = 4;
-	for (auto _ : state) {
-		ParseSinaRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
-	}
-}
+BENCHMARK_REGISTER_F(CSinaRTData, ParseSinaRTDataUsingThreadPool2)->UseRealTime();
 
-BENCHMARK_F(CSinaRTData, ParseSinaRTDataUsingThreadPool8)(benchmark::State& state) {
-	gl_concurrency_level = 8;
+BENCHMARK_DEFINE_F(CSinaRTData, ParseSinaRTDataUsingThreadPool4)(benchmark::State& state) {
+	gl_concurrency_level = 4;
 	for (auto _ : state) {
-		ParseSinaRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseSinaRTData(s);
+	}
+}
+BENCHMARK_REGISTER_F(CSinaRTData, ParseSinaRTDataUsingThreadPool4)->UseRealTime();
+
+BENCHMARK_DEFINE_F(CSinaRTData, ParseSinaRTDataUsingThreadPool6)(benchmark::State& state) {
+	gl_concurrency_level = 6;
+	for (auto _ : state) {
+		ParseSinaRTData(s);
 	}
 	gl_concurrency_level = 4;
 }
+BENCHMARK_REGISTER_F(CSinaRTData, ParseSinaRTDataUsingThreadPool6)->UseRealTime();
 
 class CTengxunRTData : public benchmark::Fixture {
 public:
@@ -389,24 +395,36 @@ public:
 	string s;
 };
 
-BENCHMARK_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool1)(benchmark::State& state) {
+BENCHMARK_DEFINE_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool1)(benchmark::State& state) {
 	gl_concurrency_level = 1;
 	for (auto _ : state) {
-		ParseTengxunRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseTengxunRTData(s);
 	}
 	gl_concurrency_level = 4;
 }
+BENCHMARK_REGISTER_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool1)->UseRealTime();
 
-BENCHMARK_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool2)(benchmark::State& state) {
+BENCHMARK_DEFINE_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool2)(benchmark::State& state) {
 	gl_concurrency_level = 2;
 	for (auto _ : state) {
-		ParseTengxunRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseTengxunRTData(s);
 	}
 	gl_concurrency_level = 4;
 }
+BENCHMARK_REGISTER_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool2)->UseRealTime();
 
-BENCHMARK_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool4)(benchmark::State& state) {
+BENCHMARK_DEFINE_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool4)(benchmark::State& state) {
 	for (auto _ : state) {
-		ParseTengxunRTData(s); // Note 此函数测试时会申请大量的内存，在测试完成后释放得很慢。
+		ParseTengxunRTData(s);
 	}
 }
+BENCHMARK_REGISTER_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool4)->UseRealTime();
+
+BENCHMARK_DEFINE_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool8)(benchmark::State& state) {
+	gl_concurrency_level = 8;
+	for (auto _ : state) {
+		ParseTengxunRTData(s);
+	}
+	gl_concurrency_level = 4;
+}
+BENCHMARK_REGISTER_F(CTengxunRTData, ParseTengxunRTDataUsingThreadPool8)->UseRealTime();

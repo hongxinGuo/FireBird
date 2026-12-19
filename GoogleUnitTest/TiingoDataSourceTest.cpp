@@ -6,7 +6,6 @@
 #include "SystemMessage.h"
 
 #include "ContainerTiingoStock.h"
-#include "FinnhubInquiryType.h"
 #include "TiingoDataSource.h"
 #include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
@@ -16,7 +15,6 @@
 #include "ProductTiingoCryptoSymbol.h"
 #include "ProductTiingoFinancialState.h"
 #include "ProductTiingoFundamentalDefinition.h"
-#include "ProductTiingoStockDailyMeta.h"
 #include "ProductTiingoStockDayLine.h"
 #include "ProductTiingoStockProfile.h"
 #include "InaccessibleSymbol.h"

@@ -30,7 +30,8 @@ public:
 	int GetInquiryTime() const noexcept { return m_InquiringTime; }
 
 	void IncreaseSuspendTime() noexcept;
-	void ResetSuspendTime() noexcept;
+	void ResetSuspendTime() noexcept { m_SuspendTime = 0; }
+	int GetSuspendTime() const noexcept { return m_SuspendTime; }
 
 protected:
 	bool m_fUpdateDayLine{ true }; // 每日更新公司日线数据

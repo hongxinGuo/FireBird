@@ -135,6 +135,7 @@
     <ClCompile Include="ContainerCryptoDayLineTest.cpp" />
     <ClCompile Include="ContainerForexDayLineTest.cpp" />
     <ClCompile Include="ContainerFinnhubStockTest.cpp" />
+    <ClCompile Include="EastmoneyDayLineDataSourceTest.cpp" />
     <ClCompile Include="FinnhubDataSourceTest.cpp" />
     <ClCompile Include="InaccessibleTest.cpp" />
     <ClCompile Include="IndicatorKDJTest.cpp" />
@@ -183,6 +184,7 @@
     <ClCompile Include="ProductTiingoMarketNewsTest.cpp" />
     <ClCompile Include="ProductTiingoPriceSnapshotTest.cpp" />
     <ClCompile Include="ProductTiingoStockDailyMetaTest.cpp" />
+    <ClCompile Include="ProductTiingoSupportedTickersTest.cpp" />
     <ClCompile Include="ProductTiingoTest.cpp" />
     <ClCompile Include="ScheduleTaskTest.cpp" />
     <ClCompile Include="simdjsonGetValueTest.cpp" />

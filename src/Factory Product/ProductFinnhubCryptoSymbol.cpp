@@ -9,7 +9,6 @@
 
 #include "ContainerFinnhubCrypto.h"
 #include "ContainerFinnhubCryptoExchange.h"
-#include "ContainerStockExchange.h"
 #include "FinnhubCrypto.h"
 #include "FinnhubDataSource.h"
 #include "cpr/cpr.h"

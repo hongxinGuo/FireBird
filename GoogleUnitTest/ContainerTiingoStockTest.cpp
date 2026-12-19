@@ -311,6 +311,9 @@ namespace FireBirdTest {
 			EXPECT_EQ(row.ID, 1);
 		}
 		m_dataTiingoStock.Reset();
+
+		EXPECT_EQ(gl_systemMessage.InformationSize(), 1);
+		gl_systemMessage.PopInformationMessage();
 	}
 
 	TEST_F(CContainerTiingoStockTest, UpdateProfileDB_InsertsAndUpdates) {

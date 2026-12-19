@@ -5,7 +5,6 @@
 #include "VirtualDataHistoryCandle.h"
 #include "VirtualHistoryCandle.h"
 #include "TimeConvert.h"
-#include"StockMarketSQLTable.h"
 #include "TiingoStock.h"
 
 using namespace std;

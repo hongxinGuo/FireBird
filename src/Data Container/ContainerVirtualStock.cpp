@@ -41,11 +41,8 @@ bool CContainerVirtualStock::IsUpdateDayLine() noexcept {
 }
 
 size_t CContainerVirtualStock::GetDayLineNeedUpdateNumber() const {
-	size_t size = 0;
-	for (const auto& pSymbol : m_vStock) {
-		if (pSymbol->IsUpdateDayLine()) size++;
-	}
-	return size;
+	return std::ranges::count_if(m_vStock,
+		[](const CVirtualStockPtr& pStock) { return pStock->IsUpdateDayLine(); });
 }
 
 bool CContainerVirtualStock::IsUpdateDayLineDB() noexcept {
