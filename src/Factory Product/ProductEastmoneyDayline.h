@@ -31,6 +31,7 @@ public:
 	~CProductEastmoneyDayLine() override = default;
 
 	void InquireData(std::stop_token st) override;
+	bool CheckWebData(const string& text) override;
 	void WebStatusCheck(cpr::Response& r) override;
 	void UpdateSystemStatus() override;
 

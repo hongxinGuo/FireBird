@@ -115,26 +115,6 @@ bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 	return false;
 }
 
-void CEastmoneyDayLineDataSource::CheckWebData(const string& text) {
-	ABSL_DCHECK(m_pCurrentProduct != nullptr);
-
-	m_eErrorMessageData = ERROR_NO_ERROR_;
-	// 第一次switch处理非json数据格式的错误
-	switch (m_lHTTPStatusCode) {
-	case 501://请求功能尚未实现，实际是服务器正处于维护状态
-		m_PrevInquireTimePoint += seconds(1800); // 半小时后再查。
-		m_InquiringTime += 1000; // 每次出现拒绝访问时都将查询间隔时间延长1秒。
-		break;
-	case 200:
-		// everything is OK
-		break;
-	default: // something wrong,
-		ABSL_DLOG(INFO) << "关闭东方财富日线服务\n";
-		m_PrevInquireTimePoint += seconds(1800); // 半小时后再查。
-		break;
-	}
-}
-
 /// <summary>
 /// 这里的strStockCode为标准制式：600000.SS，000001.SZ，
 /// </summary>

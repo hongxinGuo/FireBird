@@ -172,24 +172,6 @@ vector<CVirtualWebProductPtr> CTengxunDayLineDataSource::CreateProduct(const CCh
 	return vProduct;
 }
 
-void CTengxunDayLineDataSource::CheckWebData(const string& text) {
-	ABSL_DCHECK(m_pCurrentProduct != nullptr);
-
-	m_eErrorMessageData = ERROR_NO_ERROR_;
-	// 第一次switch处理非json数据格式的错误
-	switch (m_lHTTPStatusCode) {
-	case 501://请求功能尚未实现，实际是服务器正处于维护状态
-		m_PrevInquireTimePoint += seconds(1800); // 半小时后再查。
-		break;
-	case 200:
-		// everything is OK
-		break;
-	default: // something wrong,
-		m_PrevInquireTimePoint += seconds(1800); // 半小时后再查。
-		break;
-	}
-}
-
 /// <summary>
 /// 这里的strStockCode为标准制式：600000.SS，000001.SZ，
 /// </summary>

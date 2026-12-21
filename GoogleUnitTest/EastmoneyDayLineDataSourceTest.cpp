@@ -89,15 +89,4 @@ namespace FireBirdTest {
 		EXPECT_FALSE(EastmoneyDayLineDataSource.GenerateDayLine());
 		EXPECT_FALSE(EastmoneyDayLineDataSource.HaveInquiry());
 	}
-
-	TEST_F(CEastmoneyDayLineDataSourceTest, TestCheckWebDataStatus501) {
-		EastmoneyDayLineDataSource.SetCurrentInquiry(make_shared<CProductEastmoneyDayLine>());
-		EastmoneyDayLineDataSource.SetHTTPStatusCode(501);
-		EastmoneyDayLineDataSource.SetInquiryTime(10000);
-
-		EastmoneyDayLineDataSource.CheckWebData("");
-
-		EXPECT_EQ(EastmoneyDayLineDataSource.GetInquiryTime(), 11000);
-		EXPECT_EQ(EastmoneyDayLineDataSource.GetErrorMessage(), ERROR_NO_ERROR_);
-	}
 }

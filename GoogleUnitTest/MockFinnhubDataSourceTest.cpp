@@ -54,10 +54,10 @@ namespace FireBirdTest {
 
 		EXPECT_FALSE(s_pMockFinnhubDataSource->IsInquiring());
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		gl_pSinaRTDataSource->SetWebError(true);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(404);
 		EXPECT_TRUE(gl_systemConfiguration.IsWebBusy());
 
-		s_pMockFinnhubDataSource->SetWebError(true);
+		s_pMockFinnhubDataSource->SetHTTPStatusCode(404);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GetTickCount()).Times(1)
 		.WillOnce(Return(timePoint + 1ms));
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GenerateEconomicCalendar()).Times(0);
@@ -66,7 +66,7 @@ namespace FireBirdTest {
 		EXPECT_FALSE(s_pMockFinnhubDataSource->IsInquiring());
 
 		// 恢复原状
-		gl_pSinaRTDataSource->SetWebError(false);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockFinnhubDataSourceTest, TestGenerateInquiryMessage3) {

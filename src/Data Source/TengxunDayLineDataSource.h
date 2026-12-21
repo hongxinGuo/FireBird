@@ -21,8 +21,6 @@ public:
 
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
-	void CheckWebData(const string& text) override;
-
 	virtual bool GenerateInquireDayLine();
 	vector<shared_ptr<CVirtualWebProduct>> CreateProduct(const shared_ptr<CChinaStock>& pStock) const;
 

@@ -64,3 +64,30 @@ void CProductSinaRT::WebStatusCheck(cpr::Response& r) {
 
 void CProductSinaRT::UpdateSystemStatus() {
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// 当申请新浪数据时未添加报头验证数据（格式为： Referer:https://finance.sina.com.cn），系统返回数据为："Forbidden"。
+///
+///
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+bool CProductSinaRT::CheckWebData(const string& text) {
+	m_eErrorMessageData = ERROR_NO_ERROR_;
+
+	if (text.length() == 9) { // 是字符串"Forbidden"？
+		if (text == "Forbidden") {
+			m_eErrorMessageData = ERROR_SINA_HEADER_NEEDED_;
+		}
+	}
+	switch (m_eErrorMessageData) {
+	case ERROR_SINA_HEADER_NEEDED_:
+		ReportErrorNotHandled("inquiry headed needed");
+		break;
+	case ERROR_NO_ERROR_:
+		break;
+	default:
+		ABSL_DCHECK(0);
+		break;
+	}
+	return m_eErrorMessageData != ERROR_NO_ERROR_;
+}

@@ -183,15 +183,6 @@ namespace FireBirdTest {
 		EXPECT_EQ(gl_pTengxunDayLineDataSource->InquiryQueueSize(), 0);
 		EXPECT_EQ(gl_pTengxunDayLineDataSource->InquiryQueueSize(), 0);
 
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
-		EXPECT_FALSE(gl_pAccessoryDataSource->IsWebError());
-		EXPECT_FALSE(gl_pSinaRTDataSource->IsWebError());
-		EXPECT_FALSE(gl_pSinaRTDataSource->IsWebError());
-		EXPECT_FALSE(gl_pTengxunRTDataSource->IsWebError());
-		EXPECT_FALSE(gl_pTengxunDayLineDataSource->IsWebError());
-		EXPECT_FALSE(gl_pEastmoneyDayLineDataSource->IsWebError());
-
 		EXPECT_TRUE(gl_pFinnhubDataSource->IsUpdateCountryList());
 		EXPECT_TRUE(gl_pFinnhubDataSource->IsUpdateCryptoDayLine());
 		EXPECT_TRUE(gl_pFinnhubDataSource->IsUpdateForexDayLine());

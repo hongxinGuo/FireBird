@@ -1,13 +1,13 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"MockTengxunDayLineDataSource.h"
+#include "MockTengxunDayLineDataSource.h"
 #include "SinaRTDataSource.h"
 #include "SystemConfiguration.h"
-#include"ChinaStock.h"
+#include "ChinaStock.h"
 
 using namespace testing;
 using std::make_shared;
@@ -64,18 +64,18 @@ namespace FireBirdTest {
 	};
 
 	TEST_F(CMockTengxunDayLineDataSourceTest, TestGenerateInquiryMessage1) {
-		gl_pSinaRTDataSource->SetWebError(true);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(404);
 		EXPECT_TRUE(gl_systemConfiguration.IsWebBusy());
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GenerateInquireDayLine).Times(0);
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GetTickCount()).Times(1);
 
 		EXPECT_FALSE(s_pMockTengxunDayLineDataSource->GenerateInquiryMessage(local_seconds(12h))) << "WebBusy时，不申请数据";
 
-		gl_pSinaRTDataSource->SetWebError(false);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockTengxunDayLineDataSourceTest, TestGenerateInquiryMessage2) {
-		gl_pSinaRTDataSource->SetWebError(false);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(200);
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GenerateInquireDayLine).Times(0);
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GetTickCount()).Times(1);
 
@@ -83,7 +83,7 @@ namespace FireBirdTest {
 	}
 
 	TEST_F(CMockTengxunDayLineDataSourceTest, TestGenerateInquiryMessage3) {
-		gl_pSinaRTDataSource->SetWebError(false);
+		gl_pSinaRTDataSource->SetHTTPStatusCode(200);
 		EXPECT_FALSE(gl_systemConfiguration.IsWebBusy());
 		gl_pChinaMarket->SetSystemReady(true);
 		EXPECT_TRUE(gl_pDataContainerChinaStock->IsUpdateDayLine());

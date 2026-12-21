@@ -32,5 +32,7 @@ public:
 		};
 	} // finnhub使用header传递令牌
 	void WebStatusCheck(cpr::Response& r) override;
+	bool CheckWebData(const string& text) override;
+
 	void UpdateSystemStatus() override;
 };

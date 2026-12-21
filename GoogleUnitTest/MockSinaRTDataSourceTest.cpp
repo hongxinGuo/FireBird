@@ -60,7 +60,7 @@ namespace FireBirdTest { namespace {
 		EXPECT_TRUE(gl_pChinaMarket->IsSystemReady());
 		gl_pChinaMarket->SetSystemReady(false); // 保证快速申请数据
 
-		m_pMockSinaRTDataSource->SetWebError(true);
+		m_pMockSinaRTDataSource->SetHTTPStatusCode(404);
 		EXPECT_CALL(*m_pMockSinaRTDataSource, GetTickCount()).Times(2)
 		.WillOnce(Return(timePoint))
 		.WillOnce(Return(timePoint + gl_systemConfiguration.GetChinaMarketRTDataInquiryTime()));
@@ -76,24 +76,5 @@ namespace FireBirdTest { namespace {
 
 		// 恢复原状
 		gl_pChinaMarket->SetSystemReady(true);
-	}
-
-	TEST_F(CMockSinaRTDataSourceTest, TestCheckWebData1) {
-		SinaDataSource.CheckWebData("Forbidden");
-		EXPECT_EQ(ERROR_SINA_HEADER_NEEDED_, SinaDataSource.GetErrorMessage());
-
-		// 恢复原状
-		gl_systemMessage.PopInnerSystemInformationMessage();
-	}
-
-	TEST_F(CMockSinaRTDataSourceTest, TestCheckWebData2) {
-		EXPECT_EQ(SinaDataSource.GetHTTPStatusCode(), 200);
-
-		SinaDataSource.CheckWebData("Forbidden");
-		EXPECT_EQ(ERROR_SINA_HEADER_NEEDED_, SinaDataSource.GetErrorMessage());
-		EXPECT_EQ(gl_systemMessage.InnerSystemInfoSize(), 1);
-
-		// 恢复原状
-		gl_systemMessage.PopInnerSystemInformationMessage();
 	}
 }

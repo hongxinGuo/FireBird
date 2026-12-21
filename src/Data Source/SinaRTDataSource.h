@@ -16,8 +16,6 @@ public:
 
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
-	void CheckWebData(const string& text) override;
-
 	cpr::Header GetHeader() const noexcept {
 		return cpr::Header{
 			//{ "Host", "hq.sina.com.cn" },

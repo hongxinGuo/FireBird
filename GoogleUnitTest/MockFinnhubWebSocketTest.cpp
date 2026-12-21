@@ -1,9 +1,9 @@
-#include"pch.h"
+#include "pch.h"
 
 #include "FinnhubDataSource.h"
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"MockFinnhubWebSocket.h"
+#include "MockFinnhubWebSocket.h"
 #include "SystemConfiguration.h"
 #include "WorldMarket.h"
 
@@ -33,8 +33,6 @@ namespace FireBirdTest {
 			// clearUp
 			SCOPED_TRACE("");
 			GeneralCheck();
-
-			gl_pFinnhubDataSource->SetWebError(false);
 		}
 
 	protected:
@@ -44,8 +42,7 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket1) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
-		gl_pFinnhubDataSource->SetWebError(true);
+		gl_pFinnhubDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_finnhubWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Open))
@@ -55,13 +52,12 @@ namespace FireBirdTest {
 		m_finnhubWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pFinnhubDataSource->SetWebError(false);
+		gl_pFinnhubDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket2) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
-		gl_pFinnhubDataSource->SetWebError(true);
+		gl_pFinnhubDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_finnhubWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Closed))
@@ -72,12 +68,11 @@ namespace FireBirdTest {
 		m_finnhubWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pFinnhubDataSource->SetWebError(false);
+		gl_pFinnhubDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket3) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 		m_finnhubWebSocket.SetError(true);
 
@@ -97,7 +92,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket4) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 		m_finnhubWebSocket.SetError(true);
 
@@ -117,7 +111,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket5) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 		m_finnhubWebSocket.SetError(true);
 
@@ -136,7 +129,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket6) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 		m_finnhubWebSocket.SetError(true);
 
@@ -155,7 +147,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket7) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 		gl_systemConfiguration.SetUsingFinnhubWebSocket(false);
 		m_finnhubWebSocket.SetError(true);
@@ -174,7 +165,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockFinnhubWebSocketTest, TestMonitorWebSocket8) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pFinnhubDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingFinnhubWebSocket());
 
 		EXPECT_CALL(m_finnhubWebSocket, GetState()).Times(1)

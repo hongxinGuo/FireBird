@@ -477,7 +477,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	if (gl_pSinaRTDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d}   (EC:{:5Ld})", gl_pSinaRTDataSource->GetHTTPStatusCode(), gl_pSinaRTDataSource->GetWebErrorCode());
+		s = std::format("HTTP: {:d})", gl_pSinaRTDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pSinaRTDataSource->GetHTTPStatusCode());
@@ -487,7 +487,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	else if (gl_pTengxunRTDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d}   (EC:{:5Ld})", gl_pTengxunRTDataSource->GetHTTPStatusCode(), gl_pTengxunRTDataSource->GetWebErrorCode());
+		s = std::format("HTTP: {:d}", gl_pTengxunRTDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pTengxunRTDataSource->GetHTTPStatusCode());
@@ -498,7 +498,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	else if (gl_pTengxunDayLineDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d}   (EC:{:5Ld})", gl_pTengxunDayLineDataSource->GetHTTPStatusCode(), gl_pTengxunDayLineDataSource->GetWebErrorCode());
+		s = std::format("HTTP: {:d}", gl_pTengxunDayLineDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pTengxunDayLineDataSource->GetHTTPStatusCode());
@@ -509,7 +509,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	else if (gl_pTengxunDayLineDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d}   (EC:{:5Ld})", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode(), gl_pEastmoneyDayLineDataSource->GetWebErrorCode());
+		s = std::format("HTTP: {:d})", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
@@ -522,7 +522,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 
 	// finnhub web status
 	if (gl_pFinnhubDataSource->IsWebError()) {
-		string s3 = std::format("HTTP:{:3Ld}  (EC:{:5Ld})", gl_pFinnhubDataSource->GetHTTPStatusCode(), gl_pFinnhubDataSource->GetWebErrorCode());
+		string s3 = std::format("HTTP:{:3Ld})", gl_pFinnhubDataSource->GetHTTPStatusCode());
 		m_pPropFinnhubDataSourceWebStatus->SetValue(s3);
 	}
 	else {
@@ -539,7 +539,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 
 	// tiingo web status
 	if (gl_pTiingoDataSource->IsWebError()) {
-		string s5 = std::format("HTTP:{:3Ld}  (EC:{:5Ld})", gl_pTiingoDataSource->GetHTTPStatusCode(), gl_pTiingoDataSource->GetWebErrorCode());
+		string s5 = std::format("HTTP:{:3Ld}", gl_pTiingoDataSource->GetHTTPStatusCode());
 		m_pPropTiingoDataSourceWebStatus->SetValue(s5);
 	}
 	else {
@@ -573,7 +573,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 
 	// Alpaca web status
 	if (gl_pAlpacaDataSource->IsWebError()) {
-		string s5 = std::format("HTTP:{:3Ld}  (EC:{:5Ld})", gl_pAlpacaDataSource->GetHTTPStatusCode(), gl_pAlpacaDataSource->GetWebErrorCode());
+		string s5 = std::format("HTTP:{:3Ld})", gl_pAlpacaDataSource->GetHTTPStatusCode());
 		m_pPropAlpacaDataSourceWebStatus->SetValue(s5);
 	}
 	else {

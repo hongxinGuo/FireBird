@@ -15,8 +15,6 @@ public:
 
 	bool GenerateInquiryMessage(const local_seconds& currentTime) override;
 
-	void CheckWebData(const string& text) override;
-
 	bool GenerateDayLine();
 
 	bool IsUpdateDayLine() const noexcept { return m_fUpdateDayLine; }

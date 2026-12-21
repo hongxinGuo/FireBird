@@ -163,7 +163,6 @@ public:
 	void Run(const local_seconds& lMarketTime);
 	void Inquire(std::stop_token st);
 	virtual bool GenerateInquiryMessage(const local_seconds&) { return true; } // 继承类必须实现各自的查询任务. 参数为当前市场时间（hhmmss）
-	virtual void CheckWebData(const string&) {} // 此WebData内容为错误信息？
 
 	shared_ptr<vector<string>> GetInquiringString() const noexcept { return m_pInquiryStrings; }
 	void SetInquiringString(const string& str) noexcept { m_pInquiryStrings = make_shared<vector<string>>(vector<string>{ str }); }
@@ -199,14 +198,7 @@ public:
 	string GetToken() const noexcept { return m_token; }
 	void SetToken(const string& strToken) noexcept { m_token = strToken; }
 
-	bool IsWebError() const noexcept { return m_dwWebErrorCode != 0; }
-	void SetWebError(bool fFlag) noexcept {
-		if (fFlag) m_dwWebErrorCode = 1;
-		else m_dwWebErrorCode = 0;
-	}
-	auto GetWebErrorCode() const noexcept { return m_dwWebErrorCode.load(); }
-	void SetWebErrorCode(int64_t dwErrorCode) noexcept { m_dwWebErrorCode = dwErrorCode; }
-
+	bool IsWebError() const noexcept { return m_lHTTPStatusCode != 200; }
 	auto GetHTTPStatusCode() const noexcept { return m_lHTTPStatusCode.load(); }
 	void SetHTTPStatusCode(long lStatusCode) noexcept { m_lHTTPStatusCode = lStatusCode; }
 
@@ -226,9 +218,6 @@ public:
 
 	virtual void ReportErrorNotHandled(const string& sError);
 
-	void SetErrorMessage(enum_ErrorMessageData error) { m_eErrorMessageData = error; }
-	enum_ErrorMessageData GetErrorMessage() const noexcept { return m_eErrorMessageData; }
-
 	void StopThread();
 
 	virtual cpr::Parameter GetTokenKey() { return cpr::Parameter{ "token", m_token }; } // 继承类必须实现各自的GetKey函数，用于返回查询所需的令牌。
@@ -238,8 +227,6 @@ protected:
 	shared_ptr<CVirtualWebProduct> m_pCurrentProduct{ nullptr };
 
 	std::atomic_long m_lHTTPStatusCode{ 200 }; // 网络状态码， 默认为200，表示正常。
-	std::atomic_int64_t m_dwWebErrorCode{ 0 }; // 网络错误码，默认为0，无错误。
-	enum_ErrorMessageData m_eErrorMessageData{ ERROR_NO_ERROR_ };
 
 	shared_ptr<vector<string>> m_pInquiryStrings{ nullptr }; // 查询所需的字符串（m_strInquiryFunction + m_strParam + m_strSuffix + m_strInquiryToken).
 	string m_strInquiryFunction{}; // 查询字符串功能部分

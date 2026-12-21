@@ -1,10 +1,10 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"MockTengxunRTDataSource.h"
+#include "MockTengxunRTDataSource.h"
 #include "SystemConfiguration.h"
 
 using namespace testing;
@@ -61,7 +61,7 @@ namespace FireBirdTest {
 		EXPECT_TRUE(gl_pChinaMarket->IsSystemReady());
 		gl_pChinaMarket->SetSystemReady(false); // 保证快速申请数据
 
-		s_pMockTengxunRTDataSource->SetWebError(true);
+		s_pMockTengxunRTDataSource->SetHTTPStatusCode(404);
 		EXPECT_CALL(*s_pMockTengxunRTDataSource, GetTickCount()).Times(3)
 		.WillOnce(Return(timePoint))
 		.WillOnce(Return(timePoint + gl_systemConfiguration.GetChinaMarketRTDataInquiryTime()))

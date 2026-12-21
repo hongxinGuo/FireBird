@@ -34,7 +34,7 @@ namespace FireBirdTest {
 			SCOPED_TRACE("");
 			GeneralCheck();
 
-			gl_pTiingoDataSource->SetWebError(false);
+			gl_pTiingoDataSource->SetHTTPStatusCode(200);
 		}
 
 	protected:
@@ -44,8 +44,7 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket1) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
-		gl_pTiingoDataSource->SetWebError(true);
+		gl_pTiingoDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_tiingoIEXWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Open))
@@ -55,13 +54,12 @@ namespace FireBirdTest {
 		m_tiingoIEXWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pTiingoDataSource->SetWebError(false);
+		gl_pTiingoDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket2) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
-		gl_pTiingoDataSource->SetWebError(true);
+		gl_pTiingoDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_tiingoIEXWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Closed))
@@ -72,7 +70,7 @@ namespace FireBirdTest {
 		m_tiingoIEXWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pTiingoDataSource->SetWebError(false);
+		gl_pTiingoDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket3) {
@@ -97,7 +95,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket4) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 		m_tiingoIEXWebSocket.SetError(true);
 
@@ -117,7 +114,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket5) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 		m_tiingoIEXWebSocket.SetError(true);
 
@@ -136,7 +132,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket6) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 		m_tiingoIEXWebSocket.SetError(true);
 
@@ -155,7 +150,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket7) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 		gl_systemConfiguration.SetUsingTiingoIEXWebSocket(false);
 		m_tiingoIEXWebSocket.SetError(true);
@@ -175,7 +169,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket8) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 
 		EXPECT_CALL(m_tiingoIEXWebSocket, GetState()).Times(1)

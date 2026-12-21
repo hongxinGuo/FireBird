@@ -76,6 +76,9 @@ void CProductTiingoStockDailyMeta::WebStatusCheck(cpr::Response& r) {
 	case 403: // forbidden
 		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
 		break;
+	case 404: // not found
+		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
+		break;
 	default:
 		ReportWebError(m_strInquiringSymbol);
 		break;

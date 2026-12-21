@@ -246,6 +246,12 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	gl_qDayLine.enqueue(pDayLineData);
 }
 
+bool CProductEastmoneyDayLine::CheckWebData(const string& text) {
+	m_eErrorMessageData = ERROR_NO_ERROR_;
+
+	return m_eErrorMessageData != ERROR_NO_ERROR_;
+}
+
 void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 	switch (r.status_code) {
 	case 0:

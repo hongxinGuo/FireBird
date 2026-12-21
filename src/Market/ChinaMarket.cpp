@@ -674,48 +674,8 @@ long long CChinaMarket::GetDayLineHTTPStatus() {
 	return gl_pTengxunDayLineDataSource->GetHTTPStatusCode();
 }
 
-bool CChinaMarket::IsWebReaTimeDataError() {
-	bool webError = false;
-	switch (gl_systemConfiguration.GetChinaMarketRealtimeServer()) {
-	case SinaRealTime_: // 新浪实时数据
-		webError = gl_pSinaRTDataSource->IsWebError();
-		break;
-	case TengxunRealTime_: // 更新腾讯实时数据读取时间
-		webError = gl_pTengxunRTDataSource->IsWebError();
-		break;
-	default: // error
-		ABSL_DCHECK(0);
-		break;
-	}
-	return webError;
-}
-
-long long CChinaMarket::GetWebRealTimeDataErrorCode() {
-	long long errorCode = 0;
-	switch (gl_systemConfiguration.GetChinaMarketRealtimeServer()) {
-	case SinaRealTime_: // 新浪实时数据
-		errorCode = gl_pSinaRTDataSource->GetWebErrorCode();
-		break;
-	case TengxunRealTime_: // 更新腾讯实时数据读取时间
-		errorCode = gl_pTengxunRTDataSource->GetWebErrorCode();
-		break;
-	default: // error
-		ABSL_DCHECK(0);
-		break;
-	}
-	return errorCode;
-}
-
 bool CChinaMarket::IsDayLineDataSourceEnable() {
 	return gl_pTengxunDayLineDataSource->IsEnable() || gl_pEastmoneyDayLineDataSource->IsEnable();
-}
-
-bool CChinaMarket::IsWebDayLineDataError() {
-	return gl_pTengxunDayLineDataSource->IsWebError();
-}
-
-long long CChinaMarket::GetWebDayLineDataErrorCode() {
-	return gl_pTengxunDayLineDataSource->GetWebErrorCode();
 }
 
 bool CChinaMarket::CheckMarketOpen() {

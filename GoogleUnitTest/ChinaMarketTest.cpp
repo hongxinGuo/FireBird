@@ -1,25 +1,25 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 #include <gmock/gmock-more-matchers.h>
 
-#include<sqlpp23/sqlpp23.h>
-#include"StockMarketSQLTable.h"
+#include <sqlpp23/sqlpp23.h>
+#include "StockMarketSQLTable.h"
 
-#include"SystemMessage.h"
-#include"ChinaStockCodeConverter.h"
+#include "SystemMessage.h"
+#include "ChinaStockCodeConverter.h"
 
-#include"ChinaMarket.h"
-#include"ChinaStock.h"
-#include"TimeConvert.h"
+#include "ChinaMarket.h"
+#include "ChinaStock.h"
+#include "TimeConvert.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 #include "SinaRTDataSource.h"
 #include "TengxunRTDataSource.h"
 
 #include "ContainerChinaStock.h"
 #include "dataBaseConnector.h"
-#include"DayLineWebData.h"
+#include "DayLineWebData.h"
 #include "MarketTask.h"
 #include "SystemConfiguration.h"
 #include "SystemData.h"
@@ -1374,6 +1374,7 @@ namespace FireBirdTest {
 		gl_pChinaMarket->SetRTDataNeedCalculate(false);
 		EXPECT_FALSE(gl_pChinaMarket->IsRTDataNeedCalculate());
 	}
+
 	TEST_F(CChinaMarketTest, TestGetHTTPStatus_IsWebError_GetWebErrorCode_Routing) {
 		// Save and restore current server selection
 		const EChinaMarketDataSourceServer oldServer = gl_systemConfiguration.GetChinaMarketRealtimeServer();
@@ -1382,14 +1383,10 @@ namespace FireBirdTest {
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(SinaRealTime_);
 		EXPECT_NE(gl_pSinaRTDataSource, nullptr);
 		EXPECT_EQ(gl_pChinaMarket->GetHTTPStatus(), gl_pSinaRTDataSource->GetHTTPStatusCode());
-		EXPECT_EQ(gl_pChinaMarket->IsWebReaTimeDataError(), gl_pSinaRTDataSource->IsWebError());
-		EXPECT_EQ(gl_pChinaMarket->GetWebRealTimeDataErrorCode(), gl_pSinaRTDataSource->GetWebErrorCode());
 
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(TengxunRealTime_);
 		EXPECT_NE(gl_pTengxunRTDataSource, nullptr);
 		EXPECT_EQ(gl_pChinaMarket->GetHTTPStatus(), gl_pTengxunRTDataSource->GetHTTPStatusCode());
-		EXPECT_EQ(gl_pChinaMarket->IsWebReaTimeDataError(), gl_pTengxunRTDataSource->IsWebError());
-		EXPECT_EQ(gl_pChinaMarket->GetWebRealTimeDataErrorCode(), gl_pTengxunRTDataSource->GetWebErrorCode());
 
 		// Restore original server selection
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(oldServer);
@@ -1406,15 +1403,11 @@ namespace FireBirdTest {
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(true));
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(false));
 		EXPECT_NO_THROW(gl_pChinaMarket->GetHTTPStatus());
-		EXPECT_NO_THROW(gl_pChinaMarket->IsWebReaTimeDataError());
-		EXPECT_NO_THROW(gl_pChinaMarket->GetWebRealTimeDataErrorCode());
 
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(TengxunRealTime_);
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(true));
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(false));
 		EXPECT_NO_THROW(gl_pChinaMarket->GetHTTPStatus());
-		EXPECT_NO_THROW(gl_pChinaMarket->IsWebReaTimeDataError());
-		EXPECT_NO_THROW(gl_pChinaMarket->GetWebRealTimeDataErrorCode());
 
 		// Restore original server selection
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(oldServer);

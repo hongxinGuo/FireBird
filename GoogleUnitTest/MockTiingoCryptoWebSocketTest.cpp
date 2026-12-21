@@ -1,9 +1,9 @@
-#include"pch.h"
+#include "pch.h"
 
 #include "TiingoDataSource.h"
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"MockTiingoCryptoWebSocket.h"
+#include "MockTiingoCryptoWebSocket.h"
 #include "SystemConfiguration.h"
 #include "WorldMarket.h"
 
@@ -34,7 +34,7 @@ namespace FireBirdTest {
 			SCOPED_TRACE("");
 			GeneralCheck();
 
-			gl_pTiingoDataSource->SetWebError(false);
+			gl_pTiingoDataSource->SetHTTPStatusCode(200);
 		}
 
 	protected:
@@ -44,8 +44,7 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket1) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
-		gl_pTiingoDataSource->SetWebError(true);
+		gl_pTiingoDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_tiingoCryptoWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Open))
@@ -55,13 +54,12 @@ namespace FireBirdTest {
 		m_tiingoCryptoWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pTiingoDataSource->SetWebError(false);
+		gl_pTiingoDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket2) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
-		gl_pTiingoDataSource->SetWebError(true);
+		gl_pTiingoDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_tiingoCryptoWebSocket, GetState()).Times(2)
 		.WillOnce(Return(ix::ReadyState::Closed))
@@ -72,12 +70,11 @@ namespace FireBirdTest {
 		m_tiingoCryptoWebSocket.MonitorWebSocket(vSymbol);
 
 		// 恢复原状
-		gl_pTiingoDataSource->SetWebError(false);
+		gl_pTiingoDataSource->SetHTTPStatusCode(200);
 	}
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket3) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 		m_tiingoCryptoWebSocket.SetError(true);
 
@@ -97,7 +94,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket4) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 		m_tiingoCryptoWebSocket.SetError(true);
 
@@ -136,7 +132,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket6) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 		m_tiingoCryptoWebSocket.SetError(true);
 
@@ -155,7 +150,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket7) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 		gl_systemConfiguration.SetUsingTiingoCryptoWebSocket(false);
 		m_tiingoCryptoWebSocket.SetError(true);
@@ -175,7 +169,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket8) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 
 		EXPECT_CALL(m_tiingoCryptoWebSocket, GetState()).Times(1)

@@ -64,11 +64,7 @@ public:
 	bool IsSavingDayLineDBTaskFinished();
 	long long GetHTTPStatus();
 	long long GetDayLineHTTPStatus();
-	bool IsWebReaTimeDataError();
-	long long GetWebRealTimeDataErrorCode();
 	bool IsDayLineDataSourceEnable();
-	bool IsWebDayLineDataError();
-	long long GetWebDayLineDataErrorCode();
 
 	void ProcessTodayStock(std::stop_token st);
 	bool CheckMarketOpen();
