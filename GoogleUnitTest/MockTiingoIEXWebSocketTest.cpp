@@ -75,7 +75,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoIEXWebSocketTest, TestMonitorWebSocket3) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoIEXWebSocket());
 		m_tiingoIEXWebSocket.SetError(true);
 

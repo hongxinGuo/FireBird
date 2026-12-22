@@ -11,12 +11,26 @@
 #include "stdafx.h"
 
 #include <absl/log/absl_check.h> // ABSL_DCHECK(condition) << "message";
-#include "absl/log/absl_log.h" // ABSL_DLOG(INFO) << "message"; 
-#include "nlohmann/json.hpp"
+#include <absl/log/absl_log.h> // ABSL_DLOG(INFO) << "message"; 
+
+#include <nlohmann/json.hpp>
 using nlohmannJson = nlohmann::ordered_json;
+
+#include <concurrentqueue/moodycamel/concurrentqueue.h>
+
+#include <concurrencpp/concurrencpp.h>
 
 #include <sqlpp23/sqlpp23.h>
 #include <sqlpp23/mysql/mysql.h>
+
+#include <spdlog/spdlog.h>
+
+#include <simdjson.h>
+
+#include <cpr/cpr.h>
+
+#include <gtest/gtest.h>
+#include <gmock/gmock.h>
 
 #include "StockMarketSQLTable.h"
 

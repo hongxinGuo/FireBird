@@ -113,7 +113,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoCryptoWebSocketTest, TestMonitorWebSocket5) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		EXPECT_TRUE(gl_systemConfiguration.IsUsingTiingoCryptoWebSocket());
 		m_tiingoCryptoWebSocket.SetError(true);
 

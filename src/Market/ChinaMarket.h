@@ -62,9 +62,6 @@ public:
 	bool TaskProcessTodayStock();
 
 	bool IsSavingDayLineDBTaskFinished();
-	long long GetHTTPStatus();
-	long long GetDayLineHTTPStatus();
-	bool IsDayLineDataSourceEnable();
 
 	void ProcessTodayStock(std::stop_token st);
 	bool CheckMarketOpen();

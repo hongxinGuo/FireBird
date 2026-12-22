@@ -654,30 +654,6 @@ bool CChinaMarket::IsSavingDayLineDBTaskFinished() {
 	return false;
 }
 
-long long CChinaMarket::GetHTTPStatus() {
-	long long httpStatus = 200;
-	switch (gl_systemConfiguration.GetChinaMarketRealtimeServer()) {
-	case SinaRealTime_: // 新浪实时数据
-		httpStatus = gl_pSinaRTDataSource->GetHTTPStatusCode();
-		break;
-	case TengxunRealTime_: // 更新腾讯实时数据读取时间
-		httpStatus = gl_pTengxunRTDataSource->GetHTTPStatusCode();
-		break;
-	default: // error
-		ABSL_DCHECK(0);
-		break;
-	}
-	return httpStatus;
-}
-
-long long CChinaMarket::GetDayLineHTTPStatus() {
-	return gl_pTengxunDayLineDataSource->GetHTTPStatusCode();
-}
-
-bool CChinaMarket::IsDayLineDataSourceEnable() {
-	return gl_pTengxunDayLineDataSource->IsEnable() || gl_pEastmoneyDayLineDataSource->IsEnable();
-}
-
 bool CChinaMarket::CheckMarketOpen() {
 	if (IsWorkingDay() && (GetMarketTime() > local_seconds(9h + 27min + 59s) && GetMarketTime() < local_seconds(15h + 6min + 0s))) {	// 市场结束接收数据的时间，皆定为150600（与停止存储临时数据的时间一样）
 		m_fMarketOpened = true;

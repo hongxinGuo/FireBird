@@ -179,7 +179,7 @@ namespace FireBirdTest {
 		EXPECT_FALSE(m_pTiingoDataSource->GenerateDayLine()) << "第三次查询时没有找到待查询的股票";
 		EXPECT_FALSE(m_pTiingoDataSource->IsUpdateDayLine()) << "股票都查询完了";
 		const string str = gl_systemMessage.PopInformationMessage();
-		EXPECT_EQ(str, "2 Tiingo stock dayLine Updated");
+		EXPECT_EQ(str, "Tiingo stock dayLine Updated, 2records");
 
 		// 恢复原状
 		for (size_t i = 0; i < gl_pDataContainerTiingoStock->Size(); i++) {

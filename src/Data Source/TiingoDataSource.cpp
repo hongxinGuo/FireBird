@@ -408,7 +408,7 @@ bool CTiingoDataSource::GenerateDayLine() {
 		else {
 			gl_systemMessage.SetCurrentTiingoFunction("");
 			SetUpdateDayLine(false);
-			string str = std::format("{:d} Tiingo stock dayLine Updated", s_dayLineInquired);
+			string str = std::format("Tiingo stock dayLine Updated, {:d}records", s_dayLineInquired);
 			gl_systemMessage.PushInformationMessage(str);
 			s_dayLineInquired = 0;
 		}

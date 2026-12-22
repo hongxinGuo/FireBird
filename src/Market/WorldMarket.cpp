@@ -358,7 +358,7 @@ int CWorldMarket::ProcessTask() {
 			}
 			break;
 		case WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_:
-			if (gl_pWorldMarket->GetWeekDay() == Saturday || gl_pWorldMarket->GetWeekDay() == Sunday || GetMarketTime() > local_seconds(20h)) {
+			if (gl_pWorldMarket->GetWeekDay() == Saturday || gl_pWorldMarket->GetWeekDay() == Sunday || GetMarketTime() >= local_seconds(K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_)) {
 				gl_pTiingoDataSource->SetUpdateIEXTopOfBook(true);
 				gl_pTiingoDataSource->SetUpdatePriceSnapshot(true);
 				gl_pTiingoDataSource->SetUpdateStockDailyMeta(true);
@@ -367,7 +367,7 @@ int CWorldMarket::ProcessTask() {
 				gl_pTiingoDataSource->SetUpdateDayLine(true);
 			}
 			else {
-				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(19h));
+				AddTask(WORLD_MARKET_TIINGO_INQUIRE_DAYlINE_, local_seconds(K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_));
 			}
 			break;
 		case WORLD_MARKET_TIINGO_PROCESS_DAYLINE_:
@@ -379,8 +379,8 @@ int CWorldMarket::ProcessTask() {
 			}
 			break;
 		case WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_:
-			if (gl_pWorldMarket->GetMarketDate() == gl_pWorldMarket->GetCurrentTradeDate() && GetMarketTime() < local_seconds(20h)) {
-				AddTask(WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_, local_seconds(20h));
+			if (gl_pWorldMarket->GetMarketDate() == gl_pWorldMarket->GetCurrentTradeDate() && GetMarketTime() < local_seconds(K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_)) {
+				AddTask(WORLD_MARKET_ALPACA_INQUIRE_DAYlINE_, local_seconds(K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_));
 			}
 			else { // 当日19时之后或者第二日交易时间前
 				if (gl_pTiingoDataSource->IsUpdateStockSymbol()) {
@@ -1011,13 +1011,7 @@ void CWorldMarket::TaskUpdateWorldMarketDB() {
 		}
 		m_jtUpdateFinnhubInsiderTransactionDB = std::jthread([](std::stop_token st) {
 			gl_systemMessage.SetWorldMarketSavingFunction("F Insider Transaction");
-			auto start = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
 			gl_pDataContainerFinnhubStock->UpdateInsiderTransactionDB(st);
-			auto end = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
-			if ((end - start).count() > 5000) {
-				string s = std::format("Finnhub insider transaction Saving time: {:Ld}ms", (end - start).count());
-				gl_systemMessage.PushInnerSystemInformationMessage(s);
-			}
 		});
 	}
 
@@ -1096,13 +1090,7 @@ void CWorldMarket::TaskUpdateWorldMarketDB() {
 			}
 			m_jtUpdateTiingoStockProfileDB = std::jthread([](std::stop_token st) {
 				gl_systemMessage.SetWorldMarketSavingFunction("T profile");
-				auto start = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
 				gl_pDataContainerTiingoStock->UpdateProfileDB(st);
-				auto end = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
-				if ((end - start).count() > 5000) {
-					string s = std::format("Tiingo stock Saving time: {:Ld}ms", (end - start).count());
-					gl_systemMessage.PushInnerSystemInformationMessage(s);
-				}
 			});
 		}
 	}
@@ -1136,13 +1124,7 @@ void CWorldMarket::TaskUpdateWorldMarketDB() {
 		}
 		m_jtUpdateTiingoFinancialStateDB = std::jthread([](std::stop_token st) {
 			gl_systemMessage.SetWorldMarketSavingFunction("T financial state");
-			auto start = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
 			gl_pDataContainerTiingoStock->UpdateFinancialStateDB(st);
-			auto end = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
-			if ((end - start).count() > 5000) {
-				string s = std::format("Tiingo Financial statement Saving time: {:Ld}ms", (end - start).count());
-				gl_systemMessage.PushInnerSystemInformationMessage(s);
-			}
 		});
 	}
 
@@ -1155,14 +1137,8 @@ void CWorldMarket::TaskUpdateWorldMarketDB() {
 		}
 		m_jtUpdateTiingoStockDayLineDB = std::jthread([this](std::stop_token st) {
 			gl_systemMessage.SetWorldMarketSavingFunction("T stock dayline");
-			auto start = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
 			auto iUpdatedCount = TaskUpdateTiingoStockDayLineDB(st);
 			SetDayLineSaved(GetDayLineSaved() + iUpdatedCount);
-			auto end = chrono::time_point_cast<chrono::milliseconds>(chrono::steady_clock::now());
-			if ((end - start).count() > 5000) {
-				string s = std::format("{:d} Tiingo Stock dayLine Saving time: {:Ld}ms", iUpdatedCount, (end - start).count());
-				gl_systemMessage.PushInnerSystemInformationMessage(s);
-			}
 			s_bUpdatingTiingoStockDayLine = false;
 		});
 	}

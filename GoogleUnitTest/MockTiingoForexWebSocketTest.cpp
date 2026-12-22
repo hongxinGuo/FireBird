@@ -44,7 +44,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTiingoForexWebSocketTest, TestMonitorWebSocket1) {
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_pTiingoDataSource->IsWebError());
 		gl_pTiingoDataSource->SetHTTPStatusCode(404);
 
 		EXPECT_CALL(m_tiingoForexWebSocket, GetState()).Times(2)

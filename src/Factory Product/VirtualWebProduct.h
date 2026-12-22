@@ -1,7 +1,7 @@
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///
 /// 网络数据的申请，采用Factory-Product模式，各数据对应相应的Product。
-/// Product具体完成申请数据的组装，返回的网络数据的解析和存储。
+/// Product具体完成申请数据的组装、返回的网络数据的解析和存储。
 ///
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
@@ -88,7 +88,7 @@ public:
 	bool CheckInaccessible();
 	bool IsVoidJson(const string& text);
 
-	bool IsVoidData() const noexcept { return m_iReceivedDataStatus == VOID_DATA_; }
+	bool IsVoidData() noexcept { return IsVoidJson(m_r.text); }
 	bool IsNoRightToAccess() const noexcept { return m_iReceivedDataStatus == NO_ACCESS_RIGHT_; }
 	int GetReceivedDataStatus() const noexcept { return m_iReceivedDataStatus; }
 	void SetReceivedDataStatus(int iType) noexcept { m_iReceivedDataStatus = iType; }

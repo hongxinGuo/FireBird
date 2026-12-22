@@ -61,6 +61,7 @@ bool CProductFinnhub::CheckWebData(const string& text) {
 		ReportErrorNotHandled(text);
 		break;
 	default: // 缺省分支不应该出现
+		ReportWebError();
 		ABSL_DCHECK(false);
 		break;
 	}

@@ -1,11 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"FinnhubInquiryType.h"
-
-#include "SystemConfiguration.h"
+#include "FinnhubInquiryType.h"
 
 CFinnhubInquiryType::CFinnhubInquiryType() {
-	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	if (static int siInstance = 0; ++siInstance > 1) {
 		ABSL_DLOG(INFO) << "XferFinnhubInquiryType全局变量只允许存在一个实例\n";
 #ifdef _DEBUG

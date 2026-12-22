@@ -1382,11 +1382,9 @@ namespace FireBirdTest {
 		// Validate routing for each configured realtime server
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(SinaRealTime_);
 		EXPECT_NE(gl_pSinaRTDataSource, nullptr);
-		EXPECT_EQ(gl_pChinaMarket->GetHTTPStatus(), gl_pSinaRTDataSource->GetHTTPStatusCode());
 
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(TengxunRealTime_);
 		EXPECT_NE(gl_pTengxunRTDataSource, nullptr);
-		EXPECT_EQ(gl_pChinaMarket->GetHTTPStatus(), gl_pTengxunRTDataSource->GetHTTPStatusCode());
 
 		// Restore original server selection
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(oldServer);
@@ -1402,12 +1400,10 @@ namespace FireBirdTest {
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(SinaRealTime_);
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(true));
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(false));
-		EXPECT_NO_THROW(gl_pChinaMarket->GetHTTPStatus());
 
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(TengxunRealTime_);
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(true));
 		EXPECT_NO_THROW(gl_pChinaMarket->EnableRealTimeDataSource(false));
-		EXPECT_NO_THROW(gl_pChinaMarket->GetHTTPStatus());
 
 		// Restore original server selection
 		gl_systemConfiguration.SetChinaMarketRealtimeServer(oldServer);

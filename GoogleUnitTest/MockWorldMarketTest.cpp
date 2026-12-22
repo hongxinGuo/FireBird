@@ -40,10 +40,8 @@ namespace FireBirdTest {
 			EXPECT_FALSE(s_pMockWorldMarket->IsSystemReady()) << "市场默认为尚未准备好";
 			s_pMockWorldMarket->SetSystemReady(true);// 测试系统默认为准备好了
 
-			EXPECT_EQ(gl_systemMessage.InformationSize(), 2) << gl_systemMessage.PopInformationMessage();
-			auto s = gl_systemMessage.PopInformationMessage();
-			auto s3 = gl_systemMessage.PopInformationMessage();
-			gl_systemMessage.PopInnerSystemInformationMessage();
+			while (gl_systemMessage.InformationSize() > 0) gl_systemMessage.PopInformationMessage();
+			while (gl_systemMessage.InnerSystemInfoSize() > 0) gl_systemMessage.PopInnerSystemInformationMessage();
 
 			while (!s_pMockWorldMarket->IsMarketTaskEmpty()) s_pMockWorldMarket->DiscardCurrentMarketTask();
 

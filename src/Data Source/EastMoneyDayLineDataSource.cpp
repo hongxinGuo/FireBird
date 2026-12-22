@@ -27,7 +27,6 @@ CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	ABSL_DCHECK(gl_systemConfiguration.IsInitialized());
 	m_fEnable = gl_systemConfiguration.IsUsingEastmoneyDayLineServer();
 	m_strInquiryFunction = "";
-	//m_strHeaders = "Referer:https://quote.eastmoney.com/\r\n\r\n";
 	m_iMaxNormalInquireTime = 500;
 
 	CEastmoneyDayLineDataSource::Reset();
@@ -69,7 +68,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	}
 
 	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
-		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > 9h + 30min) {
+		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
 		if (!IsInquiring()) {
 			s_iSleep++;
 			GenerateDayLine();
@@ -82,11 +81,11 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 	const auto lStockSetSize = gl_pDataContainerChinaStock->Size();
 	if (!IsInquiring() && IsUpdateDayLine()) {
-		size_t lCurrentUpdateDayLinePos;
+		size_t currentUpdateDayLinePos;
 		CChinaStockPtr pStock;
 		bool fFound = false;
-		for (lCurrentUpdateDayLinePos = lStockSetSize - 1; lCurrentUpdateDayLinePos > 0; lCurrentUpdateDayLinePos--) { // 倒查，
-			pStock = gl_pDataContainerChinaStock->GetStock(lCurrentUpdateDayLinePos);
+		for (currentUpdateDayLinePos = lStockSetSize - 1; currentUpdateDayLinePos > 0; currentUpdateDayLinePos--) { // 倒查，
+			pStock = gl_pDataContainerChinaStock->GetStock(currentUpdateDayLinePos);
 			if (!pStock->IsUpdateDayLine()) { // 需要更新？
 				continue;
 			}
@@ -99,7 +98,7 @@ bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 		}
 		if (fFound) {
 			const auto product = make_shared<CProductEastmoneyDayLine>();
-			product->SetIndex(lCurrentUpdateDayLinePos);
+			product->SetIndex(currentUpdateDayLinePos);
 			product->SetInquiringSymbol(pStock->GetSymbol());
 			StoreInquiry(product);
 			SetDownLoadingStockCode(pStock->GetSymbol());

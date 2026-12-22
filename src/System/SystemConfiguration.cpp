@@ -420,14 +420,12 @@ void CSystemConfiguration::Update(shared_ptr<nlohmannJson> pJsonData) {
 	}
 	try {
 		m_iTiingoStockDailyMetaUpdateRate = pJsonData->at("FinancialDataUpdateRate").at("TiingoStockDailyMeta");
-	}
-	catch (nlohmannJson::out_of_range&) {
+	} catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
 	try {
 		m_iTiingoCompanyFinancialStateUpdateRate = pJsonData->at("FinancialDataUpdateRate").at("TiingoCompanyFinancialState");
-	}
-	catch (nlohmannJson::out_of_range&) {
+	} catch (nlohmannJson::out_of_range&) {
 		m_fUpdateDB = true;
 	}
 
@@ -567,10 +565,6 @@ void CSystemConfiguration::UsingSinaRealtimeServer() {
 void CSystemConfiguration::UsingTengxunRealtimeServer() {
 	gl_pSinaRTDataSource->Enable(false);
 	gl_pTengxunRTDataSource->Enable(true);
-}
-
-bool CSystemConfiguration::IsWebBusy() {
-	return gl_pSinaRTDataSource->IsWebError();
 }
 
 bool CSystemConfiguration::LoadDB() {

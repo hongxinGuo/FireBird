@@ -312,8 +312,6 @@ void CProductTiingoSupportedTickers::DeleteDuplicatedSymbol(const CTiingoStocksP
 			if (pStockFirst->IsActive()) {
 				if (pStockNext->IsActive()) {
 					if (pStockFirst->GetDailyUpdateDate() < pStockNext->GetDailyUpdateDate()) { // 都是活跃股票时，比较最后更新日期，保留较新的那个。
-						string str = "多个活跃股票:" + pStockFirst->GetSymbol();
-						gl_systemMessage.PushInnerSystemInformationMessage(str);
 						pStockFirst = pStockNext; // 抛弃掉前面的，否则抛弃后面的。皆不存储
 					}
 				}

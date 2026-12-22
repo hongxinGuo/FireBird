@@ -5,7 +5,7 @@
 //
 //
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include"pch.h"
+#include "pch.h"
 
 #include "JsonParse.h"
 
@@ -13,24 +13,24 @@
 #include "ChinaMarket.h"
 #include "DayLineWebData.h"
 
-#include"WebRTData.h"
+#include "WebRTData.h"
 
 #include "ChinaStockCodeConverter.h"
 #include "InfoReport.h"
 #include "Thread.h"
 
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
 #include "ContainerChinaStock.h"
 #include "log.h"
 #include "SystemData.h"
 
-#include"concurrencpp/concurrencpp.h"
+#include "concurrencpp/concurrencpp.h"
 using namespace concurrencpp;
 
-#include<spanstream>
+#include <spanstream>
 
 using std::istringstream;
 using std::make_shared;

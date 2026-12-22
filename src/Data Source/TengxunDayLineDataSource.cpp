@@ -79,7 +79,7 @@ bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& curr
 		m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
 	}
 
-	if (gl_pChinaMarket->IsSystemReady() && IsUpdateDayLine() && gl_pChinaMarket->GetMarketTimeHMS().to_duration() > 9h + 30min) {
+	if (gl_pChinaMarket->IsSystemReady() && IsUpdateDayLine() && gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_) {
 		if (!IsInquiring()) {
 			GenerateInquireDayLine();
 			s_iSleep++;
@@ -136,7 +136,7 @@ vector<CVirtualWebProductPtr> CTengxunDayLineDataSource::CreateProduct(const CCh
 	long lStartDate = toFormattedDate(GetPrevDay(pStock->GetDayLineEndDate())); // 腾讯日线没有提供昨收盘信息，故而多申请一天数据来更新昨收盘。
 	const long lCurrentDate = toFormattedDate(gl_pChinaMarket->GetMarketDate());
 	const long yearDiffer = lCurrentDate / 10000 - lStartDate / 10000;
-	const auto lStockIndex = gl_pDataContainerChinaStock->GetOffset(pStock);
+	const auto stockIndex = gl_pDataContainerChinaStock->GetOffset(pStock);
 	vector<CVirtualWebProductPtr> vProduct;
 	long l = 0;
 	int iCounter = 0;
@@ -155,7 +155,7 @@ vector<CVirtualWebProductPtr> CTengxunDayLineDataSource::CreateProduct(const CCh
 		const string strTotalMessage = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + strStockCode + ",day," + sStartDate + "," + sEndDate + ",2000,,";
 		product = make_shared<CProductTengxunDayLine>();
 		product->SetInquiringSymbol(pStock->GetSymbol());
-		product->SetIndex(lStockIndex);
+		product->SetIndex(stockIndex);
 		product->SetInquiryFunction(strTotalMessage);
 		vProduct.push_back(product);
 		l += 7;

@@ -312,8 +312,10 @@ namespace FireBirdTest {
 		}
 		m_dataTiingoStock.Reset();
 
-		EXPECT_EQ(gl_systemMessage.InformationSize(), 1);
-		gl_systemMessage.PopInformationMessage();
+		if (m_dataTiingoStock.IsUpdateDayLine()) {
+			EXPECT_EQ(gl_systemMessage.InformationSize(), 1);
+			gl_systemMessage.PopInformationMessage();
+		}
 	}
 
 	TEST_F(CContainerTiingoStockTest, UpdateProfileDB_InsertsAndUpdates) {

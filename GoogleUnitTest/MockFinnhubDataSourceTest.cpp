@@ -55,7 +55,6 @@ namespace FireBirdTest {
 		EXPECT_FALSE(s_pMockFinnhubDataSource->IsInquiring());
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
 		gl_pSinaRTDataSource->SetHTTPStatusCode(404);
-		EXPECT_TRUE(gl_systemConfiguration.IsWebBusy());
 
 		s_pMockFinnhubDataSource->SetHTTPStatusCode(404);
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GetTickCount()).Times(1)
@@ -76,7 +75,6 @@ namespace FireBirdTest {
 
 		EXPECT_FALSE(s_pMockFinnhubDataSource->IsInquiring());
 		EXPECT_TRUE(gl_pWorldMarket->IsSystemReady());
-		EXPECT_FALSE(gl_systemConfiguration.IsWebBusy());
 
 		EXPECT_CALL(*s_pMockFinnhubDataSource, GetTickCount()).Times(2)
 		.WillOnce(Return(timePoint + gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime()))

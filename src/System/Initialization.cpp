@@ -349,8 +349,7 @@ void AssignDataSourceAndWebInquiryToMarket() {
 		break;
 	}
 
-
-		//使用腾讯日线数据服务器
+	//使用腾讯日线数据服务器
 	if (gl_systemConfiguration.IsUsingTengxunDayLineServer()) {
 		gl_pTengxunDayLineDataSource->Enable(true);
 	}

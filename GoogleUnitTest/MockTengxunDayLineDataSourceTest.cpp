@@ -65,7 +65,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTengxunDayLineDataSourceTest, TestGenerateInquiryMessage1) {
 		gl_pSinaRTDataSource->SetHTTPStatusCode(404);
-		EXPECT_TRUE(gl_systemConfiguration.IsWebBusy());
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GenerateInquireDayLine).Times(0);
 		EXPECT_CALL(*s_pMockTengxunDayLineDataSource, GetTickCount()).Times(1);
 
@@ -84,7 +83,6 @@ namespace FireBirdTest {
 
 	TEST_F(CMockTengxunDayLineDataSourceTest, TestGenerateInquiryMessage3) {
 		gl_pSinaRTDataSource->SetHTTPStatusCode(200);
-		EXPECT_FALSE(gl_systemConfiguration.IsWebBusy());
 		gl_pChinaMarket->SetSystemReady(true);
 		EXPECT_TRUE(gl_pDataContainerChinaStock->IsUpdateDayLine());
 		gl_pChinaMarket->TEST_SetMarketTime(local_seconds(12h)); // dummy time and > 114500

@@ -256,10 +256,10 @@ bool CFinnhubDataSource::GenerateCompanyProfileConcise() {
 	ASSERT(gl_pWorldMarket->IsSystemReady());
 	ASSERT(!IsInquiring());
 	if (IsUpdateStockProfile()) {
-		long lCurrentProfilePos;
+		size_t currentProfilePos;
 		bool fFound = false;
-		for (lCurrentProfilePos = 0; lCurrentProfilePos < lStockSetSize; lCurrentProfilePos++) {
-			if (const auto pStock = gl_pDataContainerFinnhubStock->GetItem(lCurrentProfilePos); pStock->IsUpdateCompanyProfile()) {
+		for (currentProfilePos = 0; currentProfilePos < lStockSetSize; currentProfilePos++) {
+			if (const auto pStock = gl_pDataContainerFinnhubStock->GetItem(currentProfilePos); pStock->IsUpdateCompanyProfile()) {
 				if (!gl_finnhubInaccessibleExchange.IsInaccessible(iInquireType, pStock->GetExchange())) {
 					fFound = true;
 					break;
@@ -268,12 +268,12 @@ bool CFinnhubDataSource::GenerateCompanyProfileConcise() {
 		}
 		if (fFound) {
 			const auto product = m_pFinnhubFactory->CreateProduct(gl_pWorldMarket, iInquireType);
-			product->SetIndex(lCurrentProfilePos);
+			product->SetIndex(currentProfilePos);
 			StoreInquiry(product);
 			SetInquiring(true);
 			fHaveInquiry = true;
 			string str = "简介:";
-			str += gl_pDataContainerFinnhubStock->GetItem(lCurrentProfilePos)->GetSymbol();
+			str += gl_pDataContainerFinnhubStock->GetItem(currentProfilePos)->GetSymbol();
 			gl_systemMessage.SetCurrentFinnhubFunction(str);
 		}
 		else {
@@ -391,16 +391,16 @@ bool CFinnhubDataSource::GenerateInsiderSentiment() {
 }
 
 bool CFinnhubDataSource::GenerateRTQuote() {
-	static size_t s_lCurrentRTDataQuotePos = 0;
+	static size_t s_currentRTDataQuotePos = 0;
 	ABSL_DCHECK(!IsInquiring());
 	ABSL_DCHECK(gl_pWorldMarket->IsSystemReady());
 	const CVirtualWebProductPtr product = m_pFinnhubFactory->CreateProduct(gl_pWorldMarket, STOCK_PRICE_QUOTE_);
-	product->SetIndex(s_lCurrentRTDataQuotePos);
+	product->SetIndex(s_currentRTDataQuotePos);
 	StoreInquiry(product);
-	s_lCurrentRTDataQuotePos++;
-	if (s_lCurrentRTDataQuotePos == gl_pDataContainerFinnhubStock->Size()) s_lCurrentRTDataQuotePos = 0;
+	s_currentRTDataQuotePos++;
+	if (s_currentRTDataQuotePos == gl_pDataContainerFinnhubStock->Size()) s_currentRTDataQuotePos = 0;
 	string str = "stock RT: ";
-	str += gl_pDataContainerFinnhubStock->GetItem(s_lCurrentRTDataQuotePos)->GetSymbol();
+	str += gl_pDataContainerFinnhubStock->GetItem(s_currentRTDataQuotePos)->GetSymbol();
 	gl_systemMessage.SetCurrentFinnhubFunction(str);
 	return true;
 }
@@ -517,18 +517,18 @@ bool CFinnhubDataSource::GenerateForexExchange() {
 }
 
 bool CFinnhubDataSource::GenerateForexSymbol() {
-	static size_t s_lCurrentForexExchangePos = 0;
+	static size_t s_currentForexExchangePos = 0;
 	ABSL_DCHECK(!IsInquiring());
 	if (IsUpdateForexSymbol()) {
 		const CVirtualWebProductPtr product = m_pFinnhubFactory->CreateProduct(gl_pWorldMarket, FOREX_SYMBOLS_);
-		product->SetIndex(s_lCurrentForexExchangePos);
+		product->SetIndex(s_currentForexExchangePos);
 		StoreInquiry(product);
 		string str = "forex symbol: ";
-		str += gl_pDataContainerFinnhubForexExchange->GetItem(s_lCurrentForexExchangePos);
+		str += gl_pDataContainerFinnhubForexExchange->GetItem(s_currentForexExchangePos);
 		gl_systemMessage.SetCurrentFinnhubFunction(str);
-		if (++s_lCurrentForexExchangePos >= gl_pDataContainerFinnhubForexExchange->Size()) {
+		if (++s_currentForexExchangePos >= gl_pDataContainerFinnhubForexExchange->Size()) {
 			SetUpdateForexSymbol(false);
-			s_lCurrentForexExchangePos = 0;
+			s_currentForexExchangePos = 0;
 			gl_systemMessage.PushInformationMessage("Finnhub Forex symbols updated");
 		}
 		return true;
@@ -566,18 +566,18 @@ bool CFinnhubDataSource::GenerateForexSymbol() {
 }*/
 
 bool CFinnhubDataSource::GenerateCryptoSymbol() {
-	static size_t s_lCurrentCryptoExchangePos = 0;
+	static size_t s_currentCryptoExchangePos = 0;
 	ABSL_DCHECK(!IsInquiring());
 	if (IsUpdateCryptoSymbol()) {
 		const CVirtualWebProductPtr product = m_pFinnhubFactory->CreateProduct(gl_pWorldMarket, CRYPTO_SYMBOLS_);
-		product->SetIndex(s_lCurrentCryptoExchangePos);
+		product->SetIndex(s_currentCryptoExchangePos);
 		StoreInquiry(product);
 		string str = "crypto symbol: ";
-		str += gl_pDataContainerFinnhubCryptoExchange->GetItem(s_lCurrentCryptoExchangePos);
+		str += gl_pDataContainerFinnhubCryptoExchange->GetItem(s_currentCryptoExchangePos);
 		gl_systemMessage.SetCurrentFinnhubFunction(str);
-		if (++s_lCurrentCryptoExchangePos >= gl_pDataContainerFinnhubCryptoExchange->Size()) {
+		if (++s_currentCryptoExchangePos >= gl_pDataContainerFinnhubCryptoExchange->Size()) {
 			SetUpdateCryptoSymbol(false);
-			s_lCurrentCryptoExchangePos = 0;
+			s_currentCryptoExchangePos = 0;
 			gl_systemMessage.PushInformationMessage("Finnhub Crypto symbols updated");
 		}
 		return true;

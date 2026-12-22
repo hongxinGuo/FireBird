@@ -65,7 +65,7 @@ bool CVirtualWebProduct::IsUSMarket() const {
 ///
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CVirtualWebProduct::ReportWebError() {
-	string httpCode;
+	string httpCode = "      ";
 	if (gl_mapHTTPStatusCode.contains(m_r.status_code)) {
 		httpCode = gl_mapHTTPStatusCode.at(m_r.status_code);
 	}

@@ -93,9 +93,9 @@ bool CAlpacaDataSource::GenerateStockDayLine() {
 	if (IsUpdateStockDayLine()) {
 		if (gl_pTiingoDataSource->IsUpdatePriceSnapshot()) return false; // 申请Alpaca日线数据前，先申请Tiingo价格快照数据，保证日线数据的完整性。
 		bool found = false;
-		size_t pos;
-		for (pos = 0; pos < size; ++pos) {
-			item = gl_pDataContainerTiingoStock->GetItem(pos);
+		size_t currentStockPos;
+		for (currentStockPos = 0; currentStockPos < size; ++currentStockPos) {
+			item = gl_pDataContainerTiingoStock->GetItem(currentStockPos);
 			if (item->IsUpdateDayLine()) {
 				// Alpaca活跃证券中有大量option、ETF、债券等其他品种，只能作为辅助信息来源。
 				if (gl_pDataContainerAlpacaStockSymbol->IsSymbol(item->GetSymbol())) { // 如果同时alpaca证券集中有才申请。
@@ -106,7 +106,7 @@ bool CAlpacaDataSource::GenerateStockDayLine() {
 		}
 		if (found) {
 			auto product = m_pAlpacaFactory->CreateProduct(gl_pWorldMarket, STOCK_PRICE_CANDLES_);
-			product->SetIndex(pos);
+			product->SetIndex(currentStockPos);
 			StoreInquiry(product);
 			std::string str = "DayLine:";
 			str += item->GetSymbol();

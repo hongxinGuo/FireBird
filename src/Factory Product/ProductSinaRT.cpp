@@ -51,10 +51,13 @@ void CProductSinaRT::InquireData(std::stop_token st) {
 void CProductSinaRT::WebStatusCheck(cpr::Response& r) {
 	switch (r.status_code) {
 	case 0:
-		ReportWebError();
+#ifdef _DEBUG
+		ReportWebError(); // 只在调试模式下报告网络错误0，正式发布版本不报告网络错误。
+#endif
 		break;
 	case 403: // forbidden
 		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
+		ReportWebError();
 		break;
 	default:
 		ReportWebError(m_strInquiringSymbol);
@@ -63,6 +66,7 @@ void CProductSinaRT::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductSinaRT::UpdateSystemStatus() {
+	// do nothing
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

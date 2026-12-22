@@ -6,15 +6,13 @@
 //
 // 使用Nlohmann的JSON库来解析之，实现序列化和反序列化。
 //
-// todo 准备使用simdjson来装载json数据，Nlohmannjson只用于存储json数据。
+// todo 准备使用simdjson来装载json数据，nlohmann-json只用于存储json数据。
 //
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
 
 #include "nlohmann/json_fwd.hpp"
 using nlohmannJson = nlohmann::ordered_json; // 按照顺序输出json，必须使用此ordered_json,以保证解析后的数据与解析前的顺序一致。
-
-#include "spdlog/spdlog.h"
 
 using std::shared_ptr;
 using std::string;
@@ -23,7 +21,13 @@ using std::chrono::milliseconds;
 using std::chrono::local_days;
 using std::chrono::local_seconds;
 using std::literals::chrono_literals::operator ""y;
+using std::literals::chrono_literals::operator ""d;
 using std::literals::chrono_literals::operator ""h;
+using std::literals::chrono_literals::operator ""min;
+using std::literals::chrono_literals::operator ""s;
+
+constexpr auto K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_ = 19h;
+constexpr auto K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ = 9h + 30min;
 
 enum EChinaMarketDataSourceServer : int {
 	SinaRealTime_ = 0,
@@ -346,9 +350,6 @@ public:
 	bool IsWorkingMode() const { return m_fWorkingMode; }
 	void SetTiingoAccountAddOnPaid(const bool bNormal) { m_fTiingoAccountAddOnPaid = bNormal; }
 	bool IsTiingoAccountAddOnPaid() const { return m_fTiingoAccountAddOnPaid; }
-
-	// 当下载新浪或者网易实时数据出现问题时，系统的其他网络活动应该让步。
-	bool IsWebBusy();
 
 	bool IsInitialized() { return sm_bInitialized; }
 
