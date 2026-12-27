@@ -1176,7 +1176,7 @@ namespace FireBirdTest {
 
 		gl_pChinaMarket->LoadOptionDB();
 
-		EXPECT_EQ(gl_pChinaMarket->GetLastLoginDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		EXPECT_EQ(gl_pChinaMarket->GetLastLoginDate(), K_CHINA_MARKET_DAYLINE_START_);
 	}
 
 	TEST_F(CChinaMarketTest, TestCreateStockCodeSet) {
@@ -1522,8 +1522,8 @@ namespace FireBirdTest {
 		// Construct market and call LoadOptionDB
 		gl_pChinaMarket->LoadOptionDB();
 
-		// When table is empty, LoadOptionDB should set last login date to CHINA_MARKET_BEGIN_DATE_
-		EXPECT_EQ(gl_pChinaMarket->GetLastLoginDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		// When table is empty, LoadOptionDB should set last login date to K_CHINA_MARKET_DAYLINE_START_
+		EXPECT_EQ(gl_pChinaMarket->GetLastLoginDate(), K_CHINA_MARKET_DAYLINE_START_);
 	}
 
 	TEST_F(CChinaMarketTest, PopulatedTableLoadsValues) {

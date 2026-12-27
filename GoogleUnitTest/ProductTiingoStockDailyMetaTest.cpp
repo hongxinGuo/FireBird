@@ -68,8 +68,8 @@ namespace FireBirdTest {
 			SCOPED_TRACE("");
 			GeneralCheck();
 			auto pStock = gl_pDataContainerTiingoStock->GetStock("AAPL");
-			pStock->SetHistoryDayLineStartDate(toLocalDays(19000101));
-			pStock->SetHistoryDayLineEndDate(toLocalDays(19000101));
+			pStock->SetHistoryDayLineStartDate(toLocalDays(19700101));
+			pStock->SetHistoryDayLineEndDate(toLocalDays(19700101));
 		}
 
 		static void TearDownTestSuite() {
@@ -117,8 +117,8 @@ namespace FireBirdTest {
 			EXPECT_EQ(pDailyMeta->m_strCode, "AAPL");
 			EXPECT_EQ(pDailyMeta->m_strName, "Apple Inc");
 			EXPECT_EQ(pDailyMeta->m_strExchange, "NASDAQ");
-			EXPECT_EQ(pDailyMeta->m_lHistoryDayLineStartDate, toLocalDays(19000101));
-			EXPECT_EQ(pDailyMeta->m_lHistoryDayLineEndDate, toLocalDays(19000101 ));
+			EXPECT_EQ(pDailyMeta->m_lHistoryDayLineStartDate, toLocalDays(19700101));
+			EXPECT_EQ(pDailyMeta->m_lHistoryDayLineEndDate, toLocalDays(19700101 ));
 			break;
 		case 3: // 第二个数据缺乏address项,返回一个成功
 			break;

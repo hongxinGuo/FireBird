@@ -131,6 +131,79 @@ namespace FireBirdTest {
 		tx2.commit();
 	}
 
+	TEST_F(CContainerTiingoStockDayLineTest, UpdateDB_ReplacesRowsFromFirstDateAndPreservesEarlierRows) {
+		using namespace StockMarket;
+		const auto& t = TiingoStockDayline{};
+		const string uniqueSymbol = "UT_UPDATE_" + to_string(std::chrono::system_clock::now().time_since_epoch().count());
+		const auto firstDate = toLocalDays(20250203);
+		const auto lastDate = toLocalDays(20250204);
+		CContainerTiingoStockDayLine container;
+		const auto ratio = container.GetRatio();
+
+		auto db = gl_dbStockMarket.get();
+		auto tx = start_transaction(db);
+		auto insertRow = [&](unsigned date, double close) {
+			db(insert_into(t).set(
+				t.Date = toFormattedDate(toLocalDays(date)),
+				t.Exchange = "NASDAQ",
+				t.Symbol = uniqueSymbol,
+				t.LastClose = close,
+				t.Open = close,
+				t.High = close,
+				t.Low = close,
+				t.Close = close,
+				t.Dividend = 0.0,
+				t.SplitFactor = 1.0,
+				t.Volume = 1000,
+				t.Amount = 100000,
+				t.UpAndDown = 0.0,
+				t.UpDownRate = 0.0,
+				t.ChangeHandRate = 0.0,
+				t.TotalValue = 1000000,
+				t.CurrentValue = 100000
+			));
+		};
+		insertRow(20250202, 10.0);
+		insertRow(20250203, 20.0);
+		insertRow(20250204, 30.0);
+		tx.commit();
+
+		CTiingoCandleLinesPtr updatedDayLines = make_shared<vector<CTiingoCandleLine>>();
+		for (const auto& [date, close] : vector<pair<unsigned, double>>{{20250203, 21.25}, {20250204, 32.5}}) {
+			CTiingoCandleLine candle;
+			candle.SetDate(date);
+			candle.SetExchange(string{"NASDAQ"});
+			candle.SetStockSymbol(uniqueSymbol);
+			candle.SetLastClose(static_cast<long long>(close * ratio));
+			candle.SetOpen(static_cast<long long>(close * ratio));
+			candle.SetHigh(static_cast<long long>(close * ratio));
+			candle.SetLow(static_cast<long long>(close * ratio));
+			candle.SetClose(static_cast<long long>(close * ratio));
+			candle.SetVolume(2000);
+			updatedDayLines->push_back(candle);
+		}
+		container.UpdateData(updatedDayLines);
+		container.UpdateDB(uniqueSymbol);
+
+		auto result = db(select(all_of(t)).from(t).where(t.Symbol == uniqueSymbol).order_by(t.Date.asc()));
+		vector<pair<chrono::local_days, double>> actualRows;
+		for (const auto& row : result) {
+			actualRows.emplace_back(toLocalDays(row.Date), row.Close);
+		}
+
+		auto cleanupTx = start_transaction(db);
+		db(delete_from(t).where(t.Symbol == uniqueSymbol));
+		cleanupTx.commit();
+
+		ASSERT_EQ(actualRows.size(), 3u);
+		EXPECT_EQ(actualRows[0].first, toLocalDays(20250202));
+		EXPECT_DOUBLE_EQ(actualRows[0].second, 10.0);
+		EXPECT_EQ(actualRows[1].first, firstDate);
+		EXPECT_DOUBLE_EQ(actualRows[1].second, 21.25);
+		EXPECT_EQ(actualRows[2].first, lastDate);
+		EXPECT_DOUBLE_EQ(actualRows[2].second, 32.5);
+	}
+
 	TEST_F(CContainerTiingoStockDayLineTest, TestSaveDB) {
 		vector<CDayLine> vDayLine;
 		CTiingoCandleLinesPtr dayLinesPtr = make_shared<vector<CTiingoCandleLine>>();

@@ -100,6 +100,22 @@ namespace FireBirdTest {
 		EXPECT_EQ(toFormattedDate(out), 20240101);
 	}
 
+	TEST(GetNextDay, LocalDays_YearsMonthsAndDaysSpan) {
+		local_days d{ year{ 2023 } / month{ 1 } / day{ 15 } };
+		auto out = GetNextDay(d, chrono::years{ 1 }, chrono::months{ 2 }, chrono::days{ 3 });
+		EXPECT_EQ(toFormattedDate(out), 20240318);
+	}
+
+	TEST(GetNextDay, LocalDays_YearAndMonthSpansNormalizeOverflow) {
+		local_days leapDay{ year{ 2020 } / month{ 2 } / day{ 29 } };
+		auto nextYear = GetNextDay(leapDay, chrono::years{ 1 }, chrono::months{ 0 }, chrono::days{ 0 });
+		EXPECT_EQ(toFormattedDate(nextYear), 20210301);
+
+		local_days monthEnd{ year{ 2024 } / month{ 1 } / day{ 31 } };
+		auto nextMonth = GetNextDay(monthEnd, chrono::years{ 0 }, chrono::months{ 1 }, chrono::days{ 0 });
+		EXPECT_EQ(toFormattedDate(nextMonth), 20240302);
+	}
+
 	TEST(GetPrevDay, LocalDays_DefaultSpan_DecrementsByOne) {
 		local_days d{ year{ 2026 } / month{ 6 } / day{ 15 } };
 		auto out = GetPrevDay(d);
@@ -122,6 +138,22 @@ namespace FireBirdTest {
 		local_days d{ year{ 2024 } / month{ 1 } / day{ 1 } };
 		auto out = GetPrevDay(d);
 		EXPECT_EQ(toFormattedDate(out), 20231231);
+	}
+
+	TEST(GetPrevDay, LocalDays_YearsMonthsAndDaysSpan) {
+		local_days d{ year{ 2025 } / month{ 3 } / day{ 18 } };
+		auto out = GetPrevDay(d, chrono::years{ 1 }, chrono::months{ 2 }, chrono::days{ 3 });
+		EXPECT_EQ(toFormattedDate(out), 20240115);
+	}
+
+	TEST(GetPrevDay, LocalDays_YearAndMonthSpansNormalizeOverflow) {
+		local_days leapDay{ year{ 2020 } / month{ 2 } / day{ 29 } };
+		auto previousYear = GetPrevDay(leapDay, chrono::years{ 1 }, chrono::months{ 0 }, chrono::days{ 0 });
+		EXPECT_EQ(toFormattedDate(previousYear), 20190301);
+
+		local_days monthEnd{ year{ 2024 } / month{ 3 } / day{ 31 } };
+		auto previousMonth = GetPrevDay(monthEnd, chrono::years{ 0 }, chrono::months{ 1 }, chrono::days{ 0 });
+		EXPECT_EQ(toFormattedDate(previousMonth), 20240302);
 	}
 
 	TEST_F(CTimeConvertTest, GetNextSecond_Overloads) {

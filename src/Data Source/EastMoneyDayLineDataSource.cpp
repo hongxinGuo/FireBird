@@ -28,6 +28,7 @@ CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	m_fEnable = gl_systemConfiguration.IsUsingEastmoneyDayLineServer();
 	m_strInquiryFunction = "";
 	m_iMaxNormalInquireTime = 500;
+	m_iSuspendTimeDeration = 30000;
 
 	CEastmoneyDayLineDataSource::Reset();
 }
@@ -51,11 +52,11 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	std::random_device r;
 	// Choose a random mean between 1 and 4
 	std::default_random_engine e1(r());
-	std::uniform_int_distribution<int> uniform_dist(1000, 4000);
+	std::uniform_int_distribution<int> uniform_dist(1000, 6000);
 	int mean = uniform_dist(e1);
 	if (s_iSleep > 20 + s_number) {
 		s_iSleep = 0;
-		s_number = mean / 200;
+		s_number = mean / 500;
 		int time = 90000 + mean;
 		m_PrevInquireTimePoint += milliseconds(time);
 	}
@@ -120,14 +121,4 @@ bool CEastmoneyDayLineDataSource::GenerateDayLine() {
 /// <param name="strStockCode"></param>
 void CEastmoneyDayLineDataSource::SetDownLoadingStockCode(const string& strStockCode) {
 	m_strDownLoadingStockCode = strStockCode;
-}
-
-void CEastmoneyDayLineDataSource::IncreaseSuspendTime() noexcept {
-	if (m_SuspendTime == 0) {
-		m_SuspendTime = 30000;
-		return;
-	}
-	else {
-		m_SuspendTime *= 2;
-	}
 }

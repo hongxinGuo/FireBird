@@ -1,15 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"MockContainerChinaStock.h"
+#include "MockContainerChinaStock.h"
 
-#include<memory>
+#include <memory>
 
 #include "SystemMessage.h"
-#include"TimeConvert.h"
-#include"ChinaStock.h"
+#include "TimeConvert.h"
+#include "ChinaStock.h"
+#include "SystemConfiguration.h"
 
 using std::make_shared;
 
@@ -86,13 +87,13 @@ namespace FireBirdTest {
 			pStock->SetDayLineEndDate(toLocalDays(20200101));
 		}
 
-		s_pMockContainerChinaStock->SetDayLineNeedMaintain(CHINA_MARKET_BEGIN_DATE_);
+		s_pMockContainerChinaStock->SetDayLineNeedMaintain(K_CHINA_MARKET_DAYLINE_START_);
 
 		for (size_t l = 0; l < s_pMockContainerChinaStock->GetLoadedStockSize(); l++) {
 			const auto pStock = s_pMockContainerChinaStock->GetStock(l);
 			EXPECT_TRUE(pStock->IsUpdateDayLine());
 			EXPECT_TRUE(pStock->IsUpdateProfileDB());
-			EXPECT_EQ(pStock->GetDayLineEndDate(), toLocalDays(19900101));
+			EXPECT_EQ(pStock->GetDayLineEndDate(), K_CHINA_MARKET_DAYLINE_START_);
 		}
 	}
 }

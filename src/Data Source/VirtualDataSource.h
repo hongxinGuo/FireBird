@@ -220,7 +220,13 @@ public:
 
 	void StopThread();
 
-	virtual cpr::Parameter GetTokenKey() { return cpr::Parameter{ "token", m_token }; } // 继承类必须实现各自的GetKey函数，用于返回查询所需的令牌。
+	void ResetSuspendTime() noexcept { m_SuspendTime = 0; }
+	int GetSuspendTime() const noexcept { return m_SuspendTime; }
+	void IncreaseSuspendTime() noexcept {
+		ASSERT(m_iSuspendTimeDeration > 0); //Note: 默认为零，必须在构造函数中初始化。
+		if (m_SuspendTime == 0) m_SuspendTime = m_iSuspendTimeDeration;
+		else m_SuspendTime *= 2;
+	}
 
 protected:
 	queue<shared_ptr<CVirtualWebProduct>> m_qProduct; // 网络查询命令队列
@@ -244,6 +250,9 @@ protected:
 
 	std::atomic_bool m_fInquiring{ false };
 	std::atomic_bool m_fEnable{ true }; // 允许执行标识
+
+	int m_SuspendTime{ 0 }; // 查询中断时间。如果出现拒绝服务的话加大中断时间。
+	int m_iSuspendTimeDeration{ 0 }; // 本DataSource延迟时间。
 
 	std::jthread m_runThread; // Run发起的后台线程，用于执行InquireData2函数。此线程在析构函数中自动结束。
 };

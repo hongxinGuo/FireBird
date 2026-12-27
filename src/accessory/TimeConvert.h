@@ -25,9 +25,11 @@ local_days GetNextMonth(local_days ld) noexcept;
 
 inline local_days GetNextDay(local_days ld, long lTimeSpanDays = 1) noexcept { return ld + days{ lTimeSpanDays }; }
 inline local_days GetNextDay(year_month_day ymd, long lTimeSpanDays = 1) noexcept { return local_days{ ymd } + days{ lTimeSpanDays }; }
+inline local_days GetNextDay(local_days ld, std::chrono::years y, std::chrono::months m, std::chrono::days d) noexcept { return local_days{ year_month_day{ ld } + y + m } + d; }
 
 inline local_days GetPrevDay(local_days ld, long lTimeSpanDays = 1) noexcept { return ld - days{ lTimeSpanDays }; }
 inline local_days GetPrevDay(year_month_day ymd, long lTimeSpanDays = 1) noexcept { return local_days{ ymd } - days{ lTimeSpanDays }; }
+inline local_days GetPrevDay(local_days ld, std::chrono::years y, std::chrono::months m, std::chrono::days d) noexcept { return local_days{ year_month_day{ ld } - y - m } - d; }
 
 local_days GetNextMonday(local_days ld);
 local_days GetPrevMonday(local_days ld);

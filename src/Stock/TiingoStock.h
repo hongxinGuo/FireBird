@@ -208,7 +208,6 @@ protected:
 	string m_strTiingoPermaTicker{ " " }; // Tiingo永久代码标识
 	//string m_strTicker; // 这个使用VirtualStock中的m_strSymbol来代替。
 	string m_strName{ " " };
-	// bool m_fIsActive{ false }; // 这个使用VirtualStock中的m_fActive来代替
 	double m_fDividend{ 0 };
 	double m_fSplitFactor{ 1 };
 	bool m_fIsADR{ false };

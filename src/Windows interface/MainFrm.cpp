@@ -1021,7 +1021,7 @@ void CMainFrame::OnRebuildStockProfile() {
 }
 
 void CMainFrame::OnMaintainChinaMarketStockDayLine() {
-	gl_pDataContainerChinaStock->SetDayLineNeedMaintain(CHINA_MARKET_BEGIN_DATE_);
+	gl_pDataContainerChinaStock->SetDayLineNeedMaintain(K_CHINA_MARKET_DAYLINE_START_);
 }
 
 //////////////////////////////////////////////////////////////////////////////////

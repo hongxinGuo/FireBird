@@ -3,9 +3,6 @@
 #include "VirtualWebSocket.h"
 
 #include "log.h"
-#include "SystemConfiguration.h"
-#include "SystemMessage.h"
-#include "Thread.h"
 
 using namespace std;
 

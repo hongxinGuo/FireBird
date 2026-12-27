@@ -1,16 +1,16 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 
-#include"WorldMarket.h"
-#include"GeneralCheck.h"
-#include"TimeConvert.h"
+#include "WorldMarket.h"
+#include "GeneralCheck.h"
+#include "TimeConvert.h"
 
-#include"FinnhubForex.h"
-#include<sqlpp23/sqlpp23.h>
-#include"StockMarketSQLTable.h"
+#include "FinnhubForex.h"
+#include <sqlpp23/sqlpp23.h>
+#include "StockMarketSQLTable.h"
 
-#include"dataBaseConnector.h"
+#include "dataBaseConnector.h"
 
 using namespace testing;
 using std::make_shared;
@@ -130,8 +130,8 @@ namespace FireBirdTest {
 		CFinnhubForex symbol;
 		CDayLinesPtr pvDayLine = make_shared<vector<CDayLine>>();
 
-		symbol.SetDayLineEndDate(toLocalDays(19900101));
-		symbol.SetDayLineStartDate(toLocalDays(19900101));
+		symbol.SetDayLineEndDate(local_days{ year_month_day{ 1990y / 01 / 01 } });
+		symbol.SetDayLineStartDate(local_days{ year_month_day{ 1990y / 01 / 01 } });
 		symbol.UpdateDayLineStartEndDate();
 		EXPECT_EQ(symbol.GetDayLineStartDate(), toLocalDays(29900101));
 		EXPECT_EQ(symbol.GetDayLineEndDate(), toLocalDays(19800101));

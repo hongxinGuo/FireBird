@@ -1,22 +1,22 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"ChinaStock.h"
-#include"ChinaMarket.h"
-#include"WebRTData.h"
-#include"DayLineWebData.h"
+#include "ChinaStock.h"
+#include "ChinaMarket.h"
+#include "WebRTData.h"
+#include "DayLineWebData.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "ContainerChinaStock.h"
-#include"StockMarketSQLTable.h"
+#include "StockMarketSQLTable.h"
 
-#include"dataBaseConnector.h"
+#include "dataBaseConnector.h"
 #include "TiingoStock.h"
-#include"FinnhubStock.h"
+#include "FinnhubStock.h"
 #include "SystemConfiguration.h"
 #include "TimeConvert.h"
 
@@ -576,7 +576,7 @@ namespace FireBirdTest {
 		EXPECT_FALSE(stock.IsUpdateDayLine());
 		stock.SetUpdateDayLine(true);
 
-		stock.SetDayLineEndDate(toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		stock.SetDayLineEndDate(K_CHINA_MARKET_DAYLINE_START_);
 		EXPECT_TRUE(stock.CheckDayLineStatus());
 		EXPECT_TRUE(stock.IsUpdateDayLine());
 	}
@@ -737,7 +737,7 @@ namespace FireBirdTest {
 
 		for (int i = 0; i < 10; i++) {
 			CDayLinePtr pid = make_shared<CDayLine>();
-			pid->SetDate(CHINA_MARKET_BEGIN_DATE_ + i * 100000 + 2);
+			pid->SetDate(GetNextDay(K_CHINA_MARKET_DAYLINE_START_, chrono::years{ i * 10 }, chrono::months{ 0 }, chrono::days{ 2 }));
 			pid->SetStockSymbol(string_view("600004.SS"));
 			pid->SetLastClose(34235345);
 			pid->SetOpen(1000000 + i);
@@ -754,26 +754,26 @@ namespace FireBirdTest {
 			pStock->StoreDayLine(*pid);
 		}
 		pStock->SetSymbol(string_view("600004.SS"));
-		pStock->SetDayLineStartDate(toLocalDays(19920102));
-		pStock->SetDayLineEndDate(toLocalDays(20800100));
+		pStock->SetDayLineStartDate(local_days{ 1992y / 01 / 02 });
+		pStock->SetDayLineEndDate(local_days{ 2080y / 01 / 00 });
 		ABSL_DCHECK(!gl_systemConfiguration.IsWorkingMode());
 		pStock->UpdateDayLineStartEndDate();
-		EXPECT_EQ(pStock->GetDayLineEndDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_ + 9 * 100000 + 2)) << "日线最新日期已更新";
-		EXPECT_EQ(pStock->GetDayLineStartDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_ + 2)) << "日线最初日期已更新";
+		EXPECT_EQ(pStock->GetDayLineEndDate(), GetNextDay(K_CHINA_MARKET_DAYLINE_START_, chrono::years{ 9 * 10 }, chrono::months{ 0 }, chrono::days{ 2 })) << "日线最新日期已更新";
+		EXPECT_EQ(pStock->GetDayLineStartDate(), GetNextDay(K_CHINA_MARKET_DAYLINE_START_, chrono::years{ 0 }, chrono::months{ 0 }, chrono::days{ 2 })) << "日线最初日期已更新";
 		EXPECT_TRUE(gl_pDataContainerChinaStock->IsDayLineDBUpdated());
 		EXPECT_TRUE(pStock->IsUpdateProfileDB()) << "更新日线起止日期后，此标识也被设置";
 
 		pStock->SetUpdateProfileDB(false);
 	}
 
-	TEST_F(CChinaStockTest, TestUpdateDayLineStartEndDate3) {
+	TEST_F(CChinaStockTest, TestUpdateDayLineStartEndDate1) {
 		CChinaStock stock;
 
 		pStock = gl_pDataContainerChinaStock->GetStock("600008.SS");
 
 		for (int i = 1; i < 10; i++) {
 			CDayLinePtr pid = make_shared<CDayLine>();
-			pid->SetDate(CHINA_MARKET_BEGIN_DATE_ + i * 100000);
+			pid->SetDate(GetNextDay(K_CHINA_MARKET_DAYLINE_START_, chrono::years{ i * 10 }, chrono::months{ 0 }, chrono::days{ 0 }));
 			pid->SetStockSymbol(string_view("600008.SS"));
 			pid->SetLastClose(34235345);
 			pid->SetOpen(1000000 + i);
@@ -790,12 +790,12 @@ namespace FireBirdTest {
 			pStock->StoreDayLine(*pid);
 		}
 		pStock->SetSymbol(string_view("600008.SS"));
-		pStock->SetDayLineStartDate(toLocalDays(19900101));
-		pStock->SetDayLineEndDate(toLocalDays(20800102));
+		pStock->SetDayLineStartDate(local_days{ 1990y / 01 / 01 });
+		pStock->SetDayLineEndDate(local_days{ 2080y / 01 / 02 });
 		ABSL_DCHECK(!gl_systemConfiguration.IsWorkingMode());
 		pStock->UpdateDayLineStartEndDate();
-		EXPECT_EQ(pStock->GetDayLineEndDate(), toLocalDays(20800102));
-		EXPECT_EQ(pStock->GetDayLineStartDate(), toLocalDays(19900101 + 100000)) << "当起始日期为19900101时，需要更新之";
+		EXPECT_EQ(pStock->GetDayLineEndDate(), local_days{ 2080y / 01 / 02 });
+		EXPECT_EQ(pStock->GetDayLineStartDate(), local_days{ 2000y / 01 / 01 }) << "当起始日期为19900101时，需要更新之";
 		EXPECT_TRUE(gl_pDataContainerChinaStock->IsDayLineDBUpdated());
 		EXPECT_TRUE(pStock->IsUpdateProfileDB()) << "此标识也被设置";
 
@@ -809,7 +809,7 @@ namespace FireBirdTest {
 
 		for (int i = 1; i < 10; i++) {
 			CDayLinePtr pid = make_shared<CDayLine>();
-			pid->SetDate(CHINA_MARKET_BEGIN_DATE_ + i * 100000);
+			pid->SetDate(GetNextDay(K_CHINA_MARKET_DAYLINE_START_, chrono::years{ i * 10 }, chrono::months{ 0 }, chrono::days{ 0 }));
 			pid->SetStockSymbol(string_view("600008.SS"));
 			pid->SetLastClose(34235345);
 			pid->SetOpen(1000000 + i);
@@ -826,12 +826,12 @@ namespace FireBirdTest {
 			pStock->StoreDayLine(*pid);
 		}
 		pStock->SetSymbol(string_view("600008.SS"));
-		pStock->SetDayLineStartDate(toLocalDays(19900102));
-		pStock->SetDayLineEndDate(toLocalDays(20800102));
+		pStock->SetDayLineStartDate(local_days{ 1990y / 01 / 02 });
+		pStock->SetDayLineEndDate(local_days{ 2080y / 01 / 02 });
 		ABSL_DCHECK(!gl_systemConfiguration.IsWorkingMode());
 		pStock->UpdateDayLineStartEndDate();
-		EXPECT_EQ(pStock->GetDayLineEndDate(), toLocalDays(20800102));
-		EXPECT_EQ(pStock->GetDayLineStartDate(), toLocalDays(19900102));
+		EXPECT_EQ(pStock->GetDayLineEndDate(), local_days{ 2080y / 01 / 02 });
+		EXPECT_EQ(pStock->GetDayLineStartDate(), local_days{ 1990y / 01 / 02 });
 		EXPECT_FALSE(gl_pDataContainerChinaStock->IsDayLineDBUpdated());
 		EXPECT_FALSE(pStock->IsUpdateProfileDB()) << "未更新日线起止日期的话，此标识也未被设置";
 	}
@@ -850,7 +850,7 @@ namespace FireBirdTest {
 
 		for (int i = 0; i < 10; i++) {
 			CDayLine dayLine;
-			dayLine.SetDate(19900101 + i);
+			dayLine.SetDate(K_CHINA_MARKET_DAYLINE_START_ + days{ i });
 			dayLine.SetClose(10);
 			dayLine.SetLastClose(10);
 			pvDayLine->push_back(dayLine);
@@ -860,7 +860,7 @@ namespace FireBirdTest {
 		EXPECT_FALSE(stock.IsDayLineLoaded());
 		stock.UpdateDayLine(*pvDayLine);
 		EXPECT_EQ(stock.DayLineSize(), 10);
-		for (int i = 0; i < 10; i++) { EXPECT_EQ(stock.GetDayLine(i)->GetDate(), toLocalDays(19900101 + i)); }
+		for (int i = 0; i < 10; i++) { EXPECT_EQ(stock.GetDayLine(i)->GetDate(), K_CHINA_MARKET_DAYLINE_START_ + days{ i }); }
 		EXPECT_TRUE(stock.IsDayLineLoaded());
 	}
 
@@ -869,7 +869,7 @@ namespace FireBirdTest {
 
 		for (int i = 0; i < 10; i++) {
 			CDayLine dayLine;
-			dayLine.SetDate(19900101 + i);
+			dayLine.SetDate(K_CHINA_MARKET_DAYLINE_START_ + days{ i });
 			dayLine.SetClose(10);
 			dayLine.SetLastClose(10);
 			data.AppendDayLine(dayLine);
@@ -878,7 +878,7 @@ namespace FireBirdTest {
 		EXPECT_FALSE(stock.IsDayLineLoaded());
 		stock.UpdateDayLine(data.GetProcessedDayLine());
 		EXPECT_EQ(stock.DayLineSize(), 10);
-		for (int i = 0; i < 10; i++) { EXPECT_EQ(stock.GetDayLine(i)->GetDate(), toLocalDays(19900101 + i)); }
+		for (int i = 0; i < 10; i++) { EXPECT_EQ(stock.GetDayLine(i)->GetDate(), K_CHINA_MARKET_DAYLINE_START_ + days{ i }); }
 		EXPECT_TRUE(stock.IsDayLineLoaded());
 	}
 

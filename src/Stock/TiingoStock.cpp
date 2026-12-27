@@ -241,7 +241,7 @@ void CTiingoStock::UpdateDailyMeta(const CTiingoStockDailyMetaPtr& pMeta) {
 		string s = std::format("Tiingo Daily Meta: {} dayLine end date: {:8d}, current: {:8d}", GetSymbol(), toFormattedDate(GetHistoryDayLineEndDate()), toFormattedDate(pMeta->m_lHistoryDayLineEndDate));
 		gl_systemMessage.PushInnerSystemInformationMessage(s);
 	}
-	if (pMeta->m_lHistoryDayLineStartDate == toLocalDays(19000101)) {
+	if (pMeta->m_lHistoryDayLineStartDate == toLocalDays(19700101)) {
 		SetHistoryDayLineStartDate(toLocalDays(19500101));
 		SetUpdateProfileDB(true);
 	}
@@ -251,7 +251,7 @@ void CTiingoStock::UpdateDailyMeta(const CTiingoStockDailyMetaPtr& pMeta) {
 			SetUpdateProfileDB(true);
 		}
 	}
-	if (pMeta->m_lHistoryDayLineEndDate == toLocalDays(19000101)) {
+	if (pMeta->m_lHistoryDayLineEndDate == toLocalDays(19700101)) {
 		SetHistoryDayLineEndDate(toLocalDays(19500101));
 		SetUpdateProfileDB(true);
 	}
@@ -264,7 +264,7 @@ void CTiingoStock::UpdateDailyMeta(const CTiingoStockDailyMetaPtr& pMeta) {
 }
 
 void CTiingoStock::UpdateDayLineStartEndDate() {
-	chrono::local_days lStartDate = toLocalDays(19000101), lEndDate = toLocalDays(19000101);
+	chrono::local_days lStartDate = toLocalDays(19700101), lEndDate = toLocalDays(19700101);
 	if (m_dataDayLine.GetStartEndDate(lStartDate, lEndDate)) {
 		if (lStartDate < GetDayLineStartDate()) {
 			SetDayLineStartDate(lStartDate);
@@ -333,7 +333,7 @@ void CTiingoStock::CheckFinancialStateUpdateStatus(chrono::local_days currentTra
 	if (!IsActive()) return;
 	if (IsEarlyThen(GetCompanyFinancialStatementUpdateDate(), currentTradeDate, gl_systemConfiguration.GetTiingoCompanyFinancialStateUpdateRate())) {
 		auto weekDays = gl_pWorldMarket->GetWeekDay();
-		if (weekDays == chrono::Friday || weekDays == chrono::Saturday || weekDays == chrono::Sunday) {
+		if (weekDays == chrono::Monday || weekDays == chrono::Saturday || weekDays == chrono::Sunday) {
 			m_fUpdateFinancialState = true;
 		}
 	}
@@ -851,8 +851,8 @@ void CTiingoStock::CalculateNewHighHigher(int period) {
 	auto currentDate = gl_pWorldMarket->GetCurrentTradeDate();
 	for (size_t index = 0; index < m_v52WeekHighDate.size(); index++) {
 		auto highDate = m_v52WeekHighDate.at(index);
-		auto nextHighDate = m_v52WeekHighDate.size() > index + 1 ? m_v52WeekHighDate.at(index + 1) : toLocalDays(19000101);
-		if (nextHighDate > toLocalDays(19000101) && nextHighDate <= GetNextDay(currentDate, period)) {
+		auto nextHighDate = m_v52WeekHighDate.size() > index + 1 ? m_v52WeekHighDate.at(index + 1) : toLocalDays(19700101);
+		if (nextHighDate > toLocalDays(19700101) && nextHighDate <= GetNextDay(currentDate, period)) {
 			m_lHighHigher++;
 		}
 		else {
@@ -868,8 +868,8 @@ void CTiingoStock::CalculateNewLowLower(int period) {
 	auto currentDate = gl_pWorldMarket->GetCurrentTradeDate();
 	for (size_t index = 0; index < m_v52WeekLowDate.size(); index++) {
 		auto LowDate = m_v52WeekLowDate.at(index);
-		auto nextLowDate = m_v52WeekLowDate.size() > index + 1 ? m_v52WeekLowDate.at(index + 1) : toLocalDays(19000101);
-		if (nextLowDate > toLocalDays(19000101) && nextLowDate <= GetNextDay(currentDate, period)) {
+		auto nextLowDate = m_v52WeekLowDate.size() > index + 1 ? m_v52WeekLowDate.at(index + 1) : toLocalDays(19700101);
+		if (nextLowDate > toLocalDays(19700101) && nextLowDate <= GetNextDay(currentDate, period)) {
 			m_lLowLower++;
 		}
 		else {

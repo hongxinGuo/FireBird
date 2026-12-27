@@ -51,7 +51,7 @@ namespace FireBirdTest {
 	TEST_F(CEastmoneyDayLineDataSourceTest, TestInitializeAndReset) {
 		EXPECT_TRUE(EastmoneyDayLineDataSource.IsUpdateDayLine());
 		EXPECT_TRUE(EastmoneyDayLineDataSource.GetDownLoadingStockCode().empty());
-		EXPECT_EQ(EastmoneyDayLineDataSource.GetInquiryTime(), 10000);
+		EXPECT_EQ(EastmoneyDayLineDataSource.GetInquiryTime(), 12000);
 		EXPECT_EQ(EastmoneyDayLineDataSource.GetInquiryFunction(), "");
 
 		EastmoneyDayLineDataSource.SetUpdateDayLine(false);

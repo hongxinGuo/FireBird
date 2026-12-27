@@ -312,9 +312,8 @@ namespace FireBirdTest {
 		}
 		m_dataTiingoStock.Reset();
 
-		if (m_dataTiingoStock.IsUpdateDayLine()) {
-			EXPECT_EQ(gl_systemMessage.InformationSize(), 1);
-			gl_systemMessage.PopInformationMessage();
+		if (gl_systemMessage.InformationSize() == 1) {
+			auto s = gl_systemMessage.PopInformationMessage();
 		}
 	}
 

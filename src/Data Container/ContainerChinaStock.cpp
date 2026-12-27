@@ -16,6 +16,7 @@
 #include "StockMarketSQLTable.h"
 
 #include "log.h"
+#include "SystemConfiguration.h"
 #include "SystemMessage.h"
 
 using std::chrono::Monday;
@@ -230,9 +231,9 @@ void CContainerChinaStock::UnloadDayLine() noexcept {
 }
 
 // todo: 修改为重新设置日线截止日为数据库中的实际日期
-void CContainerChinaStock::SetDayLineNeedMaintain(int startDate) {
+void CContainerChinaStock::SetDayLineNeedMaintain(local_days startDate) {
 	for (const auto& pStock : m_vStock) {
-		pStock->SetDayLineEndDate(toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		pStock->SetDayLineEndDate(K_CHINA_MARKET_DAYLINE_START_);
 		pStock->SetUpdateDayLine(true);
 		pStock->SetUpdateProfileDB(true);
 	}

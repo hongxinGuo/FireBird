@@ -20,14 +20,20 @@ using std::chrono::microseconds;
 using std::chrono::milliseconds;
 using std::chrono::local_days;
 using std::chrono::local_seconds;
+using std::chrono::hours;
+using std::chrono::minutes;
+using std::chrono::seconds;
 using std::literals::chrono_literals::operator ""y;
 using std::literals::chrono_literals::operator ""d;
 using std::literals::chrono_literals::operator ""h;
 using std::literals::chrono_literals::operator ""min;
 using std::literals::chrono_literals::operator ""s;
 
-constexpr auto K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_ = 19h;
-constexpr auto K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ = 9h + 30min;
+constexpr local_days K_WORLD_MARKET_DAYLINE_START_ = local_days{ 1970y / 01 / 01 }; //Note: 此常量是time_point
+constexpr local_days K_MARKET_DAYLINE_END_ = local_days{ 2999y / 12 / 31 }; //Note: 此常量是time_point
+constexpr local_days K_CHINA_MARKET_DAYLINE_START_ = local_days{ 1990y / 01 / 01 }; //Note: 此常量是time_point
+constexpr hours K_WORLD_MARKET_DAYLINE_INQUIRE_TIME_ = 19h; //Note: 此常量是duration
+constexpr minutes K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ = 9h + 30min; //Note: 此常量是duration
 
 enum EChinaMarketDataSourceServer : int {
 	SinaRealTime_ = 0,

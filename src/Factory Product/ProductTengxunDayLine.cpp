@@ -97,7 +97,9 @@ void CProductTengxunDayLine::WebStatusCheck(cpr::Response& r) {
 		m_iReceivedDataStatus = NO_ACCESS_RIGHT_;
 		break;
 	case 501: // not implemented.腾讯日线服务器暂时关闭了。实际情况是申请的速度过快导致服务器不响应了
+#ifdef _DEBUG
 		ReportWebError(m_strInquiringSymbol);
+#endif
 		break;
 	default:
 		ReportWebError(m_strInquiringSymbol);

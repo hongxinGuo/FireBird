@@ -1,13 +1,14 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"ChinaMarket.h"
-#include"TimeConvert.h"
+#include "ChinaMarket.h"
+#include "TimeConvert.h"
 
-#include"DayLine.h"
-#include"ChinaStock.h"
+#include "DayLine.h"
+#include "ChinaStock.h"
+#include "SystemConfiguration.h"
 
 namespace FireBirdTest {
 	class CStockDayLineTest : public ::testing::Test {
@@ -36,8 +37,8 @@ namespace FireBirdTest {
 
 	TEST_F(CStockDayLineTest, TestGetDate) {
 		CDayLine dl;
-		dl.SetDate(CHINA_MARKET_BEGIN_DATE_);
-		EXPECT_EQ(dl.GetDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		dl.SetDate(K_CHINA_MARKET_DAYLINE_START_);
+		EXPECT_EQ(dl.GetDate(), K_CHINA_MARKET_DAYLINE_START_);
 	}
 
 	TEST_F(CStockDayLineTest, TestGetDate2) {

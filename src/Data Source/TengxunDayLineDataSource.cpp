@@ -65,7 +65,7 @@ bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& curr
 	std::default_random_engine e1(r());
 	uniform_int_distribution<int> uniform_dist(1000, 4000);
 	int mean = uniform_dist(e1);
-	uniform_int_distribution<int> uniform_dist2(10000, 30000);
+	uniform_int_distribution<int> uniform_dist2(10000, 20000);
 	int mean2 = uniform_dist2(e1);
 	if (GetHTTPStatusCode() == 501) {
 		if (llTickCount < m_PrevInquireTimePoint + milliseconds(mean2 + mean)) return false; // 如果腾讯日线服务器拒绝服务，则延长申请间隔时间，一分钟后再申请。

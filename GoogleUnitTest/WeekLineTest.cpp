@@ -1,15 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 
-#include"ChinaMarket.h"
-#include"GeneralCheck.h"
+#include "ChinaMarket.h"
+#include "GeneralCheck.h"
 #include "SystemConfiguration.h"
 
-#include"WeekLine.h"
-#include"ChinaStock.h"
+#include "WeekLine.h"
+#include "ChinaStock.h"
 
 namespace FireBirdTest {
 	class CWeekLineTest : public ::testing::Test {
@@ -40,8 +40,8 @@ namespace FireBirdTest {
 	TEST_F(CWeekLineTest, TestGetDate) {
 		ASSERT_FALSE(gl_systemConfiguration.IsWorkingMode());
 		CWeekLine dl;
-		dl.SetDate(CHINA_MARKET_BEGIN_DATE_);
-		EXPECT_EQ(dl.GetDate(), toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+		dl.SetDate(K_CHINA_MARKET_DAYLINE_START_);
+		EXPECT_EQ(dl.GetDate(), K_CHINA_MARKET_DAYLINE_START_);
 	}
 
 	TEST_F(CWeekLineTest, TestGetStockSymbol) {

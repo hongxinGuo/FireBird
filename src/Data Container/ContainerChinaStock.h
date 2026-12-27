@@ -34,7 +34,7 @@ public:
 
 	[[nodiscard]] bool IsDayLineDBUpdated() noexcept;
 
-	void SetDayLineNeedMaintain(int startDate);
+	void SetDayLineNeedMaintain(local_days startDate);
 	void SetUpdateDayLine() const;
 
 	void ClearDayLineDBUpdatedFlag() noexcept;

@@ -13,6 +13,7 @@
 
 #include"dataBaseConnector.h"
 #include "log.h"
+#include "SystemConfiguration.h"
 
 using namespace std;
 
@@ -229,7 +230,7 @@ void CChinaStock::UpdateDayLineStartEndDate() {
 	bool fUpdated = false;
 
 	if (m_dataDayLine.Size() > 0) {
-		if ((GetDayLineStartDate() == toLocalDays(CHINA_MARKET_BEGIN_DATE_)) || (m_dataDayLine.GetData(0)->GetDate() < GetDayLineStartDate())) {
+		if ((GetDayLineStartDate() == K_CHINA_MARKET_DAYLINE_START_) || (m_dataDayLine.GetData(0)->GetDate() < GetDayLineStartDate())) {
 			SetDayLineStartDate(m_dataDayLine.GetData(0)->GetDate());
 			SetDayLineDBUpdated(true);
 			fUpdated = true;
@@ -263,7 +264,7 @@ bool CChinaStock::CheckDayLineStatus() {
 		SetUpdateDayLine(false); // 日线数据不需要更新
 	}
 	else if (gl_pChinaMarket->GetLastTradeDate() > GetDayLineEndDate() + chrono::days(60)) {// 退市股票如果已下载过日线数据，则每星期一复查日线数据
-		if (gl_pChinaMarket->GetWeekDay() != chrono::Monday && GetDayLineEndDate() != toLocalDays(CHINA_MARKET_BEGIN_DATE_)) {
+		if (gl_pChinaMarket->GetWeekDay() != chrono::Monday && GetDayLineEndDate() != K_CHINA_MARKET_DAYLINE_START_) {
 			SetUpdateDayLine(false);
 		}
 	}

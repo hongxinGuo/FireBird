@@ -320,8 +320,8 @@ void CChinaMarket::CreateStock(const string& strStockCode, const string& strStoc
 	pStock->SetNewStock(true);
 	pStock->SetSymbol(strStockCode);
 	pStock->SetDisplaySymbol(strStockName);
-	pStock->SetDayLineEndDate(toLocalDays(CHINA_MARKET_BEGIN_DATE_));
-	pStock->SetDayLineStartDate(toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+	pStock->SetDayLineEndDate(K_CHINA_MARKET_DAYLINE_START_);
+	pStock->SetDayLineStartDate(K_CHINA_MARKET_DAYLINE_START_);
 	pStock->SetUpdateProfileDB(true);
 	pStock->SetNeedProcessRTData(fProcessRTData);
 	gl_pDataContainerChinaStock->Add(pStock);
@@ -828,7 +828,7 @@ void CChinaMarket::UpdateOneYearStockDayLine(local_days date) {
 }
 
 void CChinaMarket::UpdateAllStockDayLine() {
-	gl_pDataContainerChinaStock->SetDayLineNeedMaintain(CHINA_MARKET_BEGIN_DATE_);
+	gl_pDataContainerChinaStock->SetDayLineNeedMaintain(K_CHINA_MARKET_DAYLINE_START_);
 	gl_pTengxunDayLineDataSource->SetUpdateDayLine(true); // 启动数据源的日线数据更新任务
 	AddTask(CHINA_MARKET_UPDATE_DAY_LINE_DB_, GetNextTime(GetMarketTime(), 0h, 1min, 0s));
 }
@@ -895,7 +895,7 @@ void CChinaMarket::LoadOptionDB() {
 		auto tx = start_transaction(db);
 		auto result = db(select(all_of(t)).from(t));
 		if (result.begin() == result.end()) {
-			SetLastLoginDate(toLocalDays(CHINA_MARKET_BEGIN_DATE_));
+			SetLastLoginDate(K_CHINA_MARKET_DAYLINE_START_);
 		}
 		else {
 			const auto& row = result.front();

@@ -1,9 +1,9 @@
 #include "pch.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"JsonParse.h"
-#include"nlohmannJsonGetValue.h"
+#include "JsonParse.h"
+#include "nlohmannJsonGetValue.h"
 
 #include "TiingoForexWebSocket.h"
 
@@ -153,13 +153,13 @@ bool CTiingoForexWebSocket::ParseTiingoForexWebSocketData(const shared_ptr<strin
 			case 'I': // 共两种。一种是报告当前查询证券代码，另一种是报告注册信息
 				js2 = jsonGetChild(js, "data");
 				if (js2.contains("tickers")) {	// {"data":{"tickers": ["*", "uso", "msft", "tnk"] , "thresholdLevel" : "0"}, "messageType" : "I", "response" : {"code":200, "message" : "Success"}}
-						string strSymbol;
-				js3 = js2.at("tickers");
+					string strSymbol;
+					js3 = js2.at("tickers");
 					for (auto it3 = js3.begin(); it3 != js3.end(); ++it3) {
 						strSymbol = jsonGetString(it3);
 						m_vCurrentInquireSymbol.emplace_back(strSymbol);
 					}
-				} 
+				}
 				else if (js2.contains("subscriptionId")) { // {\"messageType\":\"I\",\"response\":{\"code\":200,\"message\":\"Success\"},\"data\":{\"subscriptionId\":2563396}}
 					SetSubscriptionId(jsonGetInt(&js2, "subscriptionId"));
 				}

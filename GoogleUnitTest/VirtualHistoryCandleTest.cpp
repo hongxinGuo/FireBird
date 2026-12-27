@@ -1,8 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 #include "SystemConfiguration.h"
 #include "TimeConvert.h"
 #include "VirtualHistoryCandle.h"
@@ -37,8 +37,8 @@ namespace FireBirdTest {
 	TEST_F(CVirtualHistoryCandleTest, TestGetDate) {
 		ASSERT_FALSE(gl_systemConfiguration.IsWorkingMode());
 		CVirtualHistoryCandle dl;
-		dl.SetDate(19900101);
-		EXPECT_EQ(dl.GetDate(), toLocalDays(19900101));
+		dl.SetDate(K_CHINA_MARKET_DAYLINE_START_);
+		EXPECT_EQ(dl.GetDate(), K_CHINA_MARKET_DAYLINE_START_);
 	}
 
 	TEST_F(CVirtualHistoryCandleTest, TestGetStockCode) {
