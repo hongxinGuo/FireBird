@@ -10,13 +10,10 @@
 #include "dataBaseConnector.h"
 #include "log.h"
 #include "StockMarketSQLTable.h"
-
-namespace {
-	CChinaStock s_stockContainerChinaDayLine;
-}
+#include "SystemConfiguration.h"
 
 CContainerChinaStockDayLine::CContainerChinaStockDayLine() {
-	m_ratio = s_stockContainerChinaDayLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }
 
 void CContainerChinaStockDayLine::SaveDB(const string& strStockSymbol) {

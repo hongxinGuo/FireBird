@@ -1,22 +1,19 @@
 #include "pch.h"
 #include "ContainerCryptoDayLine.h"
 
-#include<sqlpp23/sqlpp23.h>
+#include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
 #include "FinnhubCrypto.h"
 #include "log.h"
-#include"StockMarketSQLTable.h"
-#include"VirtualHistoryCandle.h"
+#include "StockMarketSQLTable.h"
+#include "SystemConfiguration.h"
+#include "VirtualHistoryCandle.h"
 
-#include"TimeConvert.h"
-
-namespace ContainerCryptoDayLine {
-	CFinnhubCrypto s_stock;
-}
+#include "TimeConvert.h"
 
 CContainerCryptoDayLine::CContainerCryptoDayLine() {
-	m_ratio = ContainerCryptoDayLine::s_stock.GetRatio();
+	m_ratio = gl_systemConfiguration.GetFinnhubCryptoDayLineRatio();
 }
 
 void CContainerCryptoDayLine::SaveDB(const string& strCryptoSymbol) {

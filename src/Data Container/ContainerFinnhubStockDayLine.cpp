@@ -4,18 +4,14 @@
 #include<sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
-#include "FinnhubStock.h"
 #include"StockMarketSQLTable.h"
 #include"TimeConvert.h"
 #include"DayLine.h"
 #include "log.h"
-
-namespace {
-	CFinnhubStock s_stockContainerFinnhubStockDayLine;
-}
+#include "SystemConfiguration.h"
 
 CContainerFinnhubStockDayLine::CContainerFinnhubStockDayLine() {
-	m_ratio = s_stockContainerFinnhubStockDayLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetFinnhubStockDayLineRatio();
 }
 
 void CContainerFinnhubStockDayLine::SaveDB(const string& strStockSymbol) {

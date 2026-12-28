@@ -1,8 +1,8 @@
 #pragma once
 
-#include"VirtualStock.h"
+#include "VirtualStock.h"
+#include "ContainerCryptoDayLine.h"
 
-class CContainerCryptoDayLine;
 class CDayLine;
 
 using std::unique_ptr;

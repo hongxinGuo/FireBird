@@ -5,18 +5,14 @@
 #include <sqlpp23/sqlpp23.h>
 
 #include "dataBaseConnector.h"
-#include "FinnhubForex.h"
 #include "log.h"
 #include "StockMarketSQLTable.h"
+#include "SystemConfiguration.h"
 #include "TiingoCandleLine.h"
 #include "TimeConvert.h"
 
-namespace ContainerForexDayLine {
-	CFinnhubForex s_stock;
-}
-
 CContainerForexDayLine::CContainerForexDayLine() {
-	m_ratio = ContainerForexDayLine::s_stock.GetRatio();
+	m_ratio = gl_systemConfiguration.GetFinnhubForexDayLineRatio();
 }
 
 void CContainerForexDayLine::SaveDB(const string& strForexSymbol) {

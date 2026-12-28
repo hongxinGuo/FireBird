@@ -9,16 +9,14 @@
 
 #include "TimeConvert.h"
 #include "log.h"
+#include "SystemConfiguration.h"
 #include "SystemMessage.h"
 
 using std::make_shared;
 
-namespace ContainerTiingoStockDayLine {
-	CTiingoStock s_stock;
-}
 
 CContainerTiingoStockDayLine::CContainerTiingoStockDayLine() {
-	m_ratio = ContainerTiingoStockDayLine::s_stock.GetRatio();
+	m_ratio = gl_systemConfiguration.GetTiingoStockDayLineRatio();
 }
 
 void CContainerTiingoStockDayLine::SaveDB(const string& strSymbol) {

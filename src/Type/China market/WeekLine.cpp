@@ -1,18 +1,15 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"TimeConvert.h"
+#include "TimeConvert.h"
 #include "WeekLine.h"
 
 #include "ChinaStock.h"
+#include "SystemConfiguration.h"
 
 using namespace std;
 
-namespace {
-	CChinaStock s_stockWeekLine;
-}
-
 CWeekLine::CWeekLine() {
-	m_ratio = s_stockWeekLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }
 
 bool CWeekLine::UpdateWeekLine(const CVirtualHistoryCandle* pDayLine) {

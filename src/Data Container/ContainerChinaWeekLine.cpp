@@ -1,15 +1,11 @@
 #include"pch.h"
 
-#include "ChinaStock.h"
 #include "ContainerChinaStockWeekLine.h"
+#include "SystemConfiguration.h"
 #include"WeekLine.h"
 
-namespace {
-	CChinaStock s_stockContainerChinaWeekLine;
-}
-
 CContainerChinaStockWeekLine::CContainerChinaStockWeekLine() {
-	m_ratio = s_stockContainerChinaWeekLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }
 
 void CContainerChinaStockWeekLine::StoreVectorData(const vector<CWeekLine>& vWeekLine) {

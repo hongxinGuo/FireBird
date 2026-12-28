@@ -54,7 +54,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	std::default_random_engine e1(r());
 	std::uniform_int_distribution<int> uniform_dist(1000, 6000);
 	int mean = uniform_dist(e1);
-	if (s_iSleep > 20 + s_number) {
+	if (s_iSleep > 10 + s_number) {
 		s_iSleep = 0;
 		s_number = mean / 500;
 		int time = 90000 + mean;
@@ -69,7 +69,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	}
 
 	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
-		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
+		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 4h + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
 		if (!IsInquiring()) {
 			s_iSleep++;
 			GenerateDayLine();

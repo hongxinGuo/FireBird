@@ -1,12 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
 #include "DayLine.h"
-#include "ChinaStock.h"
-
-namespace ChinaStockDayLine {
-	static CChinaStock s_stock;
-}
+#include "SystemConfiguration.h"
 
 CDayLine::CDayLine() {
-	m_ratio = ChinaStockDayLine::s_stock.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }

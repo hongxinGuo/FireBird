@@ -1,13 +1,8 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"MonthLine.h"
-
-#include "ChinaStock.h"
-
-namespace {
-	CChinaStock s_stockMonthLine;
-}
+#include "MonthLine.h"
+#include "SystemConfiguration.h"
 
 CMonthLine::CMonthLine() {
-	m_ratio = s_stockMonthLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }

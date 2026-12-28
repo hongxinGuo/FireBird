@@ -357,6 +357,13 @@ public:
 	void SetTiingoAccountAddOnPaid(const bool bNormal) { m_fTiingoAccountAddOnPaid = bNormal; }
 	bool IsTiingoAccountAddOnPaid() const { return m_fTiingoAccountAddOnPaid; }
 
+	// 各日线放大比率
+	static int GetChinaStockDayLineRatio() noexcept;
+	static int GetFinnhubStockDayLineRatio() noexcept;
+	static int GetFinnhubCryptoDayLineRatio() noexcept;
+	static int GetFinnhubForexDayLineRatio() noexcept;
+	static int GetTiingoStockDayLineRatio() noexcept;
+
 	bool IsInitialized() { return sm_bInitialized; }
 
 protected:

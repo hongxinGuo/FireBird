@@ -11,8 +11,42 @@
 #include "TimeConvert.h"
 
 #include <fstream>
+
+#include "ChinaStock.h"
+#include "FinnhubCrypto.h"
+#include "FinnhubForex.h"
+#include "FinnhubStock.h"
+#include "TiingoStock.h"
+
 using std::fstream;
 using namespace std;
+
+namespace StockDayLineRatio {
+	static CChinaStock s_sChinaStock;
+	static CFinnhubStock s_sFinnhubStock;
+	static CFinnhubCrypto s_sFinnhubCrypto;
+	static CFinnhubForex s_sFinnhubForex;
+	static CTiingoStock s_sTiingoStock;
+}
+
+int CSystemConfiguration::GetChinaStockDayLineRatio() noexcept {
+	return StockDayLineRatio::s_sChinaStock.GetRatio();
+}
+
+int CSystemConfiguration::GetFinnhubStockDayLineRatio() noexcept {
+	return StockDayLineRatio::s_sFinnhubStock.GetRatio();
+}
+
+int CSystemConfiguration::GetFinnhubCryptoDayLineRatio() noexcept {
+	return StockDayLineRatio::s_sFinnhubCrypto.GetRatio();
+}
+int CSystemConfiguration::GetFinnhubForexDayLineRatio() noexcept {
+	return StockDayLineRatio::s_sFinnhubForex.GetRatio();
+}
+
+int CSystemConfiguration::GetTiingoStockDayLineRatio() noexcept {
+	return StockDayLineRatio::s_sTiingoStock.GetRatio();
+}
 
 bool CSystemConfiguration::sm_bInitialized = false;
 

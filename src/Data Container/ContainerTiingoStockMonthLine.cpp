@@ -1,15 +1,13 @@
 #include "pch.h"
 
 #include "ContainerTiingoStockMonthLine.h"
+
+#include "SystemConfiguration.h"
 #include "TiingoStock.h"
 #include "TiingoCandleLine.h"
 
-namespace {
-	CTiingoStock s_stockContainerTiingoStockMonthLine;
-}
-
 CContainerTiingoStockMonthLine::CContainerTiingoStockMonthLine() {
-	m_ratio = s_stockContainerTiingoStockMonthLine.GetRatio();
+	m_ratio = gl_systemConfiguration.GetTiingoStockDayLineRatio();
 }
 
 void CContainerTiingoStockMonthLine::UpdateData(const CTiingoCandleLinesPtr& pvTempMonthLine) {

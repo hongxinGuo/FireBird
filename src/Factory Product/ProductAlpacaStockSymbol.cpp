@@ -98,6 +98,7 @@ void CProductAlpacaStockSymbol::WebStatusCheck(cpr::Response& r) {
 		ReportWebError();
 		break;
 	case 401: // Authentication headers are missing or invalid.
+		gl_systemMessage.PushInformationMessage("Alpaca asset request failed: Authentication headers are missing or invalid.");
 	case 403: // The requested resource is forbidden.
 		ReportWebError();
 		break;

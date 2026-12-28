@@ -1,15 +1,12 @@
-#include"pch.h"
+#include "pch.h"
 
-#include"ContainerChinaStockMonthLine.h"
+#include "ContainerChinaStockMonthLine.h"
 #include "ChinaStock.h"
-#include"MonthLine.h"
-
-namespace ChinaStockMonthLine {
-	CChinaStock s_stock;
-}
+#include "MonthLine.h"
+#include "SystemConfiguration.h"
 
 CContainerChinaStockMonthLine::CContainerChinaStockMonthLine() {
-	m_ratio = ChinaStockMonthLine::s_stock.GetRatio();
+	m_ratio = gl_systemConfiguration.GetChinaStockDayLineRatio();
 }
 
 CMonthLine* CContainerChinaStockMonthLine::GetData(size_t lIndex) {
