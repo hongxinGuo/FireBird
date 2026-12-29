@@ -225,11 +225,11 @@ void CProductEastmoneyDayLine::InquireData(std::stop_token st) {
 	);
 
 	if (IsWebError()) {
-		gl_pEastmoneyDayLineDataSource->IncreaseSuspendTime();
+		gl_pEastmoneyDayLineDataSource->SetHTTPStatusCode(m_r.status_code);
+		gl_pEastmoneyDayLineDataSource->SuspendTime();
 		WebStatusCheck(m_r);
 		return;
 	}
-	gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
 
 	auto pDayLineData = make_shared<CDayLineWebData>();
 	const string strSymbol = gl_pDataContainerChinaStock->GetStock(m_index)->GetSymbol();
@@ -268,7 +268,12 @@ void CProductEastmoneyDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductEastmoneyDayLine::UpdateSystemStatus() {
-	if (IsWebError()) return;
+	if (IsWebError()) {
+		gl_pEastmoneyDayLineDataSource->SetHTTPStatusCode(m_r.status_code);
+		gl_pEastmoneyDayLineDataSource->SuspendTime();
+		return;
+	}
+	gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
 	CChinaStockPtr pStock = gl_pDataContainerChinaStock->GetStock(GetIndex());
 	pStock->SetUpdateDayLine(false);
 }

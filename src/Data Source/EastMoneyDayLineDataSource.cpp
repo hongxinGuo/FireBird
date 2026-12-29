@@ -28,7 +28,7 @@ CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	m_fEnable = gl_systemConfiguration.IsUsingEastmoneyDayLineServer();
 	m_strInquiryFunction = "";
 	m_iMaxNormalInquireTime = 500;
-	m_iSuspendTimeDeration = 30000;
+	m_iSuspendTimeDeration = 10 * 60 * 1000; // 30分钟
 
 	CEastmoneyDayLineDataSource::Reset();
 }
@@ -69,7 +69,7 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 	}
 
 	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
-		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 4h + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
+		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
 		if (!IsInquiring()) {
 			s_iSleep++;
 			GenerateDayLine();

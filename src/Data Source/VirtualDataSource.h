@@ -222,10 +222,9 @@ public:
 
 	void ResetSuspendTime() noexcept { m_SuspendTime = 0; }
 	int GetSuspendTime() const noexcept { return m_SuspendTime; }
-	void IncreaseSuspendTime() noexcept {
+	void SuspendTime() noexcept {
 		ASSERT(m_iSuspendTimeDeration > 0); //Note: 默认为零，必须在构造函数中初始化。
-		if (m_SuspendTime == 0) m_SuspendTime = m_iSuspendTimeDeration;
-		else m_SuspendTime *= 2;
+		m_SuspendTime = m_iSuspendTimeDeration;
 	}
 
 protected:

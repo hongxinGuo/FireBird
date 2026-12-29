@@ -72,7 +72,6 @@ namespace FireBirdTest {
 		EXPECT_EQ(gl_systemMessage.StockMarketInformationSize(), 1);
 
 		// 恢复原状
-		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(1100);
 		gl_systemConfiguration.SetUpdateDB(false);
 		gl_systemMessage.PopStockMarketInformationMessage();
 	}
@@ -95,9 +94,7 @@ namespace FireBirdTest {
 
 		gl_pFinnhubDataSource->SetUpdateEconomicCalendar(true);
 		gl_systemConfiguration.ChangeFinnhubAccountTypeToPaid();
-		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(1100);
 		gl_systemConfiguration.SetUpdateDB(false);
-		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count(), 1100);
 
 		EXPECT_EQ(gl_systemMessage.StockMarketInformationSize(), 1);
 

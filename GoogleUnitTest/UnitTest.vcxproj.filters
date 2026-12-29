@@ -585,6 +585,9 @@
     <ClCompile Include="ProductTiingoSupportedTickersTest.cpp">
       <Filter>Test源文件\Factory Product\Tiingo</Filter>
     </ClCompile>
+    <ClCompile Include="ProductFinnhubCompanySymbolChangeTest.cpp">
+      <Filter>Test源文件\Factory Product\Finnhub</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GeneralCheck.h">

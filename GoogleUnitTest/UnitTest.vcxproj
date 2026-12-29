@@ -161,6 +161,7 @@
     <ClCompile Include="ProductDummyTest.cpp" />
     <ClCompile Include="ProductEastmoneyDayLineTest.cpp" />
     <ClCompile Include="ProductFinnbhubSECFilingsTest.cpp" />
+    <ClCompile Include="ProductFinnhubCompanySymbolChangeTest.cpp" />
     <ClCompile Include="ProductFinnhubMarketHolidayTest.cpp" />
     <ClCompile Include="ProductFinnhubMarketStatusTest.cpp" />
     <ClCompile Include="ProductFinnhubTest.cpp" />
@@ -387,8 +388,8 @@
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
       <TranslateIncludes>false</TranslateIncludes>
       <EnableModules>false</EnableModules>
-      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <BufferSecurityCheck>false</BufferSecurityCheck>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>

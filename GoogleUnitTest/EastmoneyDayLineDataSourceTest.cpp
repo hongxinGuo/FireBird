@@ -73,11 +73,11 @@ namespace FireBirdTest {
 	TEST_F(CEastmoneyDayLineDataSourceTest, TestSuspendTime) {
 		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 0);
 
-		EastmoneyDayLineDataSource.IncreaseSuspendTime();
-		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 30000);
+		EastmoneyDayLineDataSource.SuspendTime();
+		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 10 * 60 * 1000);
 
-		EastmoneyDayLineDataSource.IncreaseSuspendTime();
-		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 60000);
+		EastmoneyDayLineDataSource.SuspendTime();
+		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 10 * 60 * 1000);
 
 		EastmoneyDayLineDataSource.ResetSuspendTime();
 		EXPECT_EQ(EastmoneyDayLineDataSource.GetSuspendTimeForTest(), 0);

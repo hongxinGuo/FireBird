@@ -465,8 +465,7 @@ void CPropertiesWnd::SetPropListFont() {
 void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 	string s = std::format("{:d}", gl_pChinaMarket->GetRTDataCounter());
 	m_pPropRealTimeDataReceived->SetValue(s);
-	int rmData = gl_qChinaMarketRTData.size_approx();
-	s = std::format("{:d}", rmData);
+	s = std::format("{:d}", gl_qChinaMarketRTData.size_approx());
 	m_pPropChinaMarketRealTimeDataNumber->SetValue(s);
 
 	s = std::format("{:d}", gl_BackgroundWorkingThread.GetCount());
@@ -509,7 +508,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	else if (gl_pTengxunDayLineDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d})", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
+		s = std::format("HTTP: {:d}", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode());

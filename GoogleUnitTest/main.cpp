@@ -33,36 +33,36 @@
 // where all clauses are optional and WillOnce() can be repeated.
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#include"pch.h"
+#include "pch.h"
 
 #include <gmock/gmock-matchers.h>
 #include <gmock/gmock-more-matchers.h>
 #include <absl/log/initialize.h>
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 
-#include"SystemMessage.h"
+#include "SystemMessage.h"
 
-#include"ChinaMarket.h"
+#include "ChinaMarket.h"
 #include "ContainerChinaStock.h"
 #include "ContainerTiingoStock.h"
 #include "dataBaseConnector.h"
-#include"WorldMarket.h"
+#include "WorldMarket.h"
 #include "ContainerFinnhubStock.h"
 #include "FinnhubWebSocket.h"
 
-#include"simdjsonGetValue.h"
+#include "simdjsonGetValue.h"
 
-#include"Initialization.h"
-#include"InaccessibleSymbol.h"
+#include "Initialization.h"
+#include "InaccessibleSymbol.h"
 #include "SystemConfiguration.h"
 #include "TiingoCryptoWebSocket.h"
 #include "TiingoDataSource.h"
 #include "TiingoForexWebSocket.h"
 #include "TiingoIEXWebSocket.h"
-#include"TimeConvert.h"
-#include"ChinaStock.h"
-#include"FinnhubStock.h"
+#include "TimeConvert.h"
+#include "ChinaStock.h"
+#include "FinnhubStock.h"
 #include "TiingoStock.h"
 
 using namespace std;
@@ -246,10 +246,14 @@ using namespace FireBirdTest;
 //
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
-#include"windows.h"
-#include"shellapi.h"
+#include "windows.h"
+#include "shellapi.h"
 
 int WINAPI wWinMain(HINSTANCE HInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nShowCmd) {
+#ifdef _WIN32
+	SetConsoleOutputCP(CP_UTF8);
+	SetConsoleCP(CP_UTF8);
+#endif
 	absl::InitializeLog();
 
 	// 运行测试前需要设置MFC resource handle

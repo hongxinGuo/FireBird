@@ -1,12 +1,12 @@
-#include"pch.h"
+#include "pch.h"
 
 #include <gtest/gtest.h>
 
-#include"SinaRTDataSource.h"
-#include"TengxunRTDataSource.h"
-#include"TimeConvert.h"
+#include "SinaRTDataSource.h"
+#include "TengxunRTDataSource.h"
+#include "TimeConvert.h"
 
-#include"GeneralCheck.h"
+#include "GeneralCheck.h"
 #include "SystemConfiguration.h"
 
 namespace FireBirdTest {
@@ -102,7 +102,7 @@ namespace FireBirdTest {
 		EXPECT_EQ(gl_systemConfiguration.GetSinaRTDataInquiryPerTime(), 850) << "测试文件中的数值";
 		EXPECT_EQ(gl_systemConfiguration.GetTengxunRTDataInquiryPerTime(), 900) << "测试文件中的数值";
 
-		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count(), 1100) << "默认每次查询时间为1100毫秒";
+		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count(), 220) << "默认每次查询时间为220毫秒";
 		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketTiingoInquiryTime().count(), 500) << "默认每小时查询最大数量为20000";
 
 		EXPECT_TRUE(gl_systemConfiguration.GetTiingoToken() == "c897a00b7cfc2630d235316a4683156");
@@ -165,7 +165,7 @@ namespace FireBirdTest {
 	}
 
 	TEST_F(CSystemConfigurationTest, TestChangeFinnhubAccountType) {
-		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count(), 1100);
+		EXPECT_EQ(gl_systemConfiguration.GetWorldMarketFinnhubInquiryTime().count(), 220);
 		gl_systemConfiguration.SetUpdateDB(false);
 		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(220);
 
@@ -180,7 +180,6 @@ namespace FireBirdTest {
 		EXPECT_TRUE(gl_systemConfiguration.IsUpdateDB());
 
 		// 恢复原状
-		gl_systemConfiguration.SetWorldMarketFinnhubInquiryTime(1100);
 		gl_systemConfiguration.SetUpdateDB(false);
 	}
 
