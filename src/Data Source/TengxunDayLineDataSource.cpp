@@ -46,14 +46,12 @@ bool CTengxunDayLineDataSource::Reset() {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///
-/// 抓取日线数据.开始于11:45:01
+/// 抓取日线数据.开始于09:30:00
 ///
-/// 由于可能会抓取全部5000个左右日线数据，所需时间超过10分钟，故而9:15:00第一次重置系统时不去更新，而在9:25:00第二次重置系统后才开始。
-/// 为了防止与重启系统发生冲突，实际执行时间延后至11:45:01,且不是下载实时数据的工作时间
 ///
 /// 腾讯日线数据每次最多提供2000个。当所需数据超过两千个时，需要分次提取。
 ///
-/// 采用随机方式申请数据，防止被腾讯日线服务器拒绝服务。
+/// Note:采用随机方式申请数据，防止被腾讯日线服务器拒绝服务。目前每次申请间隔为2.5秒，随机增加1-4秒。若出现拒绝服务，则延长申请间隔为10-20秒。
 ///
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& currentTime) {
@@ -79,7 +77,8 @@ bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& curr
 		m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
 	}
 
-	if (gl_pChinaMarket->IsSystemReady() && IsUpdateDayLine() && gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_) {
+	if (gl_pChinaMarket->IsSystemReady() && IsUpdateDayLine()) {
+		if (gl_pChinaMarket->IsWorkingDay() && gl_pChinaMarket->GetMarketTimeHMS().to_duration() < K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_) return false;
 		if (!IsInquiring()) {
 			GenerateInquireDayLine();
 			s_iSleep++;
@@ -90,22 +89,38 @@ bool CTengxunDayLineDataSource::GenerateInquiryMessage(const local_seconds& curr
 }
 
 bool CTengxunDayLineDataSource::GenerateInquireDayLine() {
-	const auto lStockSetSize = gl_pDataContainerChinaStock->Size();
+	const int lStockSetSize = gl_pDataContainerChinaStock->Size();
 
 	if (!IsInquiring() && IsUpdateDayLine()) {
 		CChinaStockPtr pStock;
 		bool fFound = false;
-		for (size_t lCurrentUpdateDayLinePos = 0; lCurrentUpdateDayLinePos < lStockSetSize; lCurrentUpdateDayLinePos++) {
-			pStock = gl_pDataContainerChinaStock->GetStock(lCurrentUpdateDayLinePos);
-			if (!pStock->IsUpdateDayLine()) { // 需要更新？
-				continue;
+		if (gl_systemConfiguration.InquireChinaStockDayLineFirstUsingTengxunServer()) {
+			for (int lCurrentUpdateDayLinePos = 0; lCurrentUpdateDayLinePos < lStockSetSize; lCurrentUpdateDayLinePos++) {
+				pStock = gl_pDataContainerChinaStock->GetStock(lCurrentUpdateDayLinePos);
+				if (!pStock->IsUpdateDayLine()) { // 需要更新？
+					continue;
+				}
+				if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
+					pStock->SetUpdateDayLine(false);
+					continue;
+				}
+				fFound = true;
+				break;
 			}
-			if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
-				pStock->SetUpdateDayLine(false);
-				continue;
+		}
+		else {
+			for (int lCurrentUpdateDayLinePos = lStockSetSize - 1; lCurrentUpdateDayLinePos >= 0; lCurrentUpdateDayLinePos--) {
+				pStock = gl_pDataContainerChinaStock->GetStock(lCurrentUpdateDayLinePos);
+				if (!pStock->IsUpdateDayLine()) { // 需要更新？
+					continue;
+				}
+				if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
+					pStock->SetUpdateDayLine(false);
+					continue;
+				}
+				fFound = true;
+				break;
 			}
-			fFound = true;
-			break;
 		}
 		if (fFound) {
 			const auto product = make_shared<CProductTengxunDayLine>();

@@ -68,8 +68,8 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 		m_PrevInquireTimePoint = llTickCount; // 只有当上一次申请结束后方调整计时基点，这样如果上一次申请超时结束后，保证尽快进行下一次申请。
 	}
 
-	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()
-		&& gl_pChinaMarket->GetMarketTimeHMS().to_duration() > K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 30min) { // EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
+	if (gl_pChinaMarket->IsSystemReady() && gl_pDataContainerChinaStock->IsUpdateDayLine()) {
+		if (gl_pChinaMarket->IsWorkingDay() && gl_pChinaMarket->GetMarketTimeHMS().to_duration() < K_CHINA_MARKET_DAYLINE_INQUIRE_TIME_ + 30min) return false;// EaseMoney日线服务器做为辅助服务器，申请晚于Tengxun日线服务器半小时。
 		if (!IsInquiring()) {
 			s_iSleep++;
 			GenerateDayLine();
@@ -80,22 +80,38 @@ bool CEastmoneyDayLineDataSource::GenerateInquiryMessage(const local_seconds& cu
 }
 
 bool CEastmoneyDayLineDataSource::GenerateDayLine() {
-	const auto lStockSetSize = gl_pDataContainerChinaStock->Size();
+	const int lStockSetSize = gl_pDataContainerChinaStock->Size();
 	if (!IsInquiring() && IsUpdateDayLine()) {
-		size_t currentUpdateDayLinePos;
+		int currentUpdateDayLinePos;
 		CChinaStockPtr pStock;
 		bool fFound = false;
-		for (currentUpdateDayLinePos = lStockSetSize - 1; currentUpdateDayLinePos > 0; currentUpdateDayLinePos--) { // 倒查，
-			pStock = gl_pDataContainerChinaStock->GetStock(currentUpdateDayLinePos);
-			if (!pStock->IsUpdateDayLine()) { // 需要更新？
-				continue;
+		if (gl_systemConfiguration.InquireChinaStockDayLineFirstUsingTengxunServer()) {
+			for (currentUpdateDayLinePos = lStockSetSize - 1; currentUpdateDayLinePos >= 0; currentUpdateDayLinePos--) { // 倒查，
+				pStock = gl_pDataContainerChinaStock->GetStock(currentUpdateDayLinePos);
+				if (!pStock->IsUpdateDayLine()) { // 需要更新？
+					continue;
+				}
+				if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
+					pStock->SetUpdateDayLine(false);
+					continue;
+				}
+				fFound = true;
+				break;
 			}
-			if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
-				pStock->SetUpdateDayLine(false);
-				continue;
+		}
+		else {
+			for (currentUpdateDayLinePos = 0; currentUpdateDayLinePos < lStockSetSize; currentUpdateDayLinePos++) { // 正查，
+				pStock = gl_pDataContainerChinaStock->GetStock(currentUpdateDayLinePos);
+				if (!pStock->IsUpdateDayLine()) { // 需要更新？
+					continue;
+				}
+				if (pStock->GetDayLineEndDate() >= gl_pChinaMarket->GetLastTradeDate()) {//上一交易日的日线数据已经存储？此时已经处理过一次日线数据了，无需再次处理。
+					pStock->SetUpdateDayLine(false);
+					continue;
+				}
+				fFound = true;
+				break;
 			}
-			fFound = true;
-			break;
 		}
 		if (fFound) {
 			const auto product = make_shared<CProductEastmoneyDayLine>();

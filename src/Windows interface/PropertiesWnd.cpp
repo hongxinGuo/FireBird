@@ -476,7 +476,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 		s = "disabled";
 	}
 	if (gl_pSinaRTDataSource->IsWebError()) {
-		s = std::format("HTTP: {:d})", gl_pSinaRTDataSource->GetHTTPStatusCode());
+		s = std::format("HTTP: {:d}", gl_pSinaRTDataSource->GetHTTPStatusCode());
 	}
 	else {
 		s = std::format("HTTP: {:d}", gl_pSinaRTDataSource->GetHTTPStatusCode());
@@ -521,7 +521,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 
 	// finnhub web status
 	if (gl_pFinnhubDataSource->IsWebError()) {
-		string s3 = std::format("HTTP:{:3Ld})", gl_pFinnhubDataSource->GetHTTPStatusCode());
+		string s3 = std::format("HTTP:{:3Ld}", gl_pFinnhubDataSource->GetHTTPStatusCode());
 		m_pPropFinnhubDataSourceWebStatus->SetValue(s3);
 	}
 	else {
@@ -572,7 +572,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent) {
 
 	// Alpaca web status
 	if (gl_pAlpacaDataSource->IsWebError()) {
-		string s5 = std::format("HTTP:{:3Ld})", gl_pAlpacaDataSource->GetHTTPStatusCode());
+		string s5 = std::format("HTTP:{:3Ld}", gl_pAlpacaDataSource->GetHTTPStatusCode());
 		m_pPropAlpacaDataSourceWebStatus->SetValue(s5);
 	}
 	else {

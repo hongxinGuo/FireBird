@@ -84,7 +84,7 @@ public:
 
 	[[nodiscard]] int GetBackgroundThreadPermittedNumber() const noexcept { return m_iBackgroundThreadPermittedNumber; }
 
-	// 全局参数
+	// china market
 	[[nodiscard]] EChinaMarketDataSourceServer GetChinaMarketRealtimeServer() const noexcept { return m_iChinaMarketRealtimeServer; }
 	void UsingSinaRealtimeServer();
 	void UsingTengxunRealtimeServer();
@@ -99,6 +99,8 @@ public:
 		m_chinaMarketRTDataInquiryTime = milliseconds(iChinaMarketRTDataInquiryTime);
 		m_fUpdateDB = true;
 	}
+
+	bool InquireChinaStockDayLineFirstUsingTengxunServer() const noexcept { return m_bInquireChinaStockDayLineFirstUsingTengxunServer; }
 
 	// World market
 	local_seconds GetWorldMarketResettingTime() const noexcept { return m_lsMarketResettingTime; }
@@ -387,6 +389,7 @@ protected:
 	bool m_bUsingEastMoneyDayLineServer{ true };
 	bool m_bUsingTengxunDayLineServer{ true };
 	milliseconds m_chinaMarketRTDataInquiryTime{ 250 }; // 中国市场实时数据查询间隔时间,单位为毫秒
+	bool m_bInquireChinaStockDayLineFirstUsingTengxunServer{ false }; //优先使用Tengxun服务器从头开始查，eastMoney倒着查。
 
 	// World Market
 	local_seconds m_lsMarketResettingTime{ 17h }; // 默认市场重置时间为170000
