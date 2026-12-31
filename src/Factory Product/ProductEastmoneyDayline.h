@@ -7,8 +7,6 @@
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
 
-#include <cpr/session.h>
-
 #include "DayLine.h"
 #include "VirtualChinaMarketWebProduct.h"
 
@@ -39,6 +37,5 @@ public:
 	cpr::Cookies CreateCookie() override;
 	cpr::Parameters CreateParameters() override;
 
-	shared_ptr<vector<string>> CreateMessage() override;
 	CDayLinesPtr Parse(const string& svData, const string& strStockCode);
 };

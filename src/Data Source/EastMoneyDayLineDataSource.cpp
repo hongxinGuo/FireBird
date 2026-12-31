@@ -28,7 +28,8 @@ CEastmoneyDayLineDataSource::CEastmoneyDayLineDataSource() {
 	m_fEnable = gl_systemConfiguration.IsUsingEastmoneyDayLineServer();
 	m_strInquiryFunction = "";
 	m_iMaxNormalInquireTime = 500;
-	m_iSuspendTimeDeration = 10 * 60 * 1000; // 30分钟
+	m_iSuspendTimeDeration = 10 * 60 * 1000; // 10分钟
+	m_SuspendTime = 0;
 
 	CEastmoneyDayLineDataSource::Reset();
 }

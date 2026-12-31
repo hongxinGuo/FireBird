@@ -108,7 +108,12 @@ void CProductTengxunDayLine::WebStatusCheck(cpr::Response& r) {
 }
 
 void CProductTengxunDayLine::UpdateSystemStatus() {
-	if (IsWebError()) return;
+	if (IsWebError()) {
+		gl_pTengxunDayLineDataSource->SetHTTPStatusCode(m_r.status_code);
+		gl_pTengxunDayLineDataSource->SuspendTime();
+		return;
+	}
+	gl_pTengxunDayLineDataSource->ResetSuspendTime();
 	gl_pDataContainerChinaStock->GetStock(m_strInquiringSymbol)->SetUpdateDayLine(false);
 }
 

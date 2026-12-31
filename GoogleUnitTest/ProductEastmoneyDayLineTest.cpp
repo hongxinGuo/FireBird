@@ -5,6 +5,9 @@
 #include "GeneralCheck.h"
 
 #include "ChinaMarket.h"
+#include "ChinaStock.h"
+#include "ContainerChinaStock.h"
+#include "EastmoneyDayLineDataSource.h"
 #include "ProductEastmoneyDayLine.h"
 #include "DayLine.h"
 #include "TimeConvert.h"
@@ -133,4 +136,84 @@ namespace FireBirdTest {
 
 		EXPECT_EQ(pvDayLine->size(), 0);
 	}
+
+	TEST_F(CProductEastDayLineTest, TestCreateParameters) {
+		eastmoneyDayLine.SetIndex(0); // 设置股票为000001.SS
+
+		auto parameters = eastmoneyDayLine.CreateParameters();
+		cpr::CurlHolder holder;
+		const string content = parameters.GetContent();
+		string s = "secid=1.000001&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&end=";
+		auto date = toFormattedDateString(gl_pChinaMarket->GetMarketDate());
+		s += date + "&lmt=20000";
+		EXPECT_STREQ(content.c_str(), s.c_str());
+	}
+
+	TEST_F(CProductEastDayLineTest, TestCreateCookie) {
+		const auto cookies = eastmoneyDayLine.CreateCookie();
+		EXPECT_EQ(std::ranges::distance(cookies), 3);
+
+		map<string, string> cookieValues;
+		for (const auto& cookie : cookies) {
+			cookieValues.emplace(cookie.GetName(), cookie.GetValue());
+		}
+
+		EXPECT_EQ(cookieValues.at("st_asi"), "delete");
+		EXPECT_EQ(cookieValues.at("st_inapp"), "0");
+		const string& id = cookieValues.at("qgqp_b_id");
+		ASSERT_EQ(id.size(), 32);
+		EXPECT_THAT(id, MatchesRegex("[0-9a-f]{32}"));
+	}
+
+	TEST_F(CProductEastDayLineTest, TestCreateHeader) {
+		const auto header = eastmoneyDayLine.CreateHeader();
+
+		EXPECT_EQ(header.at("Host"), "push2his.eastmoney.com");
+		EXPECT_EQ(header.at("Referer"), "https://quote.eastmoney.com");
+		EXPECT_THAT(header.at("User-Agent"), StartsWith("Mozilla/5.0 ("));
+		EXPECT_EQ(header.at("Sec-Fetch-Mode"), "cors");
+		EXPECT_EQ(header.at("Accept"), "*/*");
+	}
+
+	TEST_F(CProductEastDayLineTest, TestUpdateSystemStatusOnSuccess) {
+		const auto stock = gl_pDataContainerChinaStock->GetStock(0);
+		const bool wasUpdateDayLine = stock->IsUpdateDayLine();
+		const int wasSuspendTime = gl_pEastmoneyDayLineDataSource->GetSuspendTime();
+		const auto wasHTTPStatusCode = gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode();
+
+		stock->SetUpdateDayLine(true);
+		eastmoneyDayLine.SetIndex(0);
+		eastmoneyDayLine.SetStatusCode(200);
+		eastmoneyDayLine.SetErrorCode(cpr::ErrorCode::OK);
+		gl_pEastmoneyDayLineDataSource->SuspendTime();
+
+		eastmoneyDayLine.UpdateSystemStatus();
+
+		EXPECT_FALSE(stock->IsUpdateDayLine());
+		EXPECT_EQ(gl_pEastmoneyDayLineDataSource->GetSuspendTime(), 0);
+
+		stock->SetUpdateDayLine(wasUpdateDayLine);
+		gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
+		if (wasSuspendTime > 0) gl_pEastmoneyDayLineDataSource->SuspendTime();
+		gl_pEastmoneyDayLineDataSource->SetHTTPStatusCode(wasHTTPStatusCode);
+	}
+
+	TEST_F(CProductEastDayLineTest, TestUpdateSystemStatusOnWebError) {
+		const int wasSuspendTime = gl_pEastmoneyDayLineDataSource->GetSuspendTime();
+		const auto wasHTTPStatusCode = gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode();
+
+		gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
+		eastmoneyDayLine.SetStatusCode(503);
+		eastmoneyDayLine.SetErrorCode(cpr::ErrorCode::OK);
+
+		eastmoneyDayLine.UpdateSystemStatus();
+
+		EXPECT_EQ(gl_pEastmoneyDayLineDataSource->GetHTTPStatusCode(), 503);
+		EXPECT_EQ(gl_pEastmoneyDayLineDataSource->GetSuspendTime(), 10 * 60 * 1000);
+
+		gl_pEastmoneyDayLineDataSource->ResetSuspendTime();
+		if (wasSuspendTime > 0) gl_pEastmoneyDayLineDataSource->SuspendTime();
+		gl_pEastmoneyDayLineDataSource->SetHTTPStatusCode(wasHTTPStatusCode);
+	}
+
 }

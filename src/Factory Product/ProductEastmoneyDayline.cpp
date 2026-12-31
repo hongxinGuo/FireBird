@@ -104,7 +104,7 @@ static inline vector<cpr::Header> HeaderList{
 	cpr::Header{
 		{ "Host", "push2his.eastmoney.com" },
 		{ "Referer", "https://quote.eastmoney.com" },
-		{ "User-Agent", "Mozilla / 5.0 (Windows NT 10.0; Win64; x64) AppleWebKit / 537.36 (KHTML, like Gecko) Chrome / 131.0.0.0 Safari / 537.36 Edg / 131.0.0.0" },
+		{ "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit / 537.36 (KHTML, like Gecko) Chrome / 131.0.0.0 Safari / 537.36 Edg / 131.0.0.0" },
 		{ "Sec-CH-UA", R"("Microsoft Edge";v="131", "Chromium";v="131", "Not_A Brand";v="24")" },
 		{ "Sec-CH-UA-Mobile", "?0" },
 		{ "Sec-CH-UA-Platform", R"("Windows")" },
@@ -308,7 +308,7 @@ cpr::Cookies CProductEastmoneyDayLine::CreateCookie() {
 /// 
 /// 东方财富日线的申请格式为：https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=market.stockCode&fields1=f1,f2,f3,f4,f5,f6
 ///     &fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&&fqt=1&&lmt=number
-/// https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.688688&fields1=f1,f2,f3,f4,f5,f6
+/// https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.688688fields1=f1,f2,f3,f4,f5,f6
 /// &fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&end=20261206&lmt=20000
 /// 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// 
@@ -336,12 +336,6 @@ cpr::Parameters CProductEastmoneyDayLine::CreateParameters() {
 		{ "end", sEndDate },
 		{ "lmt", sLength }
 	};
-}
-
-shared_ptr<vector<string>> CProductEastmoneyDayLine::CreateMessage() {
-	shared_ptr<vector<string>> pInquiry = make_shared<vector<string>>();
-	pInquiry->push_back(m_strInquiryFunction);
-	return pInquiry;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
