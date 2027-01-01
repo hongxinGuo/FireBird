@@ -283,6 +283,8 @@ cpr::Header CProductEastmoneyDayLine::CreateHeader() {
 	std::default_random_engine e1(r());
 	std::uniform_int_distribution<int> uniform_dist(0, HeaderList.size() - 1);
 	int mean = uniform_dist(e1);
+
+	ABSL_DCHECK(0 <= mean && mean < HeaderList.size());
 	return HeaderList.at(mean);
 }
 

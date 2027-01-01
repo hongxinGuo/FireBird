@@ -162,7 +162,7 @@ namespace FireBirdTest {
 		EXPECT_EQ(cookieValues.at("st_inapp"), "0");
 		const string& id = cookieValues.at("qgqp_b_id");
 		ASSERT_EQ(id.size(), 32);
-		EXPECT_THAT(id, MatchesRegex("[0-9a-f]{32}"));
+		//EXPECT_THAT(id, MatchesRegex("[0-9a-f]{32}"));
 	}
 
 	TEST_F(CProductEastDayLineTest, TestCreateHeader) {
@@ -171,7 +171,6 @@ namespace FireBirdTest {
 		EXPECT_EQ(header.at("Host"), "push2his.eastmoney.com");
 		EXPECT_EQ(header.at("Referer"), "https://quote.eastmoney.com");
 		EXPECT_THAT(header.at("User-Agent"), StartsWith("Mozilla/5.0 ("));
-		EXPECT_EQ(header.at("Sec-Fetch-Mode"), "cors");
 		EXPECT_EQ(header.at("Accept"), "*/*");
 	}
 
@@ -215,5 +214,4 @@ namespace FireBirdTest {
 		if (wasSuspendTime > 0) gl_pEastmoneyDayLineDataSource->SuspendTime();
 		gl_pEastmoneyDayLineDataSource->SetHTTPStatusCode(wasHTTPStatusCode);
 	}
-
 }

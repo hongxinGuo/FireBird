@@ -695,6 +695,8 @@ namespace FireBirdTest {
 
 		db(delete_from(t));
 		tx.commit();
+
+		gl_pDataContainerFinnhubEconomicCalendar->Reset(); // 默认时为空。
 	}
 
 	TEST_F(CWorldMarketTest, TestRebuildEPSSurprise) {
