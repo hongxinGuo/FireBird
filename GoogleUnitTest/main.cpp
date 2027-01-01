@@ -267,7 +267,6 @@ int WINAPI wWinMain(HINSTANCE HInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 		return -1;
 	}
 
-	GTEST_FLAG_SET(death_test_style, "fast");
 	::InitGoogleTest(&argc, argv);
 
 	//Note: 使用测试环境的数据库连接池，避免对正式环境的数据库造成影响。测试环境的数据库连接池在测试结束时会自动析构。
