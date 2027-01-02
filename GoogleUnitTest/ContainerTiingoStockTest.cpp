@@ -140,6 +140,82 @@ namespace FireBirdTest {
 		m_dataTiingoStock.SetUpdateFinancialState(true);
 	}
 
+	TEST_F(CContainerTiingoStockTest, TypedAccessorsAndActiveStockCount) {
+		auto activeStock = make_shared<CTiingoStock>();
+		activeStock->SetSymbol(string_view("ACTIVE"));
+		activeStock->SetActive(true);
+		m_dataTiingoStock.Add(activeStock);
+
+		auto inactiveStock = make_shared<CTiingoStock>();
+		inactiveStock->SetSymbol(string_view("INACTIVE"));
+		inactiveStock->SetActive(false);
+		m_dataTiingoStock.Add(inactiveStock);
+
+		EXPECT_EQ(m_dataTiingoStock.GetItem(0), activeStock);
+		EXPECT_EQ(m_dataTiingoStock.GetStock(0), activeStock);
+		EXPECT_EQ(m_dataTiingoStock.GetStock(1), inactiveStock);
+		EXPECT_EQ(m_dataTiingoStock.GetStock("ACTIVE"), activeStock);
+		EXPECT_EQ(m_dataTiingoStock.GetStock("INACTIVE"), inactiveStock);
+		EXPECT_EQ(m_dataTiingoStock.GetTotalActiveStocks(), 1);
+	}
+
+	TEST_F(CContainerTiingoStockTest, UpdateFlagQueriesReflectAnyStock) {
+		auto firstStock = make_shared<CTiingoStock>();
+		firstStock->SetSymbol(string_view("FIRST"));
+		m_dataTiingoStock.Add(firstStock);
+
+		auto secondStock = make_shared<CTiingoStock>();
+		secondStock->SetSymbol(string_view("SECOND"));
+		m_dataTiingoStock.Add(secondStock);
+
+		EXPECT_FALSE(m_dataTiingoStock.IsUpdateFinancialStateDB());
+		EXPECT_FALSE(m_dataTiingoStock.IsUpdate52WeekHighLowDB());
+
+		secondStock->SetUpdateFinancialStateDB(true);
+		EXPECT_TRUE(m_dataTiingoStock.IsUpdateFinancialStateDB());
+		EXPECT_FALSE(m_dataTiingoStock.IsUpdate52WeekHighLowDB());
+
+		secondStock->SetUpdateFinancialStateDB(false);
+		firstStock->SetUpdate52WeekHighLowDB(true);
+		EXPECT_FALSE(m_dataTiingoStock.IsUpdateFinancialStateDB());
+		EXPECT_TRUE(m_dataTiingoStock.IsUpdate52WeekHighLowDB());
+	}
+
+	TEST_F(CContainerTiingoStockTest, ResetDayLineStartEndDate_ResetsEveryStock) {
+		auto firstStock = make_shared<CTiingoStock>();
+		firstStock->SetSymbol(string_view("FIRST"));
+		firstStock->SetDayLineStartDate(toLocalDays(20200101));
+		firstStock->SetDayLineEndDate(toLocalDays(20240101));
+		m_dataTiingoStock.Add(firstStock);
+
+		auto secondStock = make_shared<CTiingoStock>();
+		secondStock->SetSymbol(string_view("SECOND"));
+		secondStock->SetDayLineStartDate(toLocalDays(20200201));
+		secondStock->SetDayLineEndDate(toLocalDays(20240201));
+		m_dataTiingoStock.Add(secondStock);
+
+		m_dataTiingoStock.ResetDayLineStartEndDate();
+
+		for (size_t index = 0; index < m_dataTiingoStock.Size(); ++index) {
+			const auto stock = m_dataTiingoStock.GetStock(index);
+			EXPECT_EQ(stock->GetDayLineStartDate(), toLocalDays(29900101));
+			EXPECT_EQ(stock->GetDayLineEndDate(), toLocalDays(19800101));
+		}
+	}
+
+	TEST_F(CContainerTiingoStockTest, Reset_ClearsStocksAndSymbolLookup) {
+		auto stock = make_shared<CTiingoStock>();
+		stock->SetSymbol(string_view("RESET"));
+		m_dataTiingoStock.Add(stock);
+		ASSERT_EQ(m_dataTiingoStock.Size(), 1u);
+
+		m_dataTiingoStock.Reset();
+
+		EXPECT_TRUE(m_dataTiingoStock.IsEmpty());
+		EXPECT_EQ(m_dataTiingoStock.Size(), 0u);
+		EXPECT_FALSE(m_dataTiingoStock.IsSymbol("RESET"));
+	}
+
 	TEST_F(CContainerTiingoStockTest, TestReportHighHigherRate) {
 		gl_pWorldMarket->ResetNewHighHigher();
 		gl_pWorldMarket->AddNewHighHigher(10000);

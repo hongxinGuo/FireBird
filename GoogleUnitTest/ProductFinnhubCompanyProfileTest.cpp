@@ -5,10 +5,10 @@
 #include "GeneralCheck.h"
 
 #include "WorldMarket.h"
+#include "SystemMessage.h"
 
+#include "FinnhubStock.h"
 #include "ProductFinnhubCompanyProfile.h"
-
-#include "TestWebData.h"
 
 using namespace testing;
 using namespace std;
@@ -33,6 +33,7 @@ namespace FireBirdTest {
 
 		void TearDown() override {
 			// clearUp
+			while (gl_systemMessage.ErrorMessageSize() > 0) gl_systemMessage.PopErrorMessage();
 			SCOPED_TRACE("");
 			GeneralCheck();
 		}
@@ -46,105 +47,65 @@ namespace FireBirdTest {
 		EXPECT_EQ(companyProfile.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/profile");
 	}
 
-	namespace {
-		// 格式不对(缺开始的‘{’），无法顺利Parser
-		Test_FinnhubWebData finnhubWebData5(5, "AAPL", R"("address":"contentious  selectively","city":"slaughterer","country":"miscuing","currency":"inveigles","cusip":"Grable's","description":"crooked ng Odis tint's","employeeTotal":"jalopies","exchange":"sieves abominating cuff's hesitation's debilitating","finnhubIndustry":"culottes","ggroup":"Ziegler's tendrils","gind":"prairies  catalysis","gsector":"habituate Scandinavians","gsubind":"checkout  cherished","ipo":"1980-12-12","isin":"rapport","logo":"freelancer's","marketCapitalization":8790583.5,"naics":"mishmAlisha","naicsNationalIndustry":"pollen jay's flops","naicsSector":"smuggest","naicsSubsector":"apprenticeship's Kringle","name":"impediment's gondolier","phone":"shootout's","sedol":"decrescendi","shareOutstanding":75546.432,"state":"Tweedledee","ticker":"AAPL","weburl":"gestated"})");
-		// 数据缺乏address项
-		Test_FinnhubWebData finnhubWebData6(6, "AAPL", R"({"adss":"contctively","city":"slaughterer","country":"miscuing","currency":"inveigles","cusip":"Grable's","description":"crooked ng Odis tint's","employeeTotal":"jalopies","exchange":"sieves abominating cuff's hesitation's debilitating","finnhubIndustry":"culottes","ggroup":"Ziegler's tendrils","gind":"prairies  catalysis","gsector":"habituate Scandinavians","gsubind":"checkout  cherished","ipo":"1980-12-12","isin":"rapport","logo":"freelancer's","marketCapitalization":8790583.5,"naics":"mishmAlisha","naicsNationalIndustry":"pollen jay's flops","naicsSector":"smuggest","naicsSubsector":"apprenticeship's Kringle","name":"impediment's gondolier","phone":"shootout's","sedol":"decrescendi","shareOutstanding":75546.432,"state":"Tweedledee","ticker":"AAPL","weburl":"gestated"})");
-		//dummy data
-		Test_FinnhubWebData finnhubWebData7(7, "AAPL", R"({})");
-		// 正确的数据
-		Test_FinnhubWebData finnhubWebData10(10, "AAPL", R"({"address":"contentious  selectively","city":"slaughterer","country":"miscuing","currency":"inveigles","cusip":"Grable's","description":"crooked ng Odis tint's","employeeTotal":"jalopies","exchange":"sieves abominating cuff's hesitation's debilitating","finnhubIndustry":"culottes","ggroup":"Ziegler's tendrils","gind":"prairies  catalysis","gsector":"habituate Scandinavians","gsubind":"checkout  cherished","ipo":"1980-12-12","isin":"rapport","logo":"freelancer's","marketCapitalization":8790583.5,"naics":"mishmAlisha","naicsNationalIndustry":"pollen jay's flops","naicsSector":"smuggest","naicsSubsector":"apprenticeship's Kringle","name":"impediment's gondolier","phone":"shootout's","sedol":"decrescendi","shareOutstanding":75546.432,"state":"Tweedledee","ticker":"AAPL","weburl":"gestated"})");
+	TEST_F(CFinnhubCompanyProfileTest, ParseValidProfile) {
+		const auto stock = make_shared<CFinnhubStock>();
+		const string profile = R"({"address":"1 Apple Park Way","city":"Cupertino","country":"US","currency":"USD","cusip":"037833100","sedol":"2046251","description":"Technology company","exchange":"NASDAQ","ggroup":"Technology Hardware","gind":"Technology Hardware, Storage & Peripherals","gsector":"Information Technology","gsubind":"Technology Hardware","ipo":"1980-12-12","isin":"US0378331005","marketCapitalization":1415993.5,"naics":"334111","naicsNationalIndustry":"Electronic Computer Manufacturing","naicsSector":"Manufacturing","naicsSubsector":"Computer Manufacturing","name":"Apple Inc.","phone":"14089961010","shareOutstanding":4375.48,"state":"California","ticker":"AAPL","weburl":"https://www.apple.com/","logo":"https://example.com/logo.png","finnhubIndustry":"Technology"})";
+
+		EXPECT_TRUE(companyProfile.Parse(profile, stock));
+		EXPECT_EQ(stock->GetAddress(), "1 Apple Park Way");
+		EXPECT_EQ(stock->GetCity(), "Cupertino");
+		EXPECT_EQ(stock->GetCountry(), "US");
+		EXPECT_EQ(stock->GetCurrency(), "USD");
+		EXPECT_EQ(stock->GetCusip(), "037833100");
+		EXPECT_EQ(stock->GetSedol(), "2046251");
+		EXPECT_EQ(stock->GetDescription(), "Technology company");
+		EXPECT_EQ(stock->GetGgroup(), "Technology Hardware");
+		EXPECT_EQ(stock->GetGind(), "Technology Hardware, Storage & Peripherals");
+		EXPECT_EQ(stock->GetGsector(), "Information Technology");
+		EXPECT_EQ(stock->GetGsubind(), "Technology Hardware");
+		EXPECT_EQ(stock->GetIPODate(), "1980-12-12");
+		EXPECT_EQ(stock->GetIsin(), "US0378331005");
+		EXPECT_DOUBLE_EQ(stock->GetMarketCapitalization(), 1415993.5);
+		EXPECT_EQ(stock->GetNaics(), "334111");
+		EXPECT_EQ(stock->GetNaicsNationalIndustry(), "Electronic Computer Manufacturing");
+		EXPECT_EQ(stock->GetNaicsSector(), "Manufacturing");
+		EXPECT_EQ(stock->GetNaicsSubsector(), "Computer Manufacturing");
+		EXPECT_EQ(stock->GetName(), "Apple Inc.");
+		EXPECT_EQ(stock->GetPhone(), "14089961010");
+		EXPECT_DOUBLE_EQ(stock->GetShareOutstanding(), 4375.48);
+		EXPECT_EQ(stock->GetState(), "California");
+		EXPECT_EQ(stock->GetTicker(), "AAPL");
+		EXPECT_EQ(stock->GetWebURL(), "https://www.apple.com/");
+		EXPECT_EQ(stock->GetLogo(), "https://example.com/logo.png");
+		EXPECT_EQ(stock->GetFinnhubIndustry(), "Technology");
 	}
 
-	//todo:
-	/*
-	class ProcessFinnhubStockProfileTest : public TestWithParam<Test_FinnhubWebData*> {
-	protected:
-		void SetUp() override {
-			SCOPED_TRACE("");
-			GeneralCheck();
-			const Test_FinnhubWebData* pData = GetParam();
-			m_index = pData->m_index;
-			m_pStock = gl_dataContainerFinnhubStock.GetItem(pData->m_strSymbol);
-			EXPECT_TRUE(m_pStock != nullptr);
-			m_pStock->SetUpdateCompanyProfile(true);
-			m_pStock->SetProfileUpdateDate(chrono::local_days(chrono::days(0)));
-			m_pStock->SetCity("");
-			m_pWebData = pData->m_pData;
-			m_finnhubCompanyProfile.Test_checkAccessRight_(m_pWebData);
+	TEST_F(CFinnhubCompanyProfileTest, ParseEmptyProfile) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetAddress("Existing address");
 
-			m_finnhubCompanyProfile.SetIndex(gl_dataContainerFinnhubStock.GetOffset(pData->m_strSymbol));
-		}
+		EXPECT_TRUE(companyProfile.Parse("{}", stock));
+		EXPECT_EQ(stock->GetAddress(), "Existing address");
+	}
 
-		void TearDown() override {
-			// clearUp
-			while (gl_systemMessage.ErrorMessageSize() > 0) gl_systemMessage.PopErrorMessage();
-			m_pStock->SetProfileUpdateDate(toLocalDays(19800101));
-			m_pStock->SetUpdateCompanyProfile(true);
-			m_pStock->SetUpdateProfileDB(false);
+	TEST_F(CFinnhubCompanyProfileTest, ParseMalformedProfile) {
+		const auto stock = make_shared<CFinnhubStock>();
 
-			SCOPED_TRACE("");
-			GeneralCheck();
-		}
+		EXPECT_FALSE(companyProfile.Parse(R"({"address":)", stock));
+	}
 
-	public:
-		int m_index;
-		CFinnhubStockPtr m_pStock;
-		CWebDataPtr m_pWebData;
-		CProductFinnhubCompanyProfile m_finnhubCompanyProfile;
-	};
+	TEST_F(CFinnhubCompanyProfileTest, ParseProfileMissingRequiredAddress) {
+		const auto stock = make_shared<CFinnhubStock>();
 
-	INSTANTIATE_TEST_SUITE_P(TestProcessFinnhubStockProfile, ProcessFinnhubStockProfileTest, testing::Values(&finnhubWebData0, &finnhubWebData1, &finnhubWebData5,
-		                         &finnhubWebData6, &finnhubWebData7, &finnhubWebData10));
+		EXPECT_FALSE(companyProfile.Parse(R"({"city":"Cupertino"})", stock));
+	}
 
-	TEST_P(ProcessFinnhubStockProfileTest, TestProcessStockProfile0) {
-		m_finnhubCompanyProfile.ParseAndStoreWebData(m_pWebData);
-		switch (m_index) {
-		case 0:
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_EQ(m_pStock->GetTicker(), "AAPL");
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-			EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		case 1:
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_EQ(m_pStock->GetTicker(), "AAPL");
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-			EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		case 5: // 格式不对
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_FALSE(m_pStock->IsUpdateProfileDB());
-			EXPECT_NE(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		case 6: // 缺乏address项
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_NE(m_pStock->GetCity(), "slaughterer") << "没有赋值此项";
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_FALSE(m_pStock->IsUpdateProfileDB());
-			EXPECT_NE(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		case 7: // dummy data
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_EQ(m_pStock->GetTicker(), "AAPL");
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-			EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		case 10:
-			EXPECT_EQ(m_pStock->GetExchange(), "US") << "交易所代码不使用读取的数据";
-			EXPECT_EQ(m_pStock->GetTicker(), "AAPL");
-			EXPECT_EQ(m_pStock->GetCity(), "slaughterer");
-			EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-			EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-			EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-			break;
-		default:
-			break;
-		}
-	}*/
+	TEST_F(CFinnhubCompanyProfileTest, ParseWhenAccessIsDeniedDoesNotChangeStock) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetAddress("Existing address");
+		companyProfile.SetReceivedDataStatus(NO_ACCESS_RIGHT_);
+
+		EXPECT_TRUE(companyProfile.Parse(R"({"address":"New address","city":"Cupertino"})", stock));
+		EXPECT_EQ(stock->GetAddress(), "Existing address");
+	}
 }

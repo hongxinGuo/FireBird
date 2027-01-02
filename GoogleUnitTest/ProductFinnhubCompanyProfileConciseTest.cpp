@@ -5,12 +5,13 @@
 #include "GeneralCheck.h"
 
 #include "WorldMarket.h"
+#include "FinnhubStock.h"
+#include "SystemMessage.h"
 
 #include "ProductFinnhubCompanyProfileConcise.h"
 
-#include "TestWebData.h"
-
 using namespace testing;
+using namespace std;
 
 namespace FireBirdTest {
 	class CFinnhubCompanyProfileConciseTest : public Test {
@@ -31,7 +32,7 @@ namespace FireBirdTest {
 		}
 
 		void TearDown() override {
-			// clearUp
+			while (gl_systemMessage.ErrorMessageSize() > 0) gl_systemMessage.PopErrorMessage();
 			SCOPED_TRACE("");
 			GeneralCheck();
 		}
@@ -45,116 +46,70 @@ namespace FireBirdTest {
 		EXPECT_EQ(companyProfileConcise.GetInquiryFunction(), "https://finnhub.io/api/v1/stock/profile2");
 	}
 
-	namespace {
-		// 格式不对(缺开始的‘{’），无法顺利Parser
-		Test_FinnhubWebData finnhubWebData12(2, "AAPL", R"("country":"US","currency":"USD","exchange":"NASDAQ NMS - GLOBAL MARKET","finnhubIndustry":"Technology","ipo":"1980-12-12","logo":"https://finnhub.io/api/logo?symbol=AAPL","marketCapitalization":2014236,"name":"Apple Inc","phone":"14089961010.0","shareOutstanding":16788.096,"ticker":"AAPL","weburl":"https://www.apple.com/"})");
-		// 数据缺乏country项
-		Test_FinnhubWebData finnhubWebData13(3, "AAPL", R"({"counry":"US","currency":"USD","exchange":"NASDAQ NMS - GLOBAL MARKET","finnhubIndustry":"Technology","ipo":"1980-12-12","logo":"https://finnhub.io/api/logo?symbol=AAPL","marketCapitalization":2014236,"name":"Apple Inc","phone":"14089961010.0","shareOutstanding":16788.096,"ticker":"AAPL","weburl":"https://www.apple.com/"})");
-		// 空数据
-		Test_FinnhubWebData finnhubWebData14(4, "AAPL", "{}");
-		// 正确的数据
-		Test_FinnhubWebData finnhubWebData20(10, "AAPL", R"({"country":"US","currency":"USD","exchange":"NASDAQ NMS - GLOBAL MARKET","finnhubIndustry":"Technology","ipo":"1980-12-12","logo":"https://finnhub.io/api/logo?symbol=AAPL","marketCapitalization":2014236,"name":"Apple Inc","phone":"14089961010.0","shareOutstanding":16788.096,"ticker":"AAPL","weburl":"https://www.apple.com/"})");
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseValidProfile) {
+		const auto stock = make_shared<CFinnhubStock>();
+		const string profile = R"({"country":"US","currency":"USD","exchange":"NASDAQ","ipo":"1980-12-12","marketCapitalization":1415993.5,"name":"Apple Inc.","phone":"14089961010","shareOutstanding":4375.48,"ticker":"AAPL","weburl":"https://www.apple.com/","logo":"https://example.com/logo.png","finnhubIndustry":"Technology"})";
+
+		EXPECT_TRUE(companyProfileConcise.Parse(profile, stock));
+		EXPECT_EQ(stock->GetCountry(), "US");
+		EXPECT_EQ(stock->GetCurrency(), "USD");
+		EXPECT_EQ(stock->GetIPODate(), "1980-12-12");
+		EXPECT_DOUBLE_EQ(stock->GetMarketCapitalization(), 1415993.5);
+		EXPECT_EQ(stock->GetName(), "Apple Inc.");
+		EXPECT_EQ(stock->GetPhone(), "14089961010");
+		EXPECT_DOUBLE_EQ(stock->GetShareOutstanding(), 4375.48);
+		EXPECT_EQ(stock->GetTicker(), "AAPL");
+		EXPECT_EQ(stock->GetWebURL(), "https://www.apple.com/");
+		EXPECT_EQ(stock->GetLogo(), "https://example.com/logo.png");
+		EXPECT_EQ(stock->GetFinnhubIndustry(), "Technology");
 	}
 
-	//TODO:
-	/*
-	class ProcessFinnhubStockProfileConciseTest : public TestWithParam<Test_FinnhubWebData*> {
-		protected:
-			void SetUp() override {
-				SCOPED_TRACE("");
-				GeneralCheck();
-				const Test_FinnhubWebData* pData = GetParam();
-				m_index = pData->m_index;
-				m_pStock = gl_dataContainerFinnhubStock.GetItem(pData->m_strSymbol);
-				EXPECT_TRUE(m_pStock != nullptr);
-				m_pStock->SetCountry("");
-				m_pStock->SetShareOutstanding(0);
-				m_pWebData = pData->m_pData;
-				m_FinnhubCompanyProfileConcise.Test_checkAccessRight_(m_pWebData);
-	
-				m_FinnhubCompanyProfileConcise.SetIndex(gl_dataContainerFinnhubStock.GetOffset(pData->m_strSymbol));
-			}
-	
-			void TearDown() override {
-				// clearUp
-				while (gl_systemMessage.ErrorMessageSize() > 0) gl_systemMessage.PopErrorMessage();
-				m_pStock->SetProfileUpdateDate(toLocalDays(19800101));
-				m_pStock->SetUpdateCompanyProfile(true);
-				m_pStock->SetUpdateProfileDB(false);
-	
-				SCOPED_TRACE("");
-				GeneralCheck();
-			}
-	
-		public:
-			int m_index;
-			CFinnhubStockPtr m_pStock;
-			CWebDataPtr m_pWebData;
-			CProductFinnhubCompanyProfileConcise m_FinnhubCompanyProfileConcise;
-		};
-	
-		INSTANTIATE_TEST_SUITE_P(TestParseFinnhubStockProfileConcise1, ProcessFinnhubStockProfileConciseTest, testing::Values(&finnhubWebData0,
-			                         &finnhubWebData1, &finnhubWebData12,&finnhubWebData13, &finnhubWebData14, &finnhubWebData20));
-		TEST_P(ProcessFinnhubStockProfileConciseTest, TestProcessStockProfileConcise0) {
-			CTiingoStockPtr pTiingoStock = gl_pDataContainerTiingoStock->GetStock(m_pStock->GetSymbol());
-			pTiingoStock->SetShareOutstanding(0);
-			pTiingoStock->SetUpdateProfileDB(false);
-			m_FinnhubCompanyProfileConcise.ParseAndStoreWebData(m_pWebData);
-			switch (m_index) {
-			case 0: // 空数据
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-				EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 0);
-				EXPECT_TRUE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			case 1: // 无权利访问的数据
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-				EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 0);
-				EXPECT_TRUE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			case 2: // 格式不对
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_FALSE(m_pStock->IsUpdateProfileDB());
-				EXPECT_NE(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 0) << "股本数据更新为Finnhub的数据";
-				EXPECT_FALSE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			case 3: // 缺乏address项
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_NE(m_pStock->GetCountry(), "US") << "没有赋值此项";
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_FALSE(m_pStock->IsUpdateProfileDB());
-				EXPECT_NE(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 0) << "股本数据更新为Finnhub的数据";
-				EXPECT_FALSE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			case 4: // 空数据
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-				EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 0) << "股本数据更新为Finnhub的数据";
-				EXPECT_TRUE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			case 10:
-				EXPECT_TRUE(m_pStock->GetExchange()== "US") << "交易所代码不使用读取的数据";
-				EXPECT_TRUE(m_pStock->GetTicker()== "AAPL");
-				EXPECT_TRUE(m_pStock->GetCountry()== "US");
-				EXPECT_FALSE(m_pStock->IsUpdateCompanyProfile());
-				EXPECT_TRUE(m_pStock->IsUpdateProfileDB());
-				EXPECT_EQ(m_pStock->GetProfileUpdateDate(), gl_pWorldMarket->GetMarketDate());
-				EXPECT_DOUBLE_EQ(pTiingoStock->GetShareOutstanding(), 16788.096) << "股本数据更新为Finnhub的数据";
-				EXPECT_TRUE(pTiingoStock->IsUpdateProfileDB());
-				break;
-			default:
-				break;
-			}
-			pTiingoStock->SetUpdateProfileDB(false);
-		}*/
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseEmptyResponseLeavesStockUnchanged) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetTicker("ORIGINAL");
+		stock->SetName("Original name");
+
+		EXPECT_TRUE(companyProfileConcise.Parse("", stock));
+		EXPECT_EQ(stock->GetTicker(), "ORIGINAL");
+		EXPECT_EQ(stock->GetName(), "Original name");
+	}
+
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseEmptyObjectLeavesStringFieldsUnchanged) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetTicker("ORIGINAL");
+		stock->SetName("Original name");
+
+		EXPECT_TRUE(companyProfileConcise.Parse("{}", stock));
+		EXPECT_EQ(stock->GetTicker(), "ORIGINAL");
+		EXPECT_EQ(stock->GetName(), "Original name");
+	}
+
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseEmptyStringFieldsLeaveExistingValuesUnchanged) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetTicker("ORIGINAL");
+		stock->SetName("Original name");
+		const string profile = R"({"country":"CA","currency":"USD","exchange":"NASDAQ","ipo":"","marketCapitalization":0,"name":"","phone":"","shareOutstanding":0,"ticker":"","weburl":"","logo":"","finnhubIndustry":""})";
+
+		EXPECT_TRUE(companyProfileConcise.Parse(profile, stock));
+		EXPECT_EQ(stock->GetCountry(), "CA");
+		EXPECT_EQ(stock->GetTicker(), "ORIGINAL");
+		EXPECT_EQ(stock->GetName(), "Original name");
+	}
+
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseMalformedProfileReturnsFalse) {
+		const auto stock = make_shared<CFinnhubStock>();
+
+		EXPECT_FALSE(companyProfileConcise.Parse(R"({"country":)", stock));
+	}
+
+	TEST_F(CFinnhubCompanyProfileConciseTest, ParseWhenAccessIsDeniedDoesNotChangeStock) {
+		const auto stock = make_shared<CFinnhubStock>();
+		stock->SetTicker("ORIGINAL");
+		stock->SetName("Original name");
+		companyProfileConcise.SetReceivedDataStatus(NO_ACCESS_RIGHT_);
+
+		EXPECT_TRUE(companyProfileConcise.Parse(R"({"ticker":"AAPL","name":"Apple Inc."})", stock));
+		EXPECT_EQ(stock->GetTicker(), "ORIGINAL");
+		EXPECT_EQ(stock->GetName(), "Original name");
+	}
 }
