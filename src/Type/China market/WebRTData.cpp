@@ -1,8 +1,6 @@
-#include"pch.h"
-#include"globedef.h"
+#include "pch.h"
 
-
-#include"WebRTData.h"
+#include "WebRTData.h"
 
 using namespace std;
 
